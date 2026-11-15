@@ -39193,5 +39193,95 @@
     "type": "belongs-to",
     "label": "contains",
     "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_java_fw_web_state_management:tree_concept_jwt",
+    "source": "asplit_web_state_management",
+    "target": "concept_jwt",
+    "type": "contains",
+    "label": "结构包含",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "treebind:tree_concept_jwt:tree_concept_jwt_header",
+    "source": "concept_jwt",
+    "target": "concept_jwt_header",
+    "type": "contains",
+    "label": "结构包含",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "treebind:tree_concept_jwt:tree_concept_jwt_payload",
+    "source": "concept_jwt",
+    "target": "concept_jwt_payload",
+    "type": "contains",
+    "label": "结构包含",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "treebind:tree_concept_jwt:tree_concept_jwt_signature",
+    "source": "concept_jwt",
+    "target": "concept_jwt_signature",
+    "type": "contains",
+    "label": "结构包含",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s1:p-web-jwt:header",
+    "source": "concept_jwt",
+    "target": "concept_jwt_header",
+    "type": "组成",
+    "label": "JWT 由 Header、Payload、Signature 三段拼接而成",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s2:p-web-jwt:payload",
+    "source": "concept_jwt",
+    "target": "concept_jwt_payload",
+    "type": "组成",
+    "label": "JWT 由 Header、Payload、Signature 三段拼接而成",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s3:p-web-jwt:signature",
+    "source": "concept_jwt",
+    "target": "concept_jwt_signature",
+    "type": "组成",
+    "label": "JWT 由 Header、Payload、Signature 三段拼接而成",
+    "relationKind": "structure",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s4:p-web-jwt:token",
+    "source": "concept_jwt",
+    "target": "concept_token",
+    "type": "instance-of",
+    "label": "JWT 是 Token 方案的一种具体实现",
+    "relationKind": "classification",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s5:p-web-jwt:verify",
+    "source": "concept_jwt_signature",
+    "target": "concept_jwt",
+    "type": "支撑",
+    "label": "签名机制是 JWT 可无状态验签的前提",
+    "relationKind": "dependency",
+    "dimensions": []
+  },
+  {
+    "id": "atomic:s6:p-web-jwt:session",
+    "source": "concept_jwt",
+    "target": "k_dict_ef30sdky",
+    "type": "contrasts-with",
+    "label": "无状态令牌 vs 服务端会话",
+    "relationKind": "comparison",
+    "dimensions": []
   }
 ]

@@ -419217,5 +419217,69 @@
       "rootContent": "**签名**：`func (p Pointer[T]) Value() *T`\n\n**归属**：`Pointer`（具名类型）· 方法\n\nValue 返回用于创建该弱指针的原始指针。\n如果原始指针所指向的值已被\n垃圾回收器回收，它返回 nil。\n如果某个弱指针指向的是一个带终结器的对象，那么一旦该对象的\n终结器被排入执行队列，Value 就会返回 nil。",
       "tabs": []
     }
+  },
+  "concept_jwt": {
+    "id": "concept_jwt",
+    "label": "JWT / JSON Web Token",
+    "role": "plain",
+    "kind": "concept",
+    "dimensions": [],
+    "tags": [
+      "JWT / JSON Web Token"
+    ],
+    "card": {
+      "nodeId": "concept_jwt",
+      "title": "JWT / JSON Web Token",
+      "tabs": [],
+      "rootContent": "JWT / JSON Web Token\n\nJWT / JSON Web Token：一种开放标准（RFC 7519），用 Base64URL 编码的三段文本在客户端与服务端之间传递**已签名**的声明；服务端验签即可确认持有者身份与数据完整性，自身不必保存会话状态。\n\n- 形态：Header.Payload.Signature 三段 Base64URL 串，以 `.` 分隔\n- 自包含：Token 自身携带声明，服务端不必查库、不必查会话\n- 无状态：服务端不存会话记录，天然适合分布式与水平扩展\n- 与 Token 的关系：JWT 是 Token 方案的一种具体实现（对应物是不透明随机串 Token）\n- 边界：验签只保证「未被篡改且确由持钥方签发」，**不保证内容机密** —— Payload 是编码不是加密"
+    }
+  },
+  "concept_jwt_header": {
+    "id": "concept_jwt_header",
+    "label": "JWT Header",
+    "role": "plain",
+    "kind": "concept",
+    "dimensions": [],
+    "tags": [
+      "JWT Header"
+    ],
+    "card": {
+      "nodeId": "concept_jwt_header",
+      "title": "JWT Header",
+      "tabs": [],
+      "rootContent": "JWT Header\n\nJWT Header：JWT 的第一段，用 JSON 声明本 Token 的类型与签名算法，Base64URL 编码后成为三段串的首段。\n\n- `typ`：固定为 JWT，声明令牌类型\n- `alg`：签名算法（HS256 对称 / RS256 非对称），决定服务端用哪把密钥验签\n- 该段只是**算法声明**，不含任何用户信息\n- 边界：Header 与 Payload 一样可被解码读取，不属于机密内容"
+    }
+  },
+  "concept_jwt_payload": {
+    "id": "concept_jwt_payload",
+    "label": "JWT Payload",
+    "role": "plain",
+    "kind": "concept",
+    "dimensions": [],
+    "tags": [
+      "JWT Payload"
+    ],
+    "card": {
+      "nodeId": "concept_jwt_payload",
+      "title": "JWT Payload",
+      "tabs": [],
+      "rootContent": "JWT Payload\n\nJWT Payload：JWT 的第二段，用 JSON 存放声明（claims），Base64URL 编码后**任何人可解码读取**，不具备机密性。\n\n- 注册声明：`iss` 签发人 / `exp` 过期时间 / `sub` 主题 / `aud` 接收方 / `iat` 签发时间\n- 公开与私有声明：承载 userId、角色、租户等业务标识\n- 过期判定只依赖 `exp`，由验签方本地比对，不需要服务端查状态\n- 边界：编码而非加密、可逆可读 —— **禁止放密码、密钥等敏感信息**"
+    }
+  },
+  "concept_jwt_signature": {
+    "id": "concept_jwt_signature",
+    "label": "JWT Signature",
+    "role": "plain",
+    "kind": "concept",
+    "dimensions": [],
+    "tags": [
+      "JWT Signature"
+    ],
+    "card": {
+      "nodeId": "concept_jwt_signature",
+      "title": "JWT Signature",
+      "tabs": [],
+      "rootContent": "JWT Signature\n\nJWT Signature：JWT 的第三段，用密钥对前两段的编码串签名得到；服务端重算并比对签名，以验证 Token 未被篡改且确由持钥方签发。\n\n- 覆盖范围：`Base64URL(Header)` + `.` + `Base64URL(Payload)`，改动任一段都会使签名失配\n- 对称（HS256）：签名与验签共用同一 secret，密钥泄露即等价于任何人可自签 Token\n- 非对称（RS256）：私钥签发、公钥验签，适合多个服务各自独立验签\n- 边界：签名只证完整性与来源，**不对 Payload 加密**；验签通过也不等于权限足够（仍需授权判定）"
+    }
   }
 }

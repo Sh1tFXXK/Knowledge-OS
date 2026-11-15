@@ -10710,5 +10710,241 @@
       }
     ],
     "source": "go-content-merge"
+  },
+  {
+    "id": "q_jwt_structure",
+    "text": "JWT 由哪三部分组成？各段分别承担什么职责？",
+    "answered": true,
+    "kind": "definition",
+    "difficulty": "basic",
+    "relatedNodeId": "concept_jwt",
+    "answer": "Header（声明类型与签名算法）、Payload（存放声明，可被解码读取）、Signature（对前两段签名，供验签）。三段各自 Base64URL 编码后用 `.` 连接成 Token 文本。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt",
+        "note": "JWT 本体：三段形态与自包含特性"
+      },
+      {
+        "nodeId": "concept_jwt_header",
+        "note": "Header：typ / alg 声明"
+      },
+      {
+        "nodeId": "concept_jwt_payload",
+        "note": "Payload：claims 与注册声明"
+      },
+      {
+        "nodeId": "concept_jwt_signature",
+        "note": "Signature：覆盖范围与验签"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 三大部分结构详解"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_stateless",
+    "text": "JWT 为什么能实现无状态认证？",
+    "answered": true,
+    "kind": "mechanism",
+    "difficulty": "intermediate",
+    "relatedNodeId": "concept_jwt",
+    "answer": "因为身份信息与声明写在 Token 自身的 Payload 里，且签名可本地验证：服务端拿到 Token 只需用密钥重算 Signature 并检查 exp，即可判定「是哪个用户、是否过期、有没有被改」，全程不查会话存储、不做 Session 共享。会话状态被搬到客户端，服务端因此无状态、可水平扩展。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt",
+        "note": "自包含 + 无状态：服务端不存会话记录"
+      },
+      {
+        "nodeId": "concept_jwt_signature",
+        "note": "验签是本地重算，不依赖服务端状态"
+      },
+      {
+        "nodeId": "concept_jwt_payload",
+        "note": "过期判定只依赖 exp"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 为什么能实现无状态认证"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_flow",
+    "text": "JWT 认证的完整流程是什么？",
+    "answered": true,
+    "kind": "mechanism",
+    "difficulty": "basic",
+    "relatedNodeId": "concept_jwt",
+    "answer": "① 客户端提交账号密码；② 服务端校验凭据；③ 服务端用密钥对 Header + Payload 签名，生成 JWT 返回；④ 客户端存储 Token；⑤ 之后每次请求在 Authorization 头带 Bearer <token>；⑥ 服务端验签并检查 exp；⑦ 通过则放行返回数据，签名失配或已过期则返回 401。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt",
+        "note": "登录签发与请求携带的整体定位"
+      },
+      {
+        "nodeId": "concept_jwt_signature",
+        "note": "第 ③ 步签发与第 ⑥ 步验签"
+      },
+      {
+        "nodeId": "concept_jwt_payload",
+        "note": "第 ⑥ 步 exp 过期检查"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 认证完整流程"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_vs_session",
+    "text": "JWT 与 Session 有什么区别？",
+    "answered": true,
+    "kind": "comparison",
+    "difficulty": "basic",
+    "relatedNodeId": "concept_jwt",
+    "answer": "状态归属：Session 把登录态存在服务端，客户端只持 SessionId；JWT 把声明写进 Token 交给客户端携带。\n服务端存储：Session 需要会话存储（分布式下还要 Redis 共享），JWT 不需要。\n可撤销性：Session 可服务端即时失效；JWT 一旦签发在 exp 前持续有效，作废要靠黑名单或短过期 + 刷新。\n跨域跨端：JWT 自包含，天然适合多服务与多端；Session 跨域要额外处理。\n取舍本质：可撤销性 vs 可扩展性。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt",
+        "note": "JWT 侧：无状态、自包含"
+      },
+      {
+        "nodeId": "k_dict_ef30sdky",
+        "note": "Session 侧：服务端存储会话"
+      },
+      {
+        "nodeId": "concept_token",
+        "note": "取舍口径：可撤销性 vs 可扩展性"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 为什么比 Session 好"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_payload_secret",
+    "text": "JWT 的 Payload 为什么不能存放密码等敏感信息？",
+    "answered": true,
+    "kind": "mechanism",
+    "difficulty": "basic",
+    "relatedNodeId": "concept_jwt_payload",
+    "answer": "Payload 只做 Base64URL 编码，不做加密：任何人拿到 Token 分段 base64 解码即可读到全部声明。签名只防篡改、不防读取，所以放进去的敏感信息等于明文暴露。需要保密的内容不进 Payload，只能留在服务端或改用加密方案。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt_payload",
+        "note": "Payload 是编码不是加密，可逆可读"
+      },
+      {
+        "nodeId": "concept_jwt_signature",
+        "note": "签名只证完整性与来源，不对内容加密"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "Payload（负载）—— 存放数据"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_security",
+    "text": "JWT 安全吗？验签通过意味着什么？",
+    "answered": true,
+    "kind": "mechanism",
+    "difficulty": "intermediate",
+    "relatedNodeId": "concept_jwt_signature",
+    "answer": "验签通过只说明两件事：Token 自签发后未被改动，且签发方持有密钥（对称场景下「密钥不泄露」是唯一前提）。它不说明内容机密（Payload 可读）、不说明授权充分性（仍需做角色与权限判定）、也不说明 Token 未被盗用（泄露的合法 Token 照样验签通过）。因此实践上要配短 exp、HTTPS、安全的存储位置与密钥管理。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt_signature",
+        "note": "签名保证完整性与来源，不加密内容"
+      },
+      {
+        "nodeId": "concept_jwt",
+        "note": "整体边界：验签不等于授权"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 安全吗 / 高频面试题"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_revoke",
+    "text": "JWT 一旦签发，如何让它失效？",
+    "answered": true,
+    "kind": "application",
+    "difficulty": "intermediate",
+    "relatedNodeId": "concept_jwt",
+    "answer": "JWT 自身无状态，服务端没有会话可删，所以不能直接作废，只有三条路：① 设短 exp，让 Token 自然过期；② 用刷新 Token 换短期访问 Token；③ 维护服务端黑名单（如按 jti 记到 exp），验签后再查一次黑名单 —— 代价是重新引入了状态查询。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_jwt",
+        "note": "无状态是作废困难的根因"
+      },
+      {
+        "nodeId": "concept_jwt_payload",
+        "note": "exp 决定自然过期时刻"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 缺点与注意事项"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_jwt_distributed",
+    "text": "JWT 为什么适合分布式与微服务架构？",
+    "answered": true,
+    "kind": "application",
+    "difficulty": "intermediate",
+    "relatedNodeId": "concept_token",
+    "answer": "因为身份与声明随 Token 自包含传输，任一服务拿到 Token 都能用密钥本地验签并读出自带声明，不必回源查会话、不必做 Session 共享（省掉共享存储及其一致性成本）；同一套 Token 还能跨 APP、小程序、Web 与第三方服务复用。代价是失去服务端即时作废能力。",
+    "answerSteps": [
+      {
+        "nodeId": "concept_token",
+        "note": "Token 方案定位：状态编码进令牌"
+      },
+      {
+        "nodeId": "concept_jwt",
+        "note": "JWT：自包含 + 验签可本地完成"
+      }
+    ],
+    "source": {
+      "kind": "document",
+      "sourceId": "doc:jwt-auth-principle",
+      "sourceTitle": "JWT 认证原理详解（外部教程）",
+      "sectionTitle": "JWT 为什么比 Session 好"
+    },
+    "createdAt": 1790000000000,
+    "updatedAt": 1790000000000
   }
 ]
