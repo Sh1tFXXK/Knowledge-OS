@@ -1,0 +1,4 @@
+# 数据 JSON 一律用 LF：应用运行时通过 /api/data PUT 落盘写的是 LF，
+# 若工作区是 CRLF，每次在界面里改一个节点都会产生几十万行的“伪改动”。
+# node-index.json 是派生文件（见 .gitignore），不参与。
+data/*.json text eol=lf
