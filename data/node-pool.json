@@ -419281,5 +419281,17 @@
       "tabs": [],
       "rootContent": "JWT Signature\n\nJWT Signature：JWT 的第三段，用密钥对前两段的编码串签名得到；服务端重算并比对签名，以验证 Token 未被篡改且确由持钥方签发。\n\n- 覆盖范围：`Base64URL(Header)` + `.` + `Base64URL(Payload)`，改动任一段都会使签名失配\n- 对称（HS256）：签名与验签共用同一 secret，密钥泄露即等价于任何人可自签 Token\n- 非对称（RS256）：私钥签发、公钥验签，适合多个服务各自独立验签\n- 边界：签名只证完整性与来源，**不对 Payload 加密**；验签通过也不等于权限足够（仍需授权判定）"
     }
+  },
+  "k_1794726685329_3qryer": {
+    "id": "k_1794726685329_3qryer",
+    "label": "python",
+    "tags": [
+      "python"
+    ],
+    "card": {
+      "nodeId": "k_1794726685329_3qryer",
+      "title": "python",
+      "tabs": []
+    }
   }
 }
