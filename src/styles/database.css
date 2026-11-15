@@ -1,0 +1,1121 @@
+/* Node Database Styles */
+
+.node-database,
+.question-database {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.database-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border-secondary);
+  flex-shrink: 0;
+  gap: var(--space-md);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.btn-icon.active {
+  background: var(--accent-purple-dim);
+  color: var(--accent-purple);
+  border: 1px solid var(--accent-purple);
+}
+
+/* Content */
+.database-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-md);
+}
+
+.database-group {
+  margin-bottom: var(--space-lg);
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 2px solid var(--accent-purple);
+  margin-bottom: var(--space-md);
+}
+
+.group-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+.group-count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* Table View */
+.database-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.database-table thead {
+  background: var(--bg-elevated);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.database-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-secondary);
+  white-space: nowrap;
+}
+
+.database-table th:hover {
+  background: var(--accent-purple-dim);
+  color: var(--accent-purple);
+}
+
+.database-table tbody tr {
+  border-bottom: 1px solid var(--border-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.database-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.database-table td {
+  padding: 8px 12px;
+  color: var(--text-primary);
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.status-badge.status-answered {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-badge.status-pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-badge.status-forgot {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Role Badge */
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.role-badge.role-axiom {
+  background: rgba(139, 92, 246, 0.15);
+  color: #8b5cf6;
+}
+
+.role-badge.role-mechanism {
+  background: rgba(236, 72, 153, 0.15);
+  color: #ec4899;
+}
+
+.role-badge.role-conclusion {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+}
+
+.role-badge.role-subsystem {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.role-badge.role-plain {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+}
+
+/* Dimension Tags */
+.dimension-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dimension-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  background: rgba(139, 92, 246, 0.1);
+  color: var(--accent-purple);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+/* Card View */
+.database-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-sm);
+}
+
+.node-card,
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.node-card:hover,
+.question-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-purple);
+}
+
+.question-card-editing {
+  cursor: default;
+  border-color: var(--accent-purple);
+}
+
+.question-card-selected {
+  border-color: var(--accent-purple);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.database-table tr.row-selected td {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.node-card-header,
+.question-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.node-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.question-card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.node-card-body,
+.question-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.node-card-meta {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.node-card-preview {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+  margin-top: var(--space-xs);
+}
+
+.question-card-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.question-answer-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: default;
+}
+
+.question-answer-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.answer-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: var(--bg-secondary);
+}
+
+.answer-builder-head,
+.answer-step-main,
+.question-answer-actions,
+.answer-step-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.answer-builder-head {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.answer-node-select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* 右栏很窄：两个下拉 + 按钮要能换行，否则结构定位的下拉会被压到看不见 */
+.answer-step-add {
+  flex-wrap: wrap;
+}
+
+.answer-step-add .answer-node-select,
+.answer-structure-select {
+  flex: 1 1 132px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* 步骤上的「结构定位」徽章：节点 › 维度 › section，按稳定 ID 记录 */
+.answer-step-locator {
+  flex: 0 0 auto;
+  max-width: 44%;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent-purple) 42%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent-purple) 12%, transparent);
+  color: var(--accent-purple);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.answer-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.answer-step-empty {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding: 6px 0;
+}
+
+.answer-step-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: var(--bg-card);
+}
+
+.answer-step-main {
+  min-width: 0;
+}
+
+.answer-step-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--accent-purple);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.answer-step-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.answer-step-actions {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.answer-step-note {
+  font-size: 13px;
+}
+
+.question-answer-textarea {
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 140px;
+}
+
+.question-answer-actions {
+  justify-content: flex-end;
+}
+
+/* Supertag Library */
+.supertag-library {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: rgba(15, 15, 25, 0.48);
+}
+
+.supertag-library-search {
+  width: min(320px, 44vw);
+  font-size: 11px;
+}
+
+.supertag-library-count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.supertag-library-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.supertag-index {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-right: 1px solid var(--border-secondary);
+  overflow-y: auto;
+}
+
+.supertag-index-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.supertag-index-item:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(6, 182, 212, 0.24);
+  color: var(--text-primary);
+}
+
+.supertag-index-item.is-active {
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.42);
+  color: #67e8f9;
+}
+
+.supertag-index-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.supertag-index-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.supertag-detail {
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-md);
+}
+
+.supertag-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.supertag-detail-head h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.supertag-detail-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.supertag-mode-switch {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(58px, 1fr));
+  padding: 2px;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.supertag-mode-switch button {
+  min-height: 26px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.supertag-mode-switch button:hover,
+.supertag-mode-switch button.is-active {
+  background: rgba(6, 182, 212, 0.14);
+  color: #a5f3fc;
+}
+
+.supertag-material-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-md);
+}
+
+.supertag-material-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 110px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.supertag-material-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(6, 182, 212, 0.44);
+}
+
+.supertag-material-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.supertag-material-head strong {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.supertag-material-kind {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 3px;
+  color: var(--text-tertiary);
+  font-size: 9px;
+}
+
+.supertag-material-location,
+.supertag-material-domain {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.supertag-material-location {
+  color: #67e8f9;
+}
+
+.supertag-material-domain {
+  color: var(--text-tertiary);
+}
+
+.supertag-material-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.supertag-comparison {
+  min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: var(--space-md);
+  padding-bottom: 6px;
+  overflow-x: auto;
+}
+
+.supertag-comparison-column {
+  min-width: 0;
+  max-height: calc(100vh - 210px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.supertag-comparison-column > header {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.supertag-comparison-column > header button {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.supertag-comparison-column > header button:hover {
+  color: #67e8f9;
+}
+
+.supertag-comparison-column > header span {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+.supertag-comparison-column > header .is-shared {
+  color: #34d399;
+}
+
+.supertag-comparison-column > header .is-distinct {
+  color: #fbbf24;
+}
+
+.supertag-comparison-meta {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-secondary);
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.supertag-comparison-meta strong,
+.supertag-comparison-meta span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.supertag-comparison-meta strong {
+  color: #67e8f9;
+  font-weight: 500;
+}
+
+.supertag-comparison-content {
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.supertag-comparison-content .markdown-view,
+.supertag-comparison-content .markdown-view p,
+.supertag-comparison-content .markdown-view li {
+  font-size: 12px;
+}
+
+.supertag-library-empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 180px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* ==========================================================
+   Question Database (问题库) Visual Polish
+   仅调整颜色 / 渐变 / 阴影 / 圆角 / 悬停效果，
+   所有 font-size 与 padding / margin / gap 数值保持原样。
+   ========================================================== */
+
+/* 页面标题行（App 内 questions 视图头部，尺寸与原内联样式一致） */
+.qdb-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.qdb-page-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg, #d8c7ff 0%, #b794f8 55%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.qdb-page-header .btn {
+  background: linear-gradient(180deg, rgba(30, 30, 54, 0.9), rgba(20, 20, 40, 0.9));
+  border-color: rgba(139, 92, 246, 0.22);
+}
+
+.qdb-page-header .btn:hover {
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.18);
+}
+
+/* 整体容器：玻璃卡片质感（描边用 box-shadow 实现，不占用布局宽度） */
+.question-database {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(26, 26, 46, 0.72), rgba(15, 15, 26, 0.88));
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.16),
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* 工具栏：渐变头部光晕 */
+.question-database .database-toolbar {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.08), rgba(139, 92, 246, 0.015));
+  border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+}
+
+/* 输入框 / 下拉框 */
+.question-database .input {
+  background: rgba(10, 10, 18, 0.6);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.question-database .input:hover {
+  border-color: rgba(139, 92, 246, 0.35);
+}
+
+/* 普通按钮 */
+.question-database .btn {
+  background: linear-gradient(180deg, rgba(30, 30, 54, 0.9), rgba(20, 20, 40, 0.9));
+  border-color: rgba(139, 92, 246, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.question-database .btn:hover {
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.18);
+}
+
+.question-database .btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 10px rgba(139, 92, 246, 0.28);
+}
+
+/* 视图切换按钮 */
+.question-database .btn-icon {
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+}
+
+.question-database .btn-icon.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(109, 40, 217, 0.14));
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.22);
+}
+
+/* 行内小图标按钮 */
+.question-database .btn-icon-sm {
+  border-radius: var(--radius-sm);
+}
+
+.question-database .btn-icon-sm:hover {
+  background: rgba(139, 92, 246, 0.16);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.18);
+}
+
+/* 问题总数徽标 */
+.qdb-count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.qdb-count-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+/* 分组标题：渐变消隐下划线 + 光晕 */
+.question-database .group-header {
+  border-bottom: 2px solid var(--accent-purple);
+  border-image: linear-gradient(90deg, var(--accent-purple), rgba(139, 92, 246, 0)) 1;
+}
+
+.question-database .group-name {
+  text-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+}
+
+.question-database .group-count {
+  font-family: var(--font-mono);
+  color: var(--text-accent);
+}
+
+/* 表格 */
+.question-database .database-table thead {
+  background: rgba(17, 17, 32, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.question-database .database-table th {
+  color: var(--text-accent);
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+  text-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+}
+
+.question-database .database-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.045);
+}
+
+.question-database .database-table td:first-child {
+  font-weight: 500;
+}
+
+/* 斑马纹 + 悬停行高亮（含左侧紫色指示条，不改变布局） */
+.question-database .database-table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.014);
+}
+
+.question-database .database-table tbody tr td {
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.question-database .database-table tbody tr:hover td {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.09), rgba(139, 92, 246, 0.015));
+}
+
+.question-database .database-table tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent-purple);
+}
+
+.question-database .database-table tr.row-selected td {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.16), rgba(139, 92, 246, 0.04));
+}
+
+.question-database .database-table tr.row-selected td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent-purple);
+}
+
+/* 状态徽标：胶囊形 + 内高光 */
+.question-database .status-badge {
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* 关联知识点小胶囊（尺寸与原内联样式一致：11px / 2px 6px / 圆角4px） */
+.question-database .qdb-related-chip {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(6, 182, 212, 0.06));
+  color: var(--accent-blue);
+  box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.22);
+  transition: box-shadow var(--transition-fast), color var(--transition-fast);
+  cursor: default;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.question-database .qdb-related-chip:hover {
+  color: #67e8f9;
+  box-shadow:
+    inset 0 0 0 1px rgba(6, 182, 212, 0.45),
+    0 0 10px rgba(6, 182, 212, 0.18);
+}
+
+/* “✓ 已填写”标记 */
+.question-database .qdb-answered-flag {
+  font-size: 11px;
+  color: var(--accent-green);
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+}
+
+/* 表格占位符 “-” */
+.question-database .qdb-muted {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* 卡片视图 */
+.question-database .question-card {
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, rgba(28, 28, 50, 0.88), rgba(17, 17, 32, 0.94));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.question-database .question-card:hover {
+  border-color: var(--accent-purple);
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(139, 92, 246, 0.35),
+    0 0 18px rgba(139, 92, 246, 0.12);
+}
+
+.question-database .question-card-selected {
+  border-color: var(--accent-purple);
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.14), rgba(139, 92, 246, 0.04));
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.55),
+    0 0 20px rgba(139, 92, 246, 0.18);
+}
+
+.question-database .question-card-text {
+  font-weight: 500;
+}
+
+/* 卡片内答案预览（尺寸与原内联样式一致：上边距8 / 内边距6 8 / 12px / 最高60px） */
+.question-database .qdb-answer-preview {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.07), rgba(16, 185, 129, 0.02));
+  font-size: 12px;
+  color: var(--text-tertiary);
+  max-height: 60px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 2px 0 0 rgba(16, 185, 129, 0.45);
+}
+
+.question-database .qdb-answer-preview::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(15, 15, 26, 0), rgba(15, 15, 26, 0.9));
+  pointer-events: none;
+}
+
+.question-database .qdb-answer-preview-title {
+  font-weight: 500;
+  color: var(--accent-green);
+  margin-bottom: 4px;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+.question-database .qdb-answer-preview-text {
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+/* 空状态 */
+.question-database .database-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 56px 16px;
+  text-align: center;
+}
+
+.question-database .database-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 22px;
+  background: radial-gradient(circle at 50% 35%, rgba(139, 92, 246, 0.22), rgba(139, 92, 246, 0.05));
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 92, 246, 0.28),
+    0 0 24px rgba(139, 92, 246, 0.15);
+}
+
+.question-database .database-empty-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.question-database .database-empty-hint {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 760px) {
+  .supertag-library-body {
+    grid-template-columns: 1fr;
+  }
+
+  .supertag-index {
+    max-height: 188px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-secondary);
+  }
+
+  .supertag-library-search {
+    width: 100%;
+  }
+
+  .supertag-detail-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .supertag-mode-switch {
+    width: 100%;
+  }
+
+  .supertag-comparison-column {
+    max-height: 520px;
+  }
+}
+
+/* ── 问题卡拖拽到目录树：视觉反馈 ─────────────────────────────
+   拖动中的源卡片/行加 is-dragging 类（dragstart/dragend 由组件状态控制）；
+   目录树目标行高亮见 layout.css 的 .drop-target-question。 */
+.question-database .question-card[draggable="true"],
+.question-database .database-table tbody tr[draggable="true"],
+.right-question-card[draggable="true"] {
+  cursor: grab;
+}
+
+.question-database .is-dragging {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.question-database .question-card.is-dragging:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.right-question-card.is-dragging {
+  opacity: 0.5;
+}

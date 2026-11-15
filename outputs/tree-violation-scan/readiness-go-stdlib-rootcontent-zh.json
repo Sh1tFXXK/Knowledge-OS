@@ -1,0 +1,4397 @@
+{
+  "generatedAt": "2026-10-01T14:05:36.766Z",
+  "batchId": "go-stdlib-rootcontent-zh",
+  "baseRef": "b164206",
+  "level": "S",
+  "declarationSource": "manifest",
+  "manifestPath": "batch-manifests/go-stdlib-rootcontent-zh.json",
+  "manifestWarnings": [],
+  "brokenManifests": [],
+  "backupDir": "data\\backups\\go-stdlib-rootcontent-zh-20261001T135055",
+  "discipline": {
+    "ancestralDiff": "HEAD 与「落盘前基线」是否逐字节相同（决定「提交 = 本批」是否成立）—— Ancestor Gate",
+    "temporalDrift": "unexpectedDrift = trackedDrift − (writeSet ∪ governanceSet ∪ declaredExternalSet) == ∅ —— Timeline Gate",
+    "warning": "两闸正交：时间线无漂移 ≠ HEAD 是干净基线。必须同时验证，**绝不能合并**。"
+  },
+  "writeSet": [
+    "data/node-pool.json",
+    "scripts/verify-go-stdlib-rootcontent-zh.mjs",
+    "batch-manifests/go-stdlib-rootcontent-zh.json"
+  ],
+  "governanceSet": [],
+  "declaredExternalSet": [
+    ".gitignore",
+    "README.md",
+    "STATE.md",
+    "src/",
+    "vercel.json",
+    "vite.config.js",
+    "scripts/copy-deploy-data.mjs",
+    "scripts/data-validation.test.mjs",
+    "scripts/deploy/",
+    "outputs/tree-violation-scan/readiness-phase1.json"
+  ],
+  "excludedSet": [
+    "outputs/tree-violation-scan/readiness-go-stdlib-rootcontent-zh.json"
+  ],
+  "checks": {
+    "ancestral": {
+      "data/node-pool.json": {
+        "headBytes": 12142706,
+        "baselineBytes": 12142706,
+        "rawEqual": true,
+        "normalizedEqual": true,
+        "contentDiffKeys": 0,
+        "onlyHeadKeys": 0,
+        "onlyBaselineKeys": 0,
+        "md5Head": "912161ca877beefa4dcfbc7eea72ed6c",
+        "md5Baseline": "912161ca877beefa4dcfbc7eea72ed6c"
+      },
+      "data/questions.json": {
+        "headBytes": 1411746,
+        "baselineBytes": 1411746,
+        "rawEqual": true,
+        "normalizedEqual": true,
+        "contentDiffKeys": 0,
+        "onlyHeadKeys": 0,
+        "onlyBaselineKeys": 0,
+        "md5Head": "4b0b604f1d7765dbc7a70fe0e5103868",
+        "md5Baseline": "4b0b604f1d7765dbc7a70fe0e5103868"
+      }
+    },
+    "temporal": {
+      "available": true,
+      "snapshotAt": "2026-09-23T19:08:10.280Z",
+      "snapshotCount": 3,
+      "added": [
+        ".gitignore",
+        "README.md",
+        "batch-manifests/go-stdlib-rootcontent-zh.json",
+        "scripts/copy-deploy-data.mjs",
+        "scripts/data-validation.test.mjs",
+        "scripts/deploy/vercel-build.mjs",
+        "scripts/verify-go-stdlib-rootcontent-zh.mjs",
+        "src/App.tsx",
+        "src/components/DataLoadBanner.tsx",
+        "src/components/MechanismLensPanel.tsx",
+        "src/components/NodeDatabase.tsx",
+        "src/components/QuestionAnswerEditor.tsx",
+        "src/components/QuestionDatabase.tsx",
+        "src/components/SupertagLibrary.tsx",
+        "src/core/DimensionCanvas.tsx",
+        "src/core/FocusStage.tsx",
+        "src/core/SubsystemStrip.tsx",
+        "src/core/TemporalIndexWorkspace.tsx",
+        "src/core/explanation-index/UnifiedIndexGraph.tsx",
+        "src/core/explanation-index/indexGraphLayout.ts",
+        "src/core/sections/ChainSection.tsx",
+        "src/core/sections/GridSection.tsx",
+        "src/core/sections/MatrixSection.tsx",
+        "src/core/sections/OrthogonalMatrixView.tsx",
+        "src/core/sections/SectionRenderer.tsx",
+        "src/core/sections/SemanticFieldView.tsx",
+        "src/core/sections/TreeSection.tsx",
+        "src/core/subsystemData.ts",
+        "src/core/temporal/EventDrawer.tsx",
+        "src/knowledge/answerComposer.ts",
+        "src/knowledge/dataFileSync.ts",
+        "src/knowledge/dataValidation.ts",
+        "src/knowledge/extractSubgraph.ts",
+        "src/knowledge/filePersistence.ts",
+        "src/knowledge/migrateViewDimensions.ts",
+        "src/knowledge/nodeReferences.ts",
+        "src/knowledge/projection.ts",
+        "src/knowledge/state.ts",
+        "src/knowledge/supertagMaterials.ts",
+        "src/knowledge/systemConnectionGraph.ts",
+        "src/knowledge/treeBinding.ts",
+        "src/layout/RightSidePanel.tsx",
+        "src/layout/TopBar.tsx",
+        "src/layout/UniverseTree.tsx",
+        "src/mechanism/knowledgeProjection.ts",
+        "src/mechanism/validation.ts",
+        "src/panels/ExplanationCard.tsx",
+        "src/panels/explanation/MechanismSpecEditor.tsx",
+        "src/panels/explanation/ProjectionReferences.tsx",
+        "src/store/useGraph.ts",
+        "src/styles/components.css",
+        "src/styles/index-diagram.css",
+        "src/styles/layout.css",
+        "src/types.ts",
+        "vercel.json",
+        "vite.config.js"
+      ],
+      "gone": [
+        "STATE.md",
+        "scripts/verify-phase1-commit-readiness.mjs"
+      ],
+      "changed": [
+        "data/node-pool.json"
+      ],
+      "driftTotal": 59,
+      "allowedDrift": {
+        "batchWriteSet": [
+          "batch-manifests/go-stdlib-rootcontent-zh.json",
+          "scripts/verify-go-stdlib-rootcontent-zh.mjs",
+          "data/node-pool.json"
+        ],
+        "governanceSet": [],
+        "declaredExternalSet": [
+          ".gitignore",
+          "README.md",
+          "scripts/copy-deploy-data.mjs",
+          "scripts/data-validation.test.mjs",
+          "scripts/deploy/vercel-build.mjs",
+          "src/App.tsx",
+          "src/components/DataLoadBanner.tsx",
+          "src/components/MechanismLensPanel.tsx",
+          "src/components/NodeDatabase.tsx",
+          "src/components/QuestionAnswerEditor.tsx",
+          "src/components/QuestionDatabase.tsx",
+          "src/components/SupertagLibrary.tsx",
+          "src/core/DimensionCanvas.tsx",
+          "src/core/FocusStage.tsx",
+          "src/core/SubsystemStrip.tsx",
+          "src/core/TemporalIndexWorkspace.tsx",
+          "src/core/explanation-index/UnifiedIndexGraph.tsx",
+          "src/core/explanation-index/indexGraphLayout.ts",
+          "src/core/sections/ChainSection.tsx",
+          "src/core/sections/GridSection.tsx",
+          "src/core/sections/MatrixSection.tsx",
+          "src/core/sections/OrthogonalMatrixView.tsx",
+          "src/core/sections/SectionRenderer.tsx",
+          "src/core/sections/SemanticFieldView.tsx",
+          "src/core/sections/TreeSection.tsx",
+          "src/core/subsystemData.ts",
+          "src/core/temporal/EventDrawer.tsx",
+          "src/knowledge/answerComposer.ts",
+          "src/knowledge/dataFileSync.ts",
+          "src/knowledge/dataValidation.ts",
+          "src/knowledge/extractSubgraph.ts",
+          "src/knowledge/filePersistence.ts",
+          "src/knowledge/migrateViewDimensions.ts",
+          "src/knowledge/nodeReferences.ts",
+          "src/knowledge/projection.ts",
+          "src/knowledge/state.ts",
+          "src/knowledge/supertagMaterials.ts",
+          "src/knowledge/systemConnectionGraph.ts",
+          "src/knowledge/treeBinding.ts",
+          "src/layout/RightSidePanel.tsx",
+          "src/layout/TopBar.tsx",
+          "src/layout/UniverseTree.tsx",
+          "src/mechanism/knowledgeProjection.ts",
+          "src/mechanism/validation.ts",
+          "src/panels/ExplanationCard.tsx",
+          "src/panels/explanation/MechanismSpecEditor.tsx",
+          "src/panels/explanation/ProjectionReferences.tsx",
+          "src/store/useGraph.ts",
+          "src/styles/components.css",
+          "src/styles/index-diagram.css",
+          "src/styles/layout.css",
+          "src/types.ts",
+          "vercel.json",
+          "vite.config.js",
+          "STATE.md"
+        ],
+        "otherOwnBatch": [
+          "scripts/verify-phase1-commit-readiness.mjs"
+        ]
+      },
+      "unexpectedDrift": [],
+      "ignoredByRule": [
+        "/^outputs\\//"
+      ]
+    },
+    "phase1Delta": {
+      "added": [],
+      "expectedNew": [],
+      "modified": [
+        "k_go_std_archive/tar",
+        "k_go_std_archive/zip",
+        "k_go_std_builtin",
+        "k_go_std_cmp",
+        "k_go_std_compress/bzip2",
+        "k_go_std_compress/flate",
+        "k_go_std_compress/gzip",
+        "k_go_std_compress/lzw",
+        "k_go_std_compress/zlib",
+        "k_go_std_container/heap",
+        "k_go_std_container/list",
+        "k_go_std_container/ring",
+        "k_go_std_crypto",
+        "k_go_std_crypto/aes",
+        "k_go_std_crypto/cipher",
+        "k_go_std_crypto/des",
+        "k_go_std_crypto/dsa",
+        "k_go_std_crypto/ecdh",
+        "k_go_std_crypto/ecdsa",
+        "k_go_std_crypto/ed25519",
+        "k_go_std_crypto/elliptic",
+        "k_go_std_crypto/fips140",
+        "k_go_std_crypto/hkdf",
+        "k_go_std_crypto/hmac",
+        "k_go_std_crypto/hpke",
+        "k_go_std_crypto/md5",
+        "k_go_std_crypto/mldsa",
+        "k_go_std_crypto/mlkem",
+        "k_go_std_crypto/mlkem/mlkemtest",
+        "k_go_std_crypto/pbkdf2",
+        "k_go_std_crypto/rand",
+        "k_go_std_crypto/rc4",
+        "k_go_std_crypto/rsa",
+        "k_go_std_crypto/sha1",
+        "k_go_std_crypto/sha256",
+        "k_go_std_crypto/sha3",
+        "k_go_std_crypto/sha512",
+        "k_go_std_crypto/subtle",
+        "k_go_std_crypto/tls",
+        "k_go_std_crypto/x509",
+        "k_go_std_crypto/x509/pkix",
+        "k_go_std_database/sql",
+        "k_go_std_database/sql/driver",
+        "k_go_std_debug/buildinfo",
+        "k_go_std_debug/dwarf",
+        "k_go_std_debug/elf",
+        "k_go_std_debug/gosym",
+        "k_go_std_debug/macho",
+        "k_go_std_debug/pe",
+        "k_go_std_debug/plan9obj",
+        "k_go_std_embed",
+        "k_go_std_encoding/ascii85",
+        "k_go_std_encoding/asn1",
+        "k_go_std_encoding/base32",
+        "k_go_std_encoding/base64",
+        "k_go_std_encoding/binary",
+        "k_go_std_encoding/csv",
+        "k_go_std_encoding/gob",
+        "k_go_std_encoding/hex",
+        "k_go_std_encoding/json/jsontext",
+        "k_go_std_encoding/json/v2",
+        "k_go_std_encoding/pem",
+        "k_go_std_expvar",
+        "k_go_std_flag",
+        "k_go_std_go/ast",
+        "k_go_std_go/build",
+        "k_go_std_go/build/constraint",
+        "k_go_std_go/constant",
+        "k_go_std_go/doc",
+        "k_go_std_go/doc/comment",
+        "k_go_std_go/format",
+        "k_go_std_go/importer",
+        "k_go_std_go/parser",
+        "k_go_std_go/printer",
+        "k_go_std_go/scanner",
+        "k_go_std_go/token",
+        "k_go_std_go/types",
+        "k_go_std_go/version",
+        "k_go_std_hash",
+        "k_go_std_hash/adler32",
+        "k_go_std_hash/crc32",
+        "k_go_std_hash/crc64",
+        "k_go_std_hash/fnv",
+        "k_go_std_hash/maphash",
+        "k_go_std_html",
+        "k_go_std_html/template",
+        "k_go_std_image",
+        "k_go_std_image/color",
+        "k_go_std_image/color/palette",
+        "k_go_std_image/draw",
+        "k_go_std_image/gif",
+        "k_go_std_image/jpeg",
+        "k_go_std_image/png",
+        "k_go_std_index/suffixarray",
+        "k_go_std_io/fs",
+        "k_go_std_io/ioutil",
+        "k_go_std_iter",
+        "k_go_std_log/slog",
+        "k_go_std_log/syslog",
+        "k_go_std_maps",
+        "k_go_std_math/big",
+        "k_go_std_math/bits",
+        "k_go_std_math/cmplx",
+        "k_go_std_math/rand",
+        "k_go_std_math/rand/v2",
+        "k_go_std_mime",
+        "k_go_std_mime/multipart",
+        "k_go_std_mime/quotedprintable",
+        "k_go_std_net/http/cgi",
+        "k_go_std_net/http/cookiejar",
+        "k_go_std_net/http/fcgi",
+        "k_go_std_net/http/httptest",
+        "k_go_std_net/http/httptrace",
+        "k_go_std_net/http/httputil",
+        "k_go_std_net/http/pprof",
+        "k_go_std_net/mail",
+        "k_go_std_net/netip",
+        "k_go_std_net/rpc",
+        "k_go_std_net/rpc/jsonrpc",
+        "k_go_std_net/smtp",
+        "k_go_std_net/textproto",
+        "k_go_std_net/url",
+        "k_go_std_os/exec",
+        "k_go_std_os/signal",
+        "k_go_std_os/user",
+        "k_go_std_plugin",
+        "k_go_std_regexp/syntax",
+        "k_go_std_runtime",
+        "k_go_std_runtime/cgo",
+        "k_go_std_runtime/coverage",
+        "k_go_std_runtime/debug",
+        "k_go_std_runtime/metrics",
+        "k_go_std_runtime/pprof",
+        "k_go_std_runtime/race",
+        "k_go_std_runtime/secret",
+        "k_go_std_runtime/trace",
+        "k_go_std_simd",
+        "k_go_std_simd/archsimd",
+        "k_go_std_slices",
+        "k_go_std_structs",
+        "k_go_std_syscall",
+        "k_go_std_syscall/js",
+        "k_go_std_testing/cryptotest",
+        "k_go_std_testing/fstest",
+        "k_go_std_testing/iotest",
+        "k_go_std_testing/quick",
+        "k_go_std_testing/slogtest",
+        "k_go_std_testing/synctest",
+        "k_go_std_text/scanner",
+        "k_go_std_text/tabwriter",
+        "k_go_std_text/template",
+        "k_go_std_text/template/parse",
+        "k_go_std_time/tzdata",
+        "k_go_std_unicode/utf16",
+        "k_go_std_unicode/utf8",
+        "k_go_std_unique",
+        "k_go_std_uuid",
+        "k_go_std_weak"
+      ],
+      "expectedModified": [
+        "k_go_std_archive/tar",
+        "k_go_std_archive/zip",
+        "k_go_std_builtin",
+        "k_go_std_cmp",
+        "k_go_std_compress/bzip2",
+        "k_go_std_compress/flate",
+        "k_go_std_compress/gzip",
+        "k_go_std_compress/lzw",
+        "k_go_std_compress/zlib",
+        "k_go_std_container/heap",
+        "k_go_std_container/list",
+        "k_go_std_container/ring",
+        "k_go_std_crypto",
+        "k_go_std_crypto/aes",
+        "k_go_std_crypto/cipher",
+        "k_go_std_crypto/des",
+        "k_go_std_crypto/dsa",
+        "k_go_std_crypto/ecdh",
+        "k_go_std_crypto/ecdsa",
+        "k_go_std_crypto/ed25519",
+        "k_go_std_crypto/elliptic",
+        "k_go_std_crypto/fips140",
+        "k_go_std_crypto/hkdf",
+        "k_go_std_crypto/hmac",
+        "k_go_std_crypto/hpke",
+        "k_go_std_crypto/md5",
+        "k_go_std_crypto/mldsa",
+        "k_go_std_crypto/mlkem",
+        "k_go_std_crypto/mlkem/mlkemtest",
+        "k_go_std_crypto/pbkdf2",
+        "k_go_std_crypto/rand",
+        "k_go_std_crypto/rc4",
+        "k_go_std_crypto/rsa",
+        "k_go_std_crypto/sha1",
+        "k_go_std_crypto/sha256",
+        "k_go_std_crypto/sha3",
+        "k_go_std_crypto/sha512",
+        "k_go_std_crypto/subtle",
+        "k_go_std_crypto/tls",
+        "k_go_std_crypto/x509",
+        "k_go_std_crypto/x509/pkix",
+        "k_go_std_database/sql",
+        "k_go_std_database/sql/driver",
+        "k_go_std_debug/buildinfo",
+        "k_go_std_debug/dwarf",
+        "k_go_std_debug/elf",
+        "k_go_std_debug/gosym",
+        "k_go_std_debug/macho",
+        "k_go_std_debug/pe",
+        "k_go_std_debug/plan9obj",
+        "k_go_std_embed",
+        "k_go_std_encoding/ascii85",
+        "k_go_std_encoding/asn1",
+        "k_go_std_encoding/base32",
+        "k_go_std_encoding/base64",
+        "k_go_std_encoding/binary",
+        "k_go_std_encoding/csv",
+        "k_go_std_encoding/gob",
+        "k_go_std_encoding/hex",
+        "k_go_std_encoding/json/jsontext",
+        "k_go_std_encoding/json/v2",
+        "k_go_std_encoding/pem",
+        "k_go_std_expvar",
+        "k_go_std_flag",
+        "k_go_std_go/ast",
+        "k_go_std_go/build",
+        "k_go_std_go/build/constraint",
+        "k_go_std_go/constant",
+        "k_go_std_go/doc",
+        "k_go_std_go/doc/comment",
+        "k_go_std_go/format",
+        "k_go_std_go/importer",
+        "k_go_std_go/parser",
+        "k_go_std_go/printer",
+        "k_go_std_go/scanner",
+        "k_go_std_go/token",
+        "k_go_std_go/types",
+        "k_go_std_go/version",
+        "k_go_std_hash",
+        "k_go_std_hash/adler32",
+        "k_go_std_hash/crc32",
+        "k_go_std_hash/crc64",
+        "k_go_std_hash/fnv",
+        "k_go_std_hash/maphash",
+        "k_go_std_html",
+        "k_go_std_html/template",
+        "k_go_std_image",
+        "k_go_std_image/color",
+        "k_go_std_image/color/palette",
+        "k_go_std_image/draw",
+        "k_go_std_image/gif",
+        "k_go_std_image/jpeg",
+        "k_go_std_image/png",
+        "k_go_std_index/suffixarray",
+        "k_go_std_io/fs",
+        "k_go_std_io/ioutil",
+        "k_go_std_iter",
+        "k_go_std_log/slog",
+        "k_go_std_log/syslog",
+        "k_go_std_maps",
+        "k_go_std_math/big",
+        "k_go_std_math/bits",
+        "k_go_std_math/cmplx",
+        "k_go_std_math/rand",
+        "k_go_std_math/rand/v2",
+        "k_go_std_mime",
+        "k_go_std_mime/multipart",
+        "k_go_std_mime/quotedprintable",
+        "k_go_std_net/http/cgi",
+        "k_go_std_net/http/cookiejar",
+        "k_go_std_net/http/fcgi",
+        "k_go_std_net/http/httptest",
+        "k_go_std_net/http/httptrace",
+        "k_go_std_net/http/httputil",
+        "k_go_std_net/http/pprof",
+        "k_go_std_net/mail",
+        "k_go_std_net/netip",
+        "k_go_std_net/rpc",
+        "k_go_std_net/rpc/jsonrpc",
+        "k_go_std_net/smtp",
+        "k_go_std_net/textproto",
+        "k_go_std_net/url",
+        "k_go_std_os/exec",
+        "k_go_std_os/signal",
+        "k_go_std_os/user",
+        "k_go_std_plugin",
+        "k_go_std_regexp/syntax",
+        "k_go_std_runtime",
+        "k_go_std_runtime/cgo",
+        "k_go_std_runtime/coverage",
+        "k_go_std_runtime/debug",
+        "k_go_std_runtime/metrics",
+        "k_go_std_runtime/pprof",
+        "k_go_std_runtime/race",
+        "k_go_std_runtime/secret",
+        "k_go_std_runtime/trace",
+        "k_go_std_simd",
+        "k_go_std_simd/archsimd",
+        "k_go_std_slices",
+        "k_go_std_structs",
+        "k_go_std_syscall",
+        "k_go_std_syscall/js",
+        "k_go_std_testing/cryptotest",
+        "k_go_std_testing/fstest",
+        "k_go_std_testing/iotest",
+        "k_go_std_testing/quick",
+        "k_go_std_testing/slogtest",
+        "k_go_std_testing/synctest",
+        "k_go_std_text/scanner",
+        "k_go_std_text/tabwriter",
+        "k_go_std_text/template",
+        "k_go_std_text/template/parse",
+        "k_go_std_time/tzdata",
+        "k_go_std_unicode/utf16",
+        "k_go_std_unicode/utf8",
+        "k_go_std_unique",
+        "k_go_std_uuid",
+        "k_go_std_weak"
+      ],
+      "unexpectedModified": [],
+      "removed": [],
+      "ok": true
+    },
+    "ownership": {
+      "owned": [
+        {
+          "rel": ".gitignore",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p1",
+            "t3-p2",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "README.md",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "delete-go",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-domain-restore",
+            "go-domain-split-fusion",
+            "go-keywords-split",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p1",
+            "t3-p2",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "data/node-pool.json",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "dedup-dual-copy-normalized",
+            "delete-go",
+            "external-drift-adoption-20260924",
+            "external-drift-adoption",
+            "external-tag-sync",
+            "go-design-split-fusion",
+            "go-domain-restore",
+            "go-domain-split-fusion",
+            "go-keywords-split",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "java-lib-overlap-a",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "nodepool-tag-normalization",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts"
+          ]
+        },
+        {
+          "rel": "outputs/tree-violation-scan/readiness-phase1.json",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "strip-injected-artifacts"
+          ]
+        },
+        {
+          "rel": "scripts/copy-deploy-data.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/data-validation.test.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/vercel-build.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/verify-go-stdlib-rootcontent-zh.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "src/App.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/DataLoadBanner.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/MechanismLensPanel.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/NodeDatabase.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/QuestionAnswerEditor.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/QuestionDatabase.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/SupertagLibrary.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/DimensionCanvas.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/FocusStage.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/SubsystemStrip.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/TemporalIndexWorkspace.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/explanation-index/UnifiedIndexGraph.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/explanation-index/indexGraphLayout.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/sections/ChainSection.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/GridSection.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/MatrixSection.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/OrthogonalMatrixView.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/SectionRenderer.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/SemanticFieldView.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/TreeSection.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/subsystemData.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/temporal/EventDrawer.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/answerComposer.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/dataFileSync.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/dataValidation.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/extractSubgraph.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/filePersistence.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/migrateViewDimensions.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/nodeReferences.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/projection.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/state.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/supertagMaterials.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/systemConnectionGraph.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/treeBinding.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/RightSidePanel.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/TopBar.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/UniverseTree.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/mechanism/knowledgeProjection.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/mechanism/validation.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/ExplanationCard.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/explanation/MechanismSpecEditor.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/explanation/ProjectionReferences.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/store/useGraph.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/components.css",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/index-diagram.css",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/layout.css",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/types.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "vercel.json",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "vite.config.js",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "docs/architecture/data-layer-migration-plan.md",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-registration"
+          ]
+        },
+        {
+          "rel": "outputs/go-stdlib-rootcontent-zh.commitmsg.txt",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-go-std-list.txt",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-page-std-list.txt",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-page-synopsis.json",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-synopsis.json",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tree-violation-scan/readiness-go-stdlib-rootcontent-zh.json",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/apply-go-stdlib-method-extension.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/content-encoding.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/content-encoding.test.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/node-content-store.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/node-content-store.test.mjs",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/hotkeys.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/pool-integrity.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/rebuild-node-index.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/rebuild-node-index.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/verify-go-stdlib-method-extension.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "src/components/RadialMenu.tsx",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/hooks/useHotkeys.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/hotkeyCommands.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/hotkeys.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/poolIntegrity.ts",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/styles/radial-menu.css",
+          "by": [
+            "go-stdlib-rootcontent-zh",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        }
+      ],
+      "excludedExact": [],
+      "excludedByPrefixOnly": [],
+      "unowned": [
+        ".commitmsg.txt",
+        ".prD.err",
+        ".prD.txt",
+        "freebuff-chat-2026-10-01T06-53-37.540Z.md"
+      ]
+    },
+    "otherSessionFiles": [
+      ".commitmsg.txt",
+      ".prD.err",
+      ".prD.txt",
+      "freebuff-chat-2026-10-01T06-53-37.540Z.md"
+    ],
+    "undeclaredFiles": [
+      {
+        "rel": ".commitmsg.txt",
+        "xy": "??"
+      },
+      {
+        "rel": ".prD.err",
+        "xy": "??"
+      },
+      {
+        "rel": ".prD.txt",
+        "xy": "??"
+      },
+      {
+        "rel": "freebuff-chat-2026-10-01T06-53-37.540Z.md",
+        "xy": "??"
+      }
+    ],
+    "missingCandidates": [],
+    "testBaseline": {
+      "available": false
+    }
+  },
+  "fieldCoherenceContext": {
+    "labelNeCardTitle": 216,
+    "labelNeCardTitle_subset": 205,
+    "treeNameNePoolLabel": 63,
+    "cardNodeIdMismatch": 0,
+    "invariant": "card.nodeId ≡ 池键（唯一真正的不变量，当前违例 0）"
+  },
+  "detectorContract": {
+    "stage": "evidence-only",
+    "outputs": [
+      "staleSignature",
+      "severity",
+      "disposition"
+    ],
+    "neverOutputs": [
+      "action",
+      "autoFix"
+    ],
+    "dispositions": [
+      "intentional-alias",
+      "defect-candidate",
+      "needs-adjudication",
+      "display-enrichment"
+    ]
+  },
+  "residuals": [
+    {
+      "nodeId": "k_go_std_archive/tar",
+      "oldLabel": "tar",
+      "newLabel": "tar",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "tar",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_archive/zip",
+      "oldLabel": "zip",
+      "newLabel": "zip",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "zip",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_builtin",
+      "oldLabel": "builtin",
+      "newLabel": "builtin",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "builtin",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "builtin",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "builtin",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_cmp",
+      "oldLabel": "cmp",
+      "newLabel": "cmp",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cmp",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "cmp",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "cmp",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_compress/bzip2",
+      "oldLabel": "bzip2",
+      "newLabel": "bzip2",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "bzip2",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_compress/flate",
+      "oldLabel": "flate",
+      "newLabel": "flate",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "flate",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_compress/gzip",
+      "oldLabel": "gzip",
+      "newLabel": "gzip",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "gzip",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_compress/lzw",
+      "oldLabel": "lzw",
+      "newLabel": "lzw",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "lzw",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_compress/zlib",
+      "oldLabel": "zlib",
+      "newLabel": "zlib",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "zlib",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_container/heap",
+      "oldLabel": "heap",
+      "newLabel": "heap",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "heap",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_container/list",
+      "oldLabel": "list",
+      "newLabel": "list",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "list",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_container/ring",
+      "oldLabel": "ring",
+      "newLabel": "ring",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ring",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto",
+      "oldLabel": "crypto",
+      "newLabel": "crypto",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "crypto",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "crypto",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "crypto",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/aes",
+      "oldLabel": "aes",
+      "newLabel": "aes",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "aes",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/cipher",
+      "oldLabel": "cipher",
+      "newLabel": "cipher",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cipher",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/des",
+      "oldLabel": "des",
+      "newLabel": "des",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "des",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/dsa",
+      "oldLabel": "dsa",
+      "newLabel": "dsa",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "dsa",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/ecdh",
+      "oldLabel": "ecdh",
+      "newLabel": "ecdh",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ecdh",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/ecdsa",
+      "oldLabel": "ecdsa",
+      "newLabel": "ecdsa",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ecdsa",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/ed25519",
+      "oldLabel": "ed25519",
+      "newLabel": "ed25519",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ed25519",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/elliptic",
+      "oldLabel": "elliptic",
+      "newLabel": "elliptic",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "elliptic",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/fips140",
+      "oldLabel": "fips140",
+      "newLabel": "fips140",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "fips140",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/hkdf",
+      "oldLabel": "hkdf",
+      "newLabel": "hkdf",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "hkdf",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/hmac",
+      "oldLabel": "hmac",
+      "newLabel": "hmac",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "hmac",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/hpke",
+      "oldLabel": "hpke",
+      "newLabel": "hpke",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "hpke",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/md5",
+      "oldLabel": "md5",
+      "newLabel": "md5",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "md5",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/mldsa",
+      "oldLabel": "mldsa",
+      "newLabel": "mldsa",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "mldsa",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/mlkem",
+      "oldLabel": "mlkem",
+      "newLabel": "mlkem",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "mlkem",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/mlkem/mlkemtest",
+      "oldLabel": "mlkemtest",
+      "newLabel": "mlkemtest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "mlkemtest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/pbkdf2",
+      "oldLabel": "pbkdf2",
+      "newLabel": "pbkdf2",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pbkdf2",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/rand",
+      "oldLabel": "rand",
+      "newLabel": "rand",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "rand",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/rc4",
+      "oldLabel": "rc4",
+      "newLabel": "rc4",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "rc4",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/rsa",
+      "oldLabel": "rsa",
+      "newLabel": "rsa",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "rsa",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/sha1",
+      "oldLabel": "sha1",
+      "newLabel": "sha1",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "sha1",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/sha256",
+      "oldLabel": "sha256",
+      "newLabel": "sha256",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "sha256",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/sha3",
+      "oldLabel": "sha3",
+      "newLabel": "sha3",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "sha3",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/sha512",
+      "oldLabel": "sha512",
+      "newLabel": "sha512",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "sha512",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/subtle",
+      "oldLabel": "subtle",
+      "newLabel": "subtle",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "subtle",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/tls",
+      "oldLabel": "tls",
+      "newLabel": "tls",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "tls",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/x509",
+      "oldLabel": "x509",
+      "newLabel": "x509",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "x509",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_crypto/x509/pkix",
+      "oldLabel": "pkix",
+      "newLabel": "pkix",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pkix",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_database/sql",
+      "oldLabel": "sql",
+      "newLabel": "sql",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "sql",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_database/sql/driver",
+      "oldLabel": "driver",
+      "newLabel": "driver",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "driver",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/buildinfo",
+      "oldLabel": "buildinfo",
+      "newLabel": "buildinfo",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "buildinfo",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/dwarf",
+      "oldLabel": "dwarf",
+      "newLabel": "dwarf",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "dwarf",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/elf",
+      "oldLabel": "elf",
+      "newLabel": "elf",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "elf",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/gosym",
+      "oldLabel": "gosym",
+      "newLabel": "gosym",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "gosym",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/macho",
+      "oldLabel": "macho",
+      "newLabel": "macho",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "macho",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/pe",
+      "oldLabel": "pe",
+      "newLabel": "pe",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pe",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_debug/plan9obj",
+      "oldLabel": "plan9obj",
+      "newLabel": "plan9obj",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "plan9obj",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_embed",
+      "oldLabel": "embed",
+      "newLabel": "embed",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "embed",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "embed",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "embed",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/ascii85",
+      "oldLabel": "ascii85",
+      "newLabel": "ascii85",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ascii85",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/asn1",
+      "oldLabel": "asn1",
+      "newLabel": "asn1",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "asn1",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/base32",
+      "oldLabel": "base32",
+      "newLabel": "base32",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "base32",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/base64",
+      "oldLabel": "base64",
+      "newLabel": "base64",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "base64",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/binary",
+      "oldLabel": "binary",
+      "newLabel": "binary",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "binary",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/csv",
+      "oldLabel": "csv",
+      "newLabel": "csv",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "csv",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/gob",
+      "oldLabel": "gob",
+      "newLabel": "gob",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "gob",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/hex",
+      "oldLabel": "hex",
+      "newLabel": "hex",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "hex",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/json/jsontext",
+      "oldLabel": "jsontext",
+      "newLabel": "jsontext",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "jsontext",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/json/v2",
+      "oldLabel": "v2",
+      "newLabel": "v2",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "v2",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_encoding/pem",
+      "oldLabel": "pem",
+      "newLabel": "pem",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pem",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_expvar",
+      "oldLabel": "expvar",
+      "newLabel": "expvar",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "expvar",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "expvar",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "expvar",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_flag",
+      "oldLabel": "flag",
+      "newLabel": "flag",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "flag",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "flag",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "flag",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/ast",
+      "oldLabel": "ast",
+      "newLabel": "ast",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ast",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/build",
+      "oldLabel": "build",
+      "newLabel": "build",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "build",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/build/constraint",
+      "oldLabel": "constraint",
+      "newLabel": "constraint",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "constraint",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/constant",
+      "oldLabel": "constant",
+      "newLabel": "constant",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "constant",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/doc",
+      "oldLabel": "doc",
+      "newLabel": "doc",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "doc",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/doc/comment",
+      "oldLabel": "comment",
+      "newLabel": "comment",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "comment",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/format",
+      "oldLabel": "format",
+      "newLabel": "format",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "format",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/importer",
+      "oldLabel": "importer",
+      "newLabel": "importer",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "importer",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/parser",
+      "oldLabel": "parser",
+      "newLabel": "parser",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "parser",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/printer",
+      "oldLabel": "printer",
+      "newLabel": "printer",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "printer",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/scanner",
+      "oldLabel": "scanner",
+      "newLabel": "scanner",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "scanner",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/token",
+      "oldLabel": "token",
+      "newLabel": "token",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "token",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/types",
+      "oldLabel": "types",
+      "newLabel": "types",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "types",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_go/version",
+      "oldLabel": "version",
+      "newLabel": "version",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "version",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash",
+      "oldLabel": "hash",
+      "newLabel": "hash",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "hash",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "hash",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "hash",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash/adler32",
+      "oldLabel": "adler32",
+      "newLabel": "adler32",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "adler32",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash/crc32",
+      "oldLabel": "crc32",
+      "newLabel": "crc32",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "crc32",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash/crc64",
+      "oldLabel": "crc64",
+      "newLabel": "crc64",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "crc64",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash/fnv",
+      "oldLabel": "fnv",
+      "newLabel": "fnv",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "fnv",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_hash/maphash",
+      "oldLabel": "maphash",
+      "newLabel": "maphash",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "maphash",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_html",
+      "oldLabel": "html",
+      "newLabel": "html",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "html",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "html",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "html",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_html/template",
+      "oldLabel": "template",
+      "newLabel": "template",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "template",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image",
+      "oldLabel": "image",
+      "newLabel": "image",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "image",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "image",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "image",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/color",
+      "oldLabel": "color",
+      "newLabel": "color",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "color",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/color/palette",
+      "oldLabel": "palette",
+      "newLabel": "palette",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "palette",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/draw",
+      "oldLabel": "draw",
+      "newLabel": "draw",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "draw",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/gif",
+      "oldLabel": "gif",
+      "newLabel": "gif",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "gif",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/jpeg",
+      "oldLabel": "jpeg",
+      "newLabel": "jpeg",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "jpeg",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_image/png",
+      "oldLabel": "png",
+      "newLabel": "png",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "png",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_index/suffixarray",
+      "oldLabel": "suffixarray",
+      "newLabel": "suffixarray",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "suffixarray",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_io/fs",
+      "oldLabel": "fs",
+      "newLabel": "fs",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "fs",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_io/ioutil",
+      "oldLabel": "ioutil",
+      "newLabel": "ioutil",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "ioutil",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_iter",
+      "oldLabel": "iter",
+      "newLabel": "iter",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "iter",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "iter",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "iter",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_log/slog",
+      "oldLabel": "slog",
+      "newLabel": "slog",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "slog",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_log/syslog",
+      "oldLabel": "syslog",
+      "newLabel": "syslog",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "syslog",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_maps",
+      "oldLabel": "maps",
+      "newLabel": "maps",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "maps",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "maps",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "maps",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_math/big",
+      "oldLabel": "big",
+      "newLabel": "big",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "big",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_math/bits",
+      "oldLabel": "bits",
+      "newLabel": "bits",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "bits",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_math/cmplx",
+      "oldLabel": "cmplx",
+      "newLabel": "cmplx",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cmplx",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_math/rand",
+      "oldLabel": "rand",
+      "newLabel": "rand",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "rand",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_math/rand/v2",
+      "oldLabel": "v2",
+      "newLabel": "v2",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "v2",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_mime",
+      "oldLabel": "mime",
+      "newLabel": "mime",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "mime",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "mime",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "mime",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_mime/multipart",
+      "oldLabel": "multipart",
+      "newLabel": "multipart",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "multipart",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_mime/quotedprintable",
+      "oldLabel": "quotedprintable",
+      "newLabel": "quotedprintable",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "quotedprintable",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/cgi",
+      "oldLabel": "cgi",
+      "newLabel": "cgi",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cgi",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/cookiejar",
+      "oldLabel": "cookiejar",
+      "newLabel": "cookiejar",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cookiejar",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/fcgi",
+      "oldLabel": "fcgi",
+      "newLabel": "fcgi",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "fcgi",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/httptest",
+      "oldLabel": "httptest",
+      "newLabel": "httptest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "httptest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/httptrace",
+      "oldLabel": "httptrace",
+      "newLabel": "httptrace",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "httptrace",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/httputil",
+      "oldLabel": "httputil",
+      "newLabel": "httputil",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "httputil",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/http/pprof",
+      "oldLabel": "pprof",
+      "newLabel": "pprof",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pprof",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/mail",
+      "oldLabel": "mail",
+      "newLabel": "mail",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "mail",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/netip",
+      "oldLabel": "netip",
+      "newLabel": "netip",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "netip",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/rpc",
+      "oldLabel": "rpc",
+      "newLabel": "rpc",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "rpc",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/rpc/jsonrpc",
+      "oldLabel": "jsonrpc",
+      "newLabel": "jsonrpc",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "jsonrpc",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/smtp",
+      "oldLabel": "smtp",
+      "newLabel": "smtp",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "smtp",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/textproto",
+      "oldLabel": "textproto",
+      "newLabel": "textproto",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "textproto",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_net/url",
+      "oldLabel": "url",
+      "newLabel": "url",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "url",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_os/exec",
+      "oldLabel": "exec",
+      "newLabel": "exec",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "exec",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_os/signal",
+      "oldLabel": "signal",
+      "newLabel": "signal",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "signal",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_os/user",
+      "oldLabel": "user",
+      "newLabel": "user",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "user",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_plugin",
+      "oldLabel": "plugin",
+      "newLabel": "plugin",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "plugin",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "plugin",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "plugin",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_regexp/syntax",
+      "oldLabel": "syntax",
+      "newLabel": "syntax",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "syntax",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime",
+      "oldLabel": "runtime",
+      "newLabel": "runtime",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "runtime",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "runtime",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "runtime",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/cgo",
+      "oldLabel": "cgo",
+      "newLabel": "cgo",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cgo",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/coverage",
+      "oldLabel": "coverage",
+      "newLabel": "coverage",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "coverage",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/debug",
+      "oldLabel": "debug",
+      "newLabel": "debug",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "debug",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/metrics",
+      "oldLabel": "metrics",
+      "newLabel": "metrics",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "metrics",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/pprof",
+      "oldLabel": "pprof",
+      "newLabel": "pprof",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "pprof",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/race",
+      "oldLabel": "race",
+      "newLabel": "race",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "race",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/secret",
+      "oldLabel": "secret",
+      "newLabel": "secret",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "secret",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_runtime/trace",
+      "oldLabel": "trace",
+      "newLabel": "trace",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "trace",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_simd",
+      "oldLabel": "simd",
+      "newLabel": "simd",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "simd",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "simd",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "simd",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_simd/archsimd",
+      "oldLabel": "archsimd",
+      "newLabel": "archsimd",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "archsimd",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_slices",
+      "oldLabel": "slices",
+      "newLabel": "slices",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "slices",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "slices",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "slices",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_structs",
+      "oldLabel": "structs",
+      "newLabel": "structs",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "structs",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "structs",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "structs",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_syscall",
+      "oldLabel": "syscall",
+      "newLabel": "syscall",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "syscall",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "syscall",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "syscall",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_syscall/js",
+      "oldLabel": "js",
+      "newLabel": "js",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "js",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/cryptotest",
+      "oldLabel": "cryptotest",
+      "newLabel": "cryptotest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "cryptotest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/fstest",
+      "oldLabel": "fstest",
+      "newLabel": "fstest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "fstest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/iotest",
+      "oldLabel": "iotest",
+      "newLabel": "iotest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "iotest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/quick",
+      "oldLabel": "quick",
+      "newLabel": "quick",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "quick",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/slogtest",
+      "oldLabel": "slogtest",
+      "newLabel": "slogtest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "slogtest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_testing/synctest",
+      "oldLabel": "synctest",
+      "newLabel": "synctest",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "synctest",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_text/scanner",
+      "oldLabel": "scanner",
+      "newLabel": "scanner",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "scanner",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_text/tabwriter",
+      "oldLabel": "tabwriter",
+      "newLabel": "tabwriter",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "tabwriter",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_text/template",
+      "oldLabel": "template",
+      "newLabel": "template",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "template",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_text/template/parse",
+      "oldLabel": "parse",
+      "newLabel": "parse",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "parse",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_time/tzdata",
+      "oldLabel": "tzdata",
+      "newLabel": "tzdata",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "tzdata",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_unicode/utf16",
+      "oldLabel": "utf16",
+      "newLabel": "utf16",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "utf16",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_unicode/utf8",
+      "oldLabel": "utf8",
+      "newLabel": "utf8",
+      "staleSignature": true,
+      "aliasRetained": false,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "utf8",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_unique",
+      "oldLabel": "unique",
+      "newLabel": "unique",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "unique",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "unique",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "unique",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_uuid",
+      "oldLabel": "uuid",
+      "newLabel": "uuid",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "uuid",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "uuid",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "uuid",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    },
+    {
+      "nodeId": "k_go_std_weak",
+      "oldLabel": "weak",
+      "newLabel": "weak",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "weak",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "weak",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "weak",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    }
+  ],
+  "verdict": "READY",
+  "pathspecInvariant": {
+    "rule": "commitPathspec ≡ writeSet",
+    "leak": [],
+    "ok": true
+  },
+  "exclusionConflict": {
+    "rule": "writeSet ∩ excludedSet = ∅",
+    "conflict": [],
+    "ok": true
+  },
+  "gateSummary": {
+    "manifestGate": "PASS",
+    "pathspecGate": "PASS",
+    "exclusionGate": "PASS",
+    "ancestorGate": "PASS",
+    "timelineGate": "PASS",
+    "deltaGate": "PASS",
+    "candidatesGate": "PASS",
+    "testsGate": "PASS"
+  },
+  "blockers": []
+}

@@ -1,0 +1,147 @@
+{
+  "source": "https://pkg.go.dev/time#pkg-examples",
+  "pkg": "time",
+  "slug": "go-time-examples",
+  "title": "Go `time` 包示例全集",
+  "appendix": {
+    "title": "输出环境与本次验证",
+    "items": [
+      "**时区固定**：`GOROOT/src/time/internal_test.go` 的 `init()` 调用 `ForceUSPacificForTesting()`，把 `time.Local` 指向 `US/Pacific`；所用时区数据来自 `GOROOT/lib/time/zoneinfo.zip`（`initTestingZone`），不读系统时区源，保证测试可复现。",
+      "**示例何时被执行**：只有带 `// Output:` 注释的示例会被 `go test` 实际运行并比对输出；没有该注释的示例只参与编译。本文档 46 个示例中 39 个带 Output，7 个不带（`Duration` / `Since` / `After` / `Sleep` / `Tick` / `Month` / `NewTicker`，均为度量耗时、并发计时或无确定性输出者）。",
+      "**本次验证**：在 `GOROOT/src/time` 下执行 `go test -run Example -count=1 -v .`，结果 **39 PASS / 0 FAIL**（`ok time 2.349s`），与本机时区 `Asia/Shanghai` 无关；另单独验证 `go run` 直接执行 `t.Local()` 得到 `+0800 CST`，反证 PST 来自测试套件而非系统时区。",
+      "**提取口径**：示例名取自函数名，按 pkg.go.dev 规则还原显示名（`ExampleTime_Format_pad` → `Time.Format (Pad)`）；代码块为该函数体原文（含其内部注释），`// Output:` 块单独作为输出呈现。已与页面清单逐条比对：**46/46 完全一致**。"
+    ]
+  },
+  "groups": [
+    {
+      "title": "一、时长 Duration",
+      "desc": "time.Duration 的解析、换算、舍入与度量。",
+      "keys": [
+        "Duration",
+        "Duration.Round",
+        "Duration.Truncate",
+        "Duration.String",
+        "ParseDuration",
+        "Duration.Abs",
+        "Duration.Hours",
+        "Duration.Minutes",
+        "Duration.Seconds",
+        "Duration.Milliseconds",
+        "Duration.Microseconds",
+        "Duration.Nanoseconds",
+        "Since",
+        "Until"
+      ]
+    },
+    {
+      "title": "二、时间的构造与拆解",
+      "desc": "创建 time.Time、从时间戳互转、以及取回年月日。",
+      "keys": [
+        "Date",
+        "Month",
+        "Time.Date",
+        "Time.Day",
+        "Parse",
+        "ParseInLocation",
+        "Unix",
+        "UnixMicro",
+        "UnixMilli",
+        "Time.Unix"
+      ]
+    },
+    {
+      "title": "三、时区与 Location",
+      "desc": "时区的加载与手工构造，以及时区对相等性判断的影响。",
+      "keys": [
+        "FixedZone",
+        "LoadLocation",
+        "Location"
+      ]
+    },
+    {
+      "title": "四、格式化与序列化",
+      "desc": "布局串规则、默认字符串格式、以及三种 Append 系列接口。",
+      "keys": [
+        "Time.Format",
+        "Time.Format (Pad)",
+        "Time.String",
+        "Time.GoString",
+        "Time.AppendFormat",
+        "Time.AppendText",
+        "Time.AppendBinary"
+      ]
+    },
+    {
+      "title": "五、运算、舍入与比较",
+      "desc": "时刻的加减、按刻度舍入、以及时刻比较。",
+      "keys": [
+        "Time.Add",
+        "Time.AddDate",
+        "Time.Sub",
+        "Time.Round",
+        "Time.Truncate",
+        "Time.After",
+        "Time.Before",
+        "Time.Equal"
+      ]
+    },
+    {
+      "title": "六、定时器与延迟",
+      "desc": "sleep / ticker / 超时这条并发计时线。",
+      "keys": [
+        "Sleep",
+        "After",
+        "Tick",
+        "NewTicker"
+      ]
+    }
+  ],
+  "notes": {
+    "Duration": "用 time.Now() 前后取差，演示 time.Duration 度量一段代码的耗时（例中 expensiveCall 是空函数，运行耗时取决于机器）。",
+    "Duration.Round": "把 1h15m30.918273645s 分别按 1ns/1µs/1ms/1s/2s/1m/10m/1h 八档四舍五入，展示 Round 的进位规则。",
+    "Duration.String": "演示 Duration 的默认字符串格式：按最大单位起写、省略为零的中间分量（1h2m0.3s），不足 1 秒时用 ms 等单位。",
+    "Duration.Truncate": "同一时长按八档截断，与 Round 对照——Truncate 只向零方向丢弃、绝不进位。",
+    "ParseDuration": "解析 \"10h\"、\"1h10m10s\"、\"1µs\"；并特别说明包同时接受常见但不规范的微秒前缀 u（\"1us\"）。",
+    "Since": "time.Since(start) 是\"取当前时间减起点\"的简写，用于度量耗时。",
+    "Until": "计算距离未来时刻还剩多久，例中用 math.Ceil 把结果向上取整成整秒。",
+    "Duration.Abs": "取时长绝对值；边界情况：MinInt64 取绝对值后等于 MaxInt64（因为溢出饱和）。",
+    "Duration.Hours": "把 4h30m 换算成小时数，返回浮点数 4.5。",
+    "Duration.Microseconds": "把 1s 换算成微秒数，返回整数 1000000。",
+    "Duration.Milliseconds": "把 1s 换算成毫秒数，返回整数 1000。",
+    "Duration.Minutes": "把 1h30m 换算成分钟数，返回 90。",
+    "Duration.Nanoseconds": "把 1µs 换算成纳秒数，返回 1000。",
+    "Duration.Seconds": "把 1m30s 换算成秒数，返回 90。",
+    "After": "与 select 搭配实现超时控制：10 秒内没有从通道 c 收到值，就走超时分支打印 timed out。",
+    "Sleep": "最简单的暂停用法——当前 goroutine 睡眠 100ms。示例无输出。",
+    "Tick": "time.Tick(5s) 返回一个只读通道，配合 range 做周期性任务。示例无输出；持续运行的场景应改用 NewTicker 以便显式停止。",
+    "Month": "从 time.Now().Date() 取出月和日，演示与 time.Month 常量（如 time.November）比较。示例无输出。",
+    "Date": "用 time.Date 构造一个 UTC 时刻，再用 t.Local() 转成\"本地时区\"输出。注意输出 PST 是测试套件造成的：time 包测试的 init() 会调用 ForceUSPacificForTesting() 把 time.Local 固定为 US/Pacific（详见文末附录），并非你的机器时区。",
+    "NewTicker": "用 time.NewTicker 做周期任务并 defer Stop()，再用 done 通道退出循环——相比 Tick 可显式释放资源。示例无输出。",
+    "Time.Format": "最完整的格式化示例。① 预定义布局常量（UnixDate、Kitchen 等）的用法；② 时区影响输出（同一时刻在 UTC 与 Asia/Shanghai 下不同）；③ 布局串里小数秒写 0 会定宽补零、写 9 会去掉末尾零。",
+    "Time.Format (Pad)": "演示日期补位：布局里 _2 用空格补齐、02 用零补齐、2 不补齐；宽度已够时自动抑制补位（如秒 39 无需补）。",
+    "Time.GoString": "输出可粘贴回 Go 代码的字面量形式 time.Date(2009, time.November, 10, ...)，便于调试与 go vet 识别。",
+    "Parse": "演示带时区与不带时区两种布局的解析：布局中无时区信息时结果按 UTC 解释；并展示把布局常量本身当时间值去解析会返回 extra text 错误。",
+    "ParseInLocation": "与 Parse 类似，但把\"不含时区信息\"的输入解释为指定 Location 的时间（此处 Europe/Berlin，输出带 CEST）。",
+    "Unix": "time.Unix(sec, nsec) 与 Time.Unix() 的互转：秒级时间戳 ↔ time.Time。",
+    "UnixMicro": "微秒精度 Unix 时间戳的互转（time.UnixMicro ↔ Time.UnixMicro）。",
+    "UnixMilli": "毫秒精度 Unix 时间戳的互转（time.UnixMilli ↔ Time.UnixMilli）。",
+    "Time.Unix": "同一个时刻（1e9 秒）用三种参数写法构造，并演示从 Time 反向取出秒与纳秒时间戳。",
+    "Time.Round": "对一天中的时刻按八档四舍五入；注意 1h 档会把 12:15:30 进位成 12:00:00。",
+    "Time.Truncate": "对时刻按七档截断（不做进位），并附注\"要取本地当天零点应先重新构造 Date\"的写法。",
+    "LoadLocation": "从系统时区数据库加载 America/Los_Angeles 并做时区转换，输出含夏令时缩写 PDT。",
+    "Location": "用 time.FixedZone 手工构造\"北京时间\"（UTC+8 固定偏移），并演示不同 Location 表示的同一时刻 Equal 为 true。",
+    "Time.Add": "在起点上叠加秒/分/时/天的 Duration，展示 Add 只做时间轴平移、不处理\"日历日\"语义。",
+    "Time.AddDate": "按\"年/月/日\"叠加；关键提醒：跨夏令时切换的一天按 AddDate 推进只有 23 小时（UTC 下仍是 24h）。",
+    "Time.After": "比较两个时刻谁更晚，返回 bool。",
+    "Time.Before": "比较两个时刻谁更早，返回 bool。",
+    "Time.Date": "从一个 Time 拆出年、月、日三个返回值（月为 time.Month 类型，打印为 February）。",
+    "Time.Day": "取出该时刻是当月第几天。",
+    "Time.Equal": "关键区别：直接用 == 比较两个 Time 会因时区信息不同而得到 false，用 Equal 比较的是\"同一时刻\"故为 true。",
+    "Time.String": "演示 String() 的默认布局；纳秒为零时不输出小数部分，非零时补足 9 位。",
+    "Time.Sub": "两个时刻相减得到 time.Duration。",
+    "Time.AppendBinary": "二进制序列化往返：AppendBinary 写入缓冲区，UnmarshalBinary 读回，验证与原值相等。",
+    "Time.AppendFormat": "把格式化结果追加到已有字节切片后面，避免额外分配内存。",
+    "Time.AppendText": "AppendText 写出 RFC 3339 纳秒精度文本（带 T 与 Z 后缀）。",
+    "FixedZone": "用固定偏移（UTC-8）构造时区，并按 RFC822 布局格式化输出。"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "knowledge-os",
+  "version": "4.0.0",
+  "description": "A multidimensional knowledge graph system for database internals.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "import:jdk-collections": "node scripts/import/lib/import-jdk-collections.mjs",
+    "test": "node --experimental-transform-types --test",
+    "smoke:data-api": "node scripts/smoke-data-api.mjs",
+    "vercel-build": "node scripts/deploy/vercel-build.mjs",
+    "deploy:data": "node scripts/copy-deploy-data.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "ipaddr.js": "^2.2.0",
+    "jsdom": "^29.1.1",
+    "lucide-react": "^0.468.0",
+    "mammoth": "^1.12.0",
+    "mermaid": "^11.17.2",
+    "pdf-parse": "^2.4.5",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "turndown": "^7.2.4",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16"
+  }
+}

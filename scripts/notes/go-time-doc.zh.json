@@ -1,0 +1,695 @@
+{
+  "_meta": {
+    "forPkg": "time",
+    "forGoVersion": "go1.25.1 windows/amd64",
+    "generatedFrom": "outputs/go-time-doc.json",
+    "note": "正文中译层。key 是指针（指向 outputs/*.json 中的位置），en 是英文原文前缀守卫，zh 是译文。缩进行（源码声明 / banner / 表格）不在本表内——它们原样保留，不翻译。校验：node scripts/go-doc-zh.mjs verify <doc.json> <本文件>",
+    "total": 171
+  },
+  "translations": {
+    "overview[0]": {
+      "en": "Package time provides functionality for measuring and displa",
+      "zh": "time 包提供测量与显示时间的功能。"
+    },
+    "overview[1]": {
+      "en": "The calendrical calculations always assume a Gregorian calen",
+      "zh": "其中的历法计算一律假定使用公历（格里高利历），不考虑闰秒。"
+    },
+    "overview[2]": {
+      "en": "# Monotonic Clocks",
+      "zh": "# 单调时钟"
+    },
+    "overview[3]": {
+      "en": "Operating systems provide both a “wall clock,” which is subj",
+      "zh": "操作系统同时提供“墙上时钟”（会被时钟同步改动）和“单调时钟”（不会被改动）。一般规则是：墙上时钟用于告知时间，单调时钟用于测量时间。本包没有把 API 拆开，而是让 time.Now 返回的 Time 同时包含墙上时钟读数和单调时钟读数；之后的“告知时间”类操作使用墙上时钟读数，而“测量时间”类操作（具体说来是比较与相减）使用单调时钟读数。"
+    },
+    "overview[4]": {
+      "en": "For example, this code always computes a positive elapsed ti",
+      "zh": "例如，下面这段代码总会算出一个约 20 毫秒的正的耗时，即使在被计时的这段时间里墙上时钟被调整过也是如此："
+    },
+    "overview[5]": {
+      "en": "Other idioms, such as time.Since(start), time.Until(deadline",
+      "zh": "其他惯用法，如 time.Since(start)、time.Until(deadline) 和 time.Now().Before(deadline)，同样能抵御墙上时钟被重置的影响。"
+    },
+    "overview[6]": {
+      "en": "The rest of this section gives the precise details of how op",
+      "zh": "本节余下部分给出了各操作如何使用单调时钟的精确细节，但要使用本包并不需要理解这些细节。"
+    },
+    "overview[7]": {
+      "en": "The Time returned by time.Now contains a monotonic clock rea",
+      "zh": "time.Now 返回的 Time 带有单调时钟读数。若 Time 值 t 带有单调时钟读数，则 t.Add 会把同一时长同时加到墙上时钟读数和单调时钟读数上以计算结果。由于 t.AddDate(y, m, d)、t.Round(d) 和 t.Truncate(d) 都是墙上时间计算，它们总会从结果中去掉任何单调时钟读数。由于 t.In、t.Local 和 t.UTC 的作用在于影响墙上时间的解读方式，它们同样会从结果中去掉单调时钟读数。去掉单调时钟读数的标准做法是 t = t.Round(0)。"
+    },
+    "overview[8]": {
+      "en": "If Times t and u both contain monotonic clock readings, the ",
+      "zh": "若 Time 值 t 和 u 都带有单调时钟读数，则 t.After(u)、t.Before(u)、t.Equal(u)、t.Compare(u) 和 t.Sub(u) 这些操作仅使用单调时钟读数，忽略墙上时钟读数。若 t 或 u 中有一个不带单调时钟读数，这些操作就退回到使用墙上时钟读数。"
+    },
+    "overview[9]": {
+      "en": "On some systems the monotonic clock will stop if the compute",
+      "zh": "在某些系统上，计算机进入睡眠时单调时钟会停止。在这样的系统上，t.Sub(u) 可能无法准确反映 t 与 u 之间实际流逝的时间。其他做时间相减的函数与方法同理，例如 Since、Until、Time.Before、Time.After、Time.Add、Time.Equal 和 Time.Compare。有些情况下你可能需要去掉单调时钟读数才能得到准确结果。"
+    },
+    "overview[10]": {
+      "en": "Because the monotonic clock reading has no meaning outside t",
+      "zh": "由于单调时钟读数在当前进程之外没有意义，t.GobEncode、t.MarshalBinary、t.MarshalJSON 和 t.MarshalText 生成的序列化形式都会省略单调时钟读数，t.Format 也不为它提供格式。类似地，构造函数 time.Date、time.Parse、time.ParseInLocation 和 time.Unix，以及反序列化方法 t.GobDecode、t.UnmarshalBinary、t.UnmarshalJSON 和 t.UnmarshalText，总是创建不带单调时钟读数的时间。"
+    },
+    "overview[11]": {
+      "en": "The monotonic clock reading exists only in Time values. It i",
+      "zh": "单调时钟读数只存在于 Time 值中。它不属于 Duration 值，也不属于 t.Unix 及其同类方法返回的 Unix 时间。"
+    },
+    "overview[12]": {
+      "en": "Note that the Go == operator compares not just the time inst",
+      "zh": "注意 Go 的 == 运算符比较的不只是时间瞬间，还包括 Location 和单调时钟读数。关于 Time 值的相等性判断，详见 Time 类型的文档。"
+    },
+    "overview[13]": {
+      "en": "For debugging, the result of t.String does include the monot",
+      "zh": "为便于调试，t.String 的结果在存在单调时钟读数时会把它包含进去。若 t != u 是因为单调时钟读数不同，那么打印 t.String() 和 u.String() 时这个差异会显现出来。"
+    },
+    "overview[14]": {
+      "en": "# Timer Resolution",
+      "zh": "# 计时器精度"
+    },
+    "overview[15]": {
+      "en": "Timer resolution varies depending on the Go runtime, the ope",
+      "zh": "计时器精度取决于 Go 运行时、操作系统和底层硬件。在 Unix 上精度约 1ms。在 Windows 1803 及更高版本上精度约 0.5ms。在较旧的 Windows 版本上默认精度约 16ms，但可以用 golang.org/x/sys/windows.TimeBeginPeriod 请求更高的精度。"
+    },
+    "bug[0]": {
+      "en": "On Windows, the operating system does not provide complete t",
+      "zh": "在 Windows 上，操作系统不提供完整的时区信息。本实现假定今年的夏令时规则同样适用于此前和此后的所有年份。"
+    },
+    "constants[0][0]": {
+      "en": "These are predefined layouts for use in Time.Format and time",
+      "zh": "以下是为 Time.Format 与 time.Parse 预定义的布局。这些布局所用的参考时间是如下特定的时间戳："
+    },
+    "constants[0][1]": {
+      "en": "(January 2, 15:04:05, 2006, in time zone seven hours west of",
+      "zh": "（2006 年 1 月 2 日 15:04:05，处于 GMT 以西七小时的时区。）该值记录在下面所列名为 Layout 的常量中。按 Unix 时间计为 1136239445。由于 MST 是 GMT-0700，用 Unix 的 date 命令打印这个参考时间会得到："
+    },
+    "constants[0][2]": {
+      "en": "It is a regrettable historic error that the date uses the Am",
+      "zh": "这个日期沿用了「把月份数字放在日期之前」的美式惯例，是一个令人遗憾的历史错误。"
+    },
+    "constants[0][3]": {
+      "en": "The example for Time.Format demonstrates the working of the ",
+      "zh": "Time.Format 的示例详细演示了布局字符串的工作方式，是一份很好的参考。"
+    },
+    "constants[0][4]": {
+      "en": "Note that the RFC822, RFC850, and RFC1123 formats should be ",
+      "zh": "注意 RFC822、RFC850 和 RFC1123 这几种格式只应用于本地时间。把它们用于 UTC 时间时会使用 \"UTC\" 作为时区缩写，而严格说来这些 RFC 在该情形下要求使用 \"GMT\"。用 RFC1123 或 RFC1123Z 格式做解析时要注意：这些格式为「月内日期」部分规定了一个前导零，而 RFC 1123 并不严格允许这样做。这会导致解析某月前 9 天的日期字符串时报错。总体而言，对于坚持该格式的服务器应当用 RFC1123Z 而不是 RFC1123，新协议则应优先选用 RFC3339。RFC3339、RFC822、RFC822Z、RFC1123 和 RFC1123Z 很适合用于格式化；但配合 time.Parse 使用时，它们并不接受 RFC 允许的全部时间格式，却会接受 RFC 未正式定义的某些时间格式。RFC3339Nano 格式会去掉秒字段的末尾零，因此格式化之后可能无法正确排序。"
+    },
+    "constants[0][5]": {
+      "en": "Most programs can use one of the defined constants as the la",
+      "zh": "大多数程序都可以用某个已定义常量作为传给 Format 或 Parse 的布局。除非你要自建布局字符串，否则本注释余下部分可以略过。"
+    },
+    "constants[0][6]": {
+      "en": "To define your own format, write down what the reference tim",
+      "zh": "要定义自己的格式，只需写出参考时间按你的方式格式化后会是什么样子；可参考 ANSIC、StampMicro 或 Kitchen 等常量的取值。其思路是示范参考时间的样式，使 Format 和 Parse 方法能把同样的变换应用到任意时间值上。"
+    },
+    "constants[0][7]": {
+      "en": "Here is a summary of the components of a layout string. Each",
+      "zh": "下面汇总布局字符串的各个组成部分。每个元素都以示例说明参考时间中某个元素的格式化方式。只有这些取值会被识别。布局字符串中未被识别为参考时间组成部分的文本，会在 Format 时原样输出，并在 Parse 时预期原样出现在输入中。"
+    },
+    "constants[0][8]": {
+      "en": "Numeric time zone offsets format as follows:",
+      "zh": "数字形式的时区偏移按下述方式格式化："
+    },
+    "constants[0][9]": {
+      "en": "Replacing the sign in the format with a Z triggers the ISO 8",
+      "zh": "把格式中的符号换成 Z 会启用 ISO 8601 的行为：对 UTC 时区打印 Z 而不是偏移量。于是："
+    },
+    "constants[0][10]": {
+      "en": "Within the format string, the underscores in \"_2\" and \"__2\" ",
+      "zh": "在格式串中，\"_2\" 和 \"__2\" 里的下划线表示空格——若紧随其后的数字是多位数，该空格可以替换为数字，以便兼容固定宽度的 Unix 时间格式。前导零表示补零后的值。"
+    },
+    "constants[0][11]": {
+      "en": "The formats __2 and 002 are space-padded and zero-padded thr",
+      "zh": "格式 __2 和 002 分别是空白填充和零填充的三字符「一年中的第几天」；不存在不填充的「一年中的第几天」格式。"
+    },
+    "constants[0][12]": {
+      "en": "A comma or decimal point followed by one or more zeros repre",
+      "zh": "逗号或小数点后跟一个或多个零表示秒的小数部分，按给定的小数位数打印。逗号或小数点后跟一个或多个九表示秒的小数部分，按给定的小数位数打印并去掉末尾零。例如 \"15:04:05,000\" 或 \"15:04:05.000\" 以毫秒精度格式化或解析。"
+    },
+    "constants[0][13]": {
+      "en": "Some valid layouts are invalid time values for time.Parse, d",
+      "zh": "有些合法布局对 time.Parse 而言对应的是非法时间值，原因在于诸如用 _ 做空白填充、用 Z 表示时区信息这类格式。"
+    },
+    "constants[1][0]": {
+      "en": "Common durations. There is no definition for units of Day or",
+      "zh": "常用时长。这里没有定义「天」及更大的单位，以免在夏令时时区切换时产生混淆。"
+    },
+    "constants[1][1]": {
+      "en": "To count the number of units in a Duration, divide:",
+      "zh": "要数出某个 Duration 中单位的个数，做除法："
+    },
+    "constants[1][2]": {
+      "en": "To convert an integer number of units to a Duration, multipl",
+      "zh": "要把整数的单位个数换算成 Duration，做乘法："
+    },
+    "variables.Local[0]": {
+      "en": "Local represents the system's local time zone. On Unix syste",
+      "zh": "Local 表示系统的本地时区。在 Unix 系统上，Local 会查询 TZ 环境变量来确定使用哪个时区。未设置 TZ 表示使用系统默认的 /etc/localtime。TZ=\"\" 表示使用 UTC。TZ=\"foo\" 表示使用系统时区目录中的文件 foo。"
+    },
+    "variables.UTC[0]": {
+      "en": "UTC represents Universal Coordinated Time (UTC).",
+      "zh": "UTC 表示协调世界时（UTC）。"
+    },
+    "functions.After[0]": {
+      "en": "After waits for the duration to elapse and then sends the cu",
+      "zh": "After 等待时长过去，然后在返回的 channel 上发送当前时间。它等价于 NewTimer(d).C。"
+    },
+    "functions.After[1]": {
+      "en": "Before Go 1.23, this documentation warned that the underlyin",
+      "zh": "在 Go 1.23 之前，本文档曾警告：底层的 Timer 直到触发为止都不会被垃圾回收器回收，如果在意效率，代码应当改用 NewTimer，并在不再需要该计时器时调用 Timer.Stop。自 Go 1.23 起，垃圾回收器可以回收无人引用、未停止的计时器。既然 After 够用，就没有理由再偏向 NewTimer。"
+    },
+    "functions.Sleep[0]": {
+      "en": "Sleep pauses the current goroutine for at least the duration",
+      "zh": "Sleep 让当前 goroutine 暂停至少时长 d。时长为负或为零时 Sleep 会立即返回。"
+    },
+    "functions.Tick[0]": {
+      "en": "Tick is a convenience wrapper for NewTicker providing access",
+      "zh": "Tick 是对 NewTicker 的便捷封装，只暴露那个按间隔触发的 channel。与 NewTicker 不同，若 d <= 0，Tick 会返回 nil。"
+    },
+    "functions.Tick[1]": {
+      "en": "Before Go 1.23, this documentation warned that the underlyin",
+      "zh": "在 Go 1.23 之前，本文档曾警告：底层的 Ticker 永远不会被垃圾回收器回收，如果在意效率，代码应当改用 NewTicker，并在不再需要该 ticker 时调用 Ticker.Stop。自 Go 1.23 起，垃圾回收器可以回收无人引用的 ticker，即使它们尚未被停止。Stop 方法不再需要用来协助垃圾回收。既然 Tick 够用，就再也没有理由偏向 NewTicker。"
+    },
+    "types.Duration[0]": {
+      "en": "A Duration represents the elapsed time between two instants ",
+      "zh": "Duration 以 int64 纳秒计数表示两个瞬间之间流逝的时间。这种表示把可表示的最大时长限制在约 290 年。"
+    },
+    "types.Duration.related.ParseDuration[0]": {
+      "en": "ParseDuration parses a duration string. A duration string is",
+      "zh": "ParseDuration 解析一个时长字符串。时长字符串是可能带符号的一串十进制数，每个数可带小数部分并可带单位后缀，例如 \"300ms\"、\"-1.5h\" 或 \"2h45m\"。合法单位有 \"ns\"、\"us\"（或 \"µs\"）、\"ms\"、\"s\"、\"m\"、\"h\"。"
+    },
+    "types.Duration.related.Since[0]": {
+      "en": "Since returns the time elapsed since t. It is shorthand for ",
+      "zh": "Since 返回自 t 以来流逝的时间。它是 time.Now().Sub(t) 的简写。"
+    },
+    "types.Duration.related.Until[0]": {
+      "en": "Until returns the duration until t. It is shorthand for t.Su",
+      "zh": "Until 返回距 t 还有多长时长。它是 t.Sub(time.Now()) 的简写。"
+    },
+    "types.Duration.methods.Abs[0]": {
+      "en": "Abs returns the absolute value of d. As a special case, Dura",
+      "zh": "Abs 返回 d 的绝对值。作为一种特殊情况，Duration(math.MinInt64) 会被转换为 Duration(math.MaxInt64)，其量值因此减小了 1 纳秒。"
+    },
+    "types.Duration.methods.Hours[0]": {
+      "en": "Hours returns the duration as a floating point number of hou",
+      "zh": "Hours 把该时长返回为浮点数的「小时」数。"
+    },
+    "types.Duration.methods.Microseconds[0]": {
+      "en": "Microseconds returns the duration as an integer microsecond ",
+      "zh": "Microseconds 把该时长返回为整数的微秒计数。"
+    },
+    "types.Duration.methods.Milliseconds[0]": {
+      "en": "Milliseconds returns the duration as an integer millisecond ",
+      "zh": "Milliseconds 把该时长返回为整数的毫秒计数。"
+    },
+    "types.Duration.methods.Minutes[0]": {
+      "en": "Minutes returns the duration as a floating point number of m",
+      "zh": "Minutes 把该时长返回为浮点数的「分钟」数。"
+    },
+    "types.Duration.methods.Nanoseconds[0]": {
+      "en": "Nanoseconds returns the duration as an integer nanosecond co",
+      "zh": "Nanoseconds 把该时长返回为整数的纳秒计数。"
+    },
+    "types.Duration.methods.Round[0]": {
+      "en": "Round returns the result of rounding d to the nearest multip",
+      "zh": "Round 返回把 d 舍入到最接近的 m 的整数倍所得的结果。位于中间的值向远离零的方向舍入。若结果超出 Duration 可存储的最大（或最小）值，Round 返回最大（或最小）时长。若 m <= 0，Round 原样返回 d。"
+    },
+    "types.Duration.methods.Seconds[0]": {
+      "en": "Seconds returns the duration as a floating point number of s",
+      "zh": "Seconds 把该时长返回为浮点数的「秒」数。"
+    },
+    "types.Duration.methods.String[0]": {
+      "en": "String returns a string representing the duration in the for",
+      "zh": "String 返回以 \"72h3m0.5s\" 这种形式表示该时长的字符串。前导的零值单位会被省略。作为一种特殊情况，不足一秒的时长会用更小的单位（毫秒、微秒或纳秒）表示，以保证首位数字不为零。零时长格式化为 0s。"
+    },
+    "types.Duration.methods.Truncate[0]": {
+      "en": "Truncate returns the result of rounding d toward zero to a m",
+      "zh": "Truncate 返回把 d 朝零方向舍入到 m 的整数倍所得的结果。若 m <= 0，Truncate 原样返回 d。"
+    },
+    "types.Location[0]": {
+      "en": "A Location maps time instants to the zone in use at that tim",
+      "zh": "Location 把时间瞬间映射到该时刻所使用的时区。通常 Location 表示某个地理区域内使用的一组时间偏移。对许多 Location 来说，时间偏移取决于该时间瞬间是否处于夏令时。"
+    },
+    "types.Location[1]": {
+      "en": "Location is used to provide a time zone in a printed Time va",
+      "zh": "Location 用于在打印 Time 值时提供时区，也用于涉及可能跨越夏令时边界的区间的计算。"
+    },
+    "types.Location.related.FixedZone[0]": {
+      "en": "FixedZone returns a Location that always uses the given zone",
+      "zh": "FixedZone 返回一个始终使用给定时区名和偏移量（UTC 以东的秒数）的 Location。"
+    },
+    "types.Location.related.LoadLocation[0]": {
+      "en": "LoadLocation returns the Location with the given name.",
+      "zh": "LoadLocation 返回给定名称的 Location。"
+    },
+    "types.Location.related.LoadLocation[1]": {
+      "en": "If the name is \"\" or \"UTC\", LoadLocation returns UTC. If the",
+      "zh": "若名称是 \"\" 或 \"UTC\"，LoadLocation 返回 UTC。若名称是 \"Local\"，LoadLocation 返回 Local。"
+    },
+    "types.Location.related.LoadLocation[2]": {
+      "en": "Otherwise, the name is taken to be a location name correspon",
+      "zh": "否则，该名称被视为 IANA 时区数据库中某个文件对应的位置名，例如 \"America/New_York\"。"
+    },
+    "types.Location.related.LoadLocation[3]": {
+      "en": "LoadLocation looks for the IANA Time Zone database in the fo",
+      "zh": "LoadLocation 按以下顺序查找 IANA 时区数据库："
+    },
+    "types.Location.related.LoadLocationFromTZData[0]": {
+      "en": "LoadLocationFromTZData returns a Location with the given nam",
+      "zh": "LoadLocationFromTZData 返回一个名为给定名称的 Location，其内容由 IANA 时区数据库格式的数据初始化。这些数据应为标准 IANA 时区文件的形式（例如 Unix 系统上 /etc/localtime 的内容）。"
+    },
+    "types.Location.methods.String[0]": {
+      "en": "String returns a descriptive name for the time zone informat",
+      "zh": "String 返回该时区信息的描述性名称，对应于传给 LoadLocation 或 FixedZone 的名称参数。"
+    },
+    "types.Month[0]": {
+      "en": "A Month specifies a month of the year (January = 1, ...).",
+      "zh": "Month 指定一年中的月份（一月 = 1，……）。"
+    },
+    "types.Month.methods.String[0]": {
+      "en": "String returns the English name of the month (\"January\", \"Fe",
+      "zh": "String 返回该月份的英文名称（\"January\"、\"February\"、……）。"
+    },
+    "types.ParseError[0]": {
+      "en": "ParseError describes a problem parsing a time string.",
+      "zh": "ParseError 描述解析时间字符串时出现的问题。"
+    },
+    "types.ParseError.methods.Error[0]": {
+      "en": "Error returns the string representation of a ParseError.",
+      "zh": "Error 返回 ParseError 的字符串表示。"
+    },
+    "types.Ticker[0]": {
+      "en": "A Ticker holds a channel that delivers “ticks” of a clock at",
+      "zh": "Ticker 持有一个按固定间隔传送时钟「滴答」的 channel。"
+    },
+    "types.Ticker.related.NewTicker[0]": {
+      "en": "NewTicker returns a new Ticker containing a channel that wil",
+      "zh": "NewTicker 返回一个新的 Ticker，其中包含一个 channel，每次滴答后会在该 channel 上发送当前时间。滴答的周期由时长参数指定。ticker 会调整时间间隔或丢弃滴答，以补偿处理过慢的接收方。时长 d 必须大于零，否则 NewTicker 会 panic。"
+    },
+    "types.Ticker.related.NewTicker[1]": {
+      "en": "Before Go 1.23, the garbage collector did not recover ticker",
+      "zh": "在 Go 1.23 之前，垃圾回收器不会回收尚未到期或尚未停止的 ticker，因此代码常常在调用 NewTicker 之后立即 defer t.Stop，以便不再需要该 ticker 时它能被回收。自 Go 1.23 起，垃圾回收器可以回收无人引用的 ticker，即使它们尚未被停止。Stop 方法不再需要用来协助垃圾回收。（代码当然仍可能因为其他原因想调用 Stop 来停止 ticker。）"
+    },
+    "types.Ticker.methods.Reset[0]": {
+      "en": "Reset stops a ticker and resets its period to the specified ",
+      "zh": "Reset 停止一个 ticker，并把它的周期重置为指定时长。下一次滴答将在新周期过去之后到来。时长 d 必须大于零，否则 Reset 会 panic。"
+    },
+    "types.Ticker.methods.Stop[0]": {
+      "en": "Stop turns off a ticker. After Stop, no more ticks will be s",
+      "zh": "Stop 关闭一个 ticker。Stop 之后不再发送任何滴答。Stop 不会关闭 channel，以免正在从该 channel 读取的并发 goroutine 读到一个错误的「滴答」。"
+    },
+    "types.Time[0]": {
+      "en": "A Time represents an instant in time with nanosecond precisi",
+      "zh": "Time 表示一个具有纳秒精度的时间瞬间。"
+    },
+    "types.Time[1]": {
+      "en": "Programs using times should typically store and pass them as",
+      "zh": "使用时间的程序通常应当以值（而不是指针）来存储和传递它们。也就是说，时间变量和结构体字段的类型应当是 time.Time，而不是 *time.Time。"
+    },
+    "types.Time[2]": {
+      "en": "A Time value can be used by multiple goroutines simultaneous",
+      "zh": "一个 Time 值可以被多个 goroutine 同时使用，但 Time.GobDecode、Time.UnmarshalBinary、Time.UnmarshalJSON 和 Time.UnmarshalText 这几个方法不是并发安全的。"
+    },
+    "types.Time[3]": {
+      "en": "Time instants can be compared using the Time.Before, Time.Af",
+      "zh": "时间瞬间可以用 Time.Before、Time.After 和 Time.Equal 方法比较。Time.Sub 方法把两个瞬间相减，得到 Duration。Time.Add 方法把一个 Time 和一个 Duration 相加，得到 Time。"
+    },
+    "types.Time[4]": {
+      "en": "The zero value of type Time is January 1, year 1, 00:00:00.0",
+      "zh": "Time 类型的零值是公元 1 年 1 月 1 日 00:00:00.000000000 UTC。由于这个时间在实践中不太可能出现，Time.IsZero 方法提供了一种简单的方式来检测尚未显式初始化的时间。"
+    },
+    "types.Time[5]": {
+      "en": "Each time has an associated Location. The methods Time.Local",
+      "zh": "每个时间都关联着一个 Location。Time.Local、Time.UTC 和 Time.In 方法返回带特定 Location 的 Time。用这些方法改变 Time 值的 Location 并不会改变它所表示的实际瞬间，只会改变解读它所用的时区。"
+    },
+    "types.Time[6]": {
+      "en": "Representations of a Time value saved by the Time.GobEncode,",
+      "zh": "Time.GobEncode、Time.MarshalBinary、Time.AppendBinary、Time.MarshalJSON、Time.MarshalText 和 Time.AppendText 方法保存的 Time 值表示会存储 Time.Location 的偏移量，但不存储位置名。因此它们会丢失夏令时相关的信息。"
+    },
+    "types.Time[7]": {
+      "en": "In addition to the required “wall clock” reading, a Time may",
+      "zh": "除了必需的「墙上时钟」读数之外，Time 还可能包含对当前进程单调时钟的可选读数，以便在比较或相减时提供额外的精度。详见包文档中的「单调时钟」一节。"
+    },
+    "types.Time[8]": {
+      "en": "Note that the Go == operator compares not just the time inst",
+      "zh": "注意 Go 的 == 运算符比较的不只是时间瞬间，还包括 Location 和单调时钟读数。因此，在事先确保所有值都设置了完全相同的 Location（可以通过使用 UTC 或 Local 方法做到），并且通过设置 t = t.Round(0) 去掉了单调时钟读数之前，不应把 Time 值用作 map 的键或数据库的键。总体而言，应优先使用 t.Equal(u) 而不是 t == u，因为 t.Equal 使用可用的最精确比较，并能正确处理只有其中一个参数带有单调时钟读数的情形。"
+    },
+    "types.Time.related.Date[0]": {
+      "en": "Date returns the Time corresponding to",
+      "zh": "Date 返回对应于"
+    },
+    "types.Time.related.Date[1]": {
+      "en": "in the appropriate zone for that time in the given location.",
+      "zh": "的时间，并落在给定 Location 中该时刻所适用的时区里。"
+    },
+    "types.Time.related.Date[2]": {
+      "en": "The month, day, hour, min, sec, and nsec values may be outsi",
+      "zh": "month、day、hour、min、sec 和 nsec 的取值可以超出它们通常的范围，转换期间会被规范化。例如 10 月 32 日会转换成 11 月 1 日。"
+    },
+    "types.Time.related.Date[3]": {
+      "en": "A daylight savings time transition skips or repeats times. F",
+      "zh": "夏令时切换会跳过或重复某些时间。例如在美国，2011 年 3 月 13 日凌晨 2:15 从未出现过，而 2011 年 11 月 6 日凌晨 1:15 出现了两次。这种情况下时区的选择——因而时间的选择——并没有明确定义。Date 返回的时间在切换所涉及的两个时区之一中是正确的，但也不保证是哪一个。"
+    },
+    "types.Time.related.Date[4]": {
+      "en": "Date panics if loc is nil.",
+      "zh": "若 loc 为 nil，Date 会 panic。"
+    },
+    "types.Time.related.Now[0]": {
+      "en": "Now returns the current local time.",
+      "zh": "Now 返回当前的本地时间。"
+    },
+    "types.Time.related.Parse[0]": {
+      "en": "Parse parses a formatted string and returns the time value i",
+      "zh": "Parse 解析一个格式化字符串并返回它所表示的时间值。如何表示格式请参见名为 Layout 的常量的文档。第二个参数必须能用第一个参数给出的格式串（布局）解析。"
+    },
+    "types.Time.related.Parse[1]": {
+      "en": "The example for Time.Format demonstrates the working of the ",
+      "zh": "Time.Format 的示例详细演示了布局字符串的工作方式，是一份很好的参考。"
+    },
+    "types.Time.related.Parse[2]": {
+      "en": "When parsing (only), the input may contain a fractional seco",
+      "zh": "解析时（仅解析时）输入可以在秒字段之后紧接着包含秒的小数部分字段，即使布局并未表明它的存在。此时，逗号或小数点后跟最长的一串数字会被解析为秒的小数部分。秒的小数部分会被截断到纳秒精度。"
+    },
+    "types.Time.related.Parse[3]": {
+      "en": "Elements omitted from the layout are assumed to be zero or, ",
+      "zh": "布局中省略的元素被假定为零，或者在零不可能时假定为一，因此解析 \"3:04pm\" 会返回对应于公元 0 年 1 月 1 日 15:04:00 UTC 的时间（注意：由于年份为 0，这个时间早于零值 Time）。年份必须在 0000..9999 范围内。星期几只做语法检查，除此之外被忽略。"
+    },
+    "types.Time.related.Parse[4]": {
+      "en": "For layouts specifying the two-digit year 06, a value NN >= ",
+      "zh": "对于指定两位年份 06 的布局，取值 NN >= 69 会被当作 19NN，NN < 69 会被当作 20NN。"
+    },
+    "types.Time.related.Parse[5]": {
+      "en": "The remainder of this comment describes the handling of time",
+      "zh": "本注释余下部分说明时区的处理方式。"
+    },
+    "types.Time.related.Parse[6]": {
+      "en": "In the absence of a time zone indicator, Parse returns a tim",
+      "zh": "在没有时区指示符的情况下，Parse 返回 UTC 时间。"
+    },
+    "types.Time.related.Parse[7]": {
+      "en": "When parsing a time with a zone offset like -0700, if the of",
+      "zh": "解析带有诸如 -0700 这类时区偏移量的时间时，若该偏移量对应于当前位置（Local）所使用的某个时区，则 Parse 在返回的时间中使用该 Location 和时区。否则它把该时间记录在一个临时构造的 Location 中，时间固定为给定的时区偏移量。"
+    },
+    "types.Time.related.Parse[8]": {
+      "en": "When parsing a time with a zone abbreviation like MST, if th",
+      "zh": "解析带有诸如 MST 这类时区缩写的时间时，若该缩写在当前位置中有已定义的偏移量，就使用该偏移量。时区缩写 \"UTC\" 无论位置如何都被识别为 UTC。若该时区缩写未知，Parse 会把该时间记录在一个临时构造的 Location 中，使用给定的时区缩写和零偏移量。这一选择意味着这样的时间可以用同一布局无损地解析并重新格式化，但该表示所用的确切瞬间会因实际时区偏移量而有差异。为避免这类问题，应优先使用带数字时区偏移量的时间布局，或者使用 ParseInLocation。"
+    },
+    "types.Time.related.ParseInLocation[0]": {
+      "en": "ParseInLocation is like Parse but differs in two important w",
+      "zh": "ParseInLocation 类似 Parse，但有两点重要区别。第一，在没有时区信息时，Parse 把时间解释为 UTC，而 ParseInLocation 把时间解释为处于给定位置。第二，当给定的是时区偏移量或缩写时，Parse 会尝试把它与 Local 位置匹配，而 ParseInLocation 使用给定的位置。"
+    },
+    "types.Time.related.Unix[0]": {
+      "en": "Unix returns the local Time corresponding to the given Unix ",
+      "zh": "Unix 返回对应于给定 Unix 时间（自 1970 年 1 月 1 日 UTC 起的 sec 秒、nsec 纳秒）的本地 Time。传入 [0, 999999999] 范围之外的 nsec 是合法的。并非所有 sec 值都有对应的时间值，1<<63-1（int64 的最大值）就是这样一个值。"
+    },
+    "types.Time.related.UnixMicro[0]": {
+      "en": "UnixMicro returns the local Time corresponding to the given ",
+      "zh": "UnixMicro 返回对应于给定 Unix 时间（自 1970 年 1 月 1 日 UTC 起的 usec 微秒）的本地 Time。"
+    },
+    "types.Time.related.UnixMilli[0]": {
+      "en": "UnixMilli returns the local Time corresponding to the given ",
+      "zh": "UnixMilli 返回对应于给定 Unix 时间（自 1970 年 1 月 1 日 UTC 起的 msec 毫秒）的本地 Time。"
+    },
+    "types.Time.methods.Add[0]": {
+      "en": "Add returns the time t+d.",
+      "zh": "Add 返回时间 t+d。"
+    },
+    "types.Time.methods.AddDate[0]": {
+      "en": "AddDate returns the time corresponding to adding the given n",
+      "zh": "AddDate 返回把给定的年数、月数、天数加到 t 上所得的时间。例如对 2011 年 1 月 1 日应用 AddDate(-1, 2, 3) 返回 2010 年 3 月 4 日。"
+    },
+    "types.Time.methods.AddDate[1]": {
+      "en": "Note that dates are fundamentally coupled to timezones, and ",
+      "zh": "注意日期与时区是根本绑定在一起的，诸如「天」这样的历法周期并没有固定时长。AddDate 用该 Time 值的 Location 来确定这些时长。这意味着同样的 AddDate 参数会根据基准 Time 值及其 Location 产生不同的绝对时间偏移。例如对 3 月 27 日 12:00 应用 AddDate(0, 0, 1) 总是返回 3 月 28 日 12:00。在某些位置和某些年份这是 24 小时的偏移，在另一些情况下则因夏令时切换而是 23 小时的偏移。"
+    },
+    "types.Time.methods.AddDate[2]": {
+      "en": "AddDate normalizes its result in the same way that Date does",
+      "zh": "AddDate 按与 Date 相同的方式对结果做规范化，因此例如给 10 月 31 日加一个月得到 12 月 1 日，即 11 月 31 日的规范化形式。"
+    },
+    "types.Time.methods.After[0]": {
+      "en": "After reports whether the time instant t is after u.",
+      "zh": "After 报告时间瞬间 t 是否晚于 u。"
+    },
+    "types.Time.methods.AppendBinary[0]": {
+      "en": "AppendBinary implements the encoding.BinaryAppender interfac",
+      "zh": "AppendBinary 实现 encoding.BinaryAppender 接口。"
+    },
+    "types.Time.methods.AppendFormat[0]": {
+      "en": "AppendFormat is like Time.Format but appends the textual rep",
+      "zh": "AppendFormat 类似 Time.Format，但把文本表示追加到 b 并返回扩展后的缓冲区。"
+    },
+    "types.Time.methods.AppendText[0]": {
+      "en": "AppendText implements the encoding.TextAppender interface. T",
+      "zh": "AppendText 实现 encoding.TextAppender 接口。时间按 RFC 3339 格式以亚秒精度格式化。若该时间戳无法表示为合法的 RFC 3339（例如年份超出范围），则返回错误。"
+    },
+    "types.Time.methods.Before[0]": {
+      "en": "Before reports whether the time instant t is before u.",
+      "zh": "Before 报告时间瞬间 t 是否早于 u。"
+    },
+    "types.Time.methods.Clock[0]": {
+      "en": "Clock returns the hour, minute, and second within the day sp",
+      "zh": "Clock 返回 t 所指定的这一天内的小时、分钟和秒。"
+    },
+    "types.Time.methods.Compare[0]": {
+      "en": "Compare compares the time instant t with u. If t is before u",
+      "zh": "Compare 把时间瞬间 t 与 u 相比较。若 t 早于 u 返回 -1；若 t 晚于 u 返回 +1；若二者相同返回 0。"
+    },
+    "types.Time.methods.Date[0]": {
+      "en": "Date returns the year, month, and day in which t occurs.",
+      "zh": "Date 返回 t 所处的年份、月份和日期。"
+    },
+    "types.Time.methods.Day[0]": {
+      "en": "Day returns the day of the month specified by t.",
+      "zh": "Day 返回 t 所指定的月内日期。"
+    },
+    "types.Time.methods.Equal[0]": {
+      "en": "Equal reports whether t and u represent the same time instan",
+      "zh": "Equal 报告 t 和 u 是否表示同一时间瞬间。两个时间即使处于不同位置也可以相等。例如 6:00 +0200 与 4:00 UTC 是 Equal 的。关于把 == 用于 Time 值的陷阱，参见 Time 类型的文档；大多数代码应当改用 Equal。"
+    },
+    "types.Time.methods.Format[0]": {
+      "en": "Format returns a textual representation of the time value fo",
+      "zh": "Format 返回按参数所定义布局格式化后的时间值的文本表示。如何表示布局格式请参见名为 Layout 的常量的文档。"
+    },
+    "types.Time.methods.Format[1]": {
+      "en": "The executable example for Time.Format demonstrates the work",
+      "zh": "Time.Format 的可执行示例详细演示了布局字符串的工作方式，是一份很好的参考。"
+    },
+    "types.Time.methods.GoString[0]": {
+      "en": "GoString implements fmt.GoStringer and formats t to be print",
+      "zh": "GoString 实现 fmt.GoStringer，并把 t 格式化为可在 Go 源码中打印的形式。"
+    },
+    "types.Time.methods.GobDecode[0]": {
+      "en": "GobDecode implements the gob.GobDecoder interface.",
+      "zh": "GobDecode 实现 gob.GobDecoder 接口。"
+    },
+    "types.Time.methods.GobEncode[0]": {
+      "en": "GobEncode implements the gob.GobEncoder interface.",
+      "zh": "GobEncode 实现 gob.GobEncoder 接口。"
+    },
+    "types.Time.methods.Hour[0]": {
+      "en": "Hour returns the hour within the day specified by t, in the ",
+      "zh": "Hour 返回 t 所指定的这一天内的小时，范围为 [0, 23]。"
+    },
+    "types.Time.methods.ISOWeek[0]": {
+      "en": "ISOWeek returns the ISO 8601 year and week number in which t",
+      "zh": "ISOWeek 返回 t 所处的 ISO 8601 年份和周数。周的范围是 1 到 53。第 n 年的 1 月 1 日至 1 月 3 日可能属于第 n-1 年的第 52 或 53 周，而 12 月 29 日至 12 月 31 日可能属于第 n+1 年的第 1 周。"
+    },
+    "types.Time.methods.In[0]": {
+      "en": "In returns a copy of t representing the same time instant, b",
+      "zh": "In 返回 t 的一个副本，表示同一时间瞬间，但出于显示目的把副本的位置信息设为 loc。"
+    },
+    "types.Time.methods.In[1]": {
+      "en": "In panics if loc is nil.",
+      "zh": "若 loc 为 nil，In 会 panic。"
+    },
+    "types.Time.methods.IsDST[0]": {
+      "en": "IsDST reports whether the time in the configured location is",
+      "zh": "IsDST 报告所配置位置的时间是否处于夏令时。"
+    },
+    "types.Time.methods.IsZero[0]": {
+      "en": "IsZero reports whether t represents the zero time instant, J",
+      "zh": "IsZero 报告 t 是否表示零值时间瞬间，即公元 1 年 1 月 1 日 00:00:00 UTC。"
+    },
+    "types.Time.methods.Local[0]": {
+      "en": "Local returns t with the location set to local time.",
+      "zh": "Local 返回把位置设为本地时间的 t。"
+    },
+    "types.Time.methods.Location[0]": {
+      "en": "Location returns the time zone information associated with t",
+      "zh": "Location 返回与 t 关联的时区信息。"
+    },
+    "types.Time.methods.MarshalBinary[0]": {
+      "en": "MarshalBinary implements the encoding.BinaryMarshaler interf",
+      "zh": "MarshalBinary 实现 encoding.BinaryMarshaler 接口。"
+    },
+    "types.Time.methods.MarshalJSON[0]": {
+      "en": "MarshalJSON implements the encoding/json.Marshaler interface",
+      "zh": "MarshalJSON 实现 encoding/json.Marshaler 接口。时间是一个带引号的字符串，采用 RFC 3339 格式并带亚秒精度。若该时间戳无法表示为合法的 RFC 3339（例如年份超出范围），则报告错误。"
+    },
+    "types.Time.methods.MarshalText[0]": {
+      "en": "MarshalText implements the encoding.TextMarshaler interface.",
+      "zh": "MarshalText 实现 encoding.TextMarshaler 接口。输出与调用 Time.AppendText 方法一致。"
+    },
+    "types.Time.methods.MarshalText[1]": {
+      "en": "See Time.AppendText for more information.",
+      "zh": "更多信息参见 Time.AppendText。"
+    },
+    "types.Time.methods.Minute[0]": {
+      "en": "Minute returns the minute offset within the hour specified b",
+      "zh": "Minute 返回 t 所指定的这一小时内分钟的偏移，范围为 [0, 59]。"
+    },
+    "types.Time.methods.Month[0]": {
+      "en": "Month returns the month of the year specified by t.",
+      "zh": "Month 返回 t 所指定的月份。"
+    },
+    "types.Time.methods.Nanosecond[0]": {
+      "en": "Nanosecond returns the nanosecond offset within the second s",
+      "zh": "Nanosecond 返回 t 所指定的这一秒内纳秒的偏移，范围为 [0, 999999999]。"
+    },
+    "types.Time.methods.Round[0]": {
+      "en": "Round returns the result of rounding t to the nearest multip",
+      "zh": "Round 返回把 t 舍入到（自零值时间起算的）最接近的 d 的整数倍所得的结果。位于中间的值向上舍入。若 d <= 0，Round 返回去掉了任何单调时钟读数、除此之外保持不变的 t。"
+    },
+    "types.Time.methods.Round[1]": {
+      "en": "Round operates on the time as an absolute duration since the",
+      "zh": "Round 把时间当作自零值时间起算的绝对时长来运算，并不针对时间的呈现形式运算。因此 Round(Hour) 可能返回分钟非零的时间，这取决于该时间的 Location。"
+    },
+    "types.Time.methods.Second[0]": {
+      "en": "Second returns the second offset within the minute specified",
+      "zh": "Second 返回 t 所指定的这一分钟内秒的偏移，范围为 [0, 59]。"
+    },
+    "types.Time.methods.String[0]": {
+      "en": "String returns the time formatted using the format string",
+      "zh": "String 返回按如下格式串格式化后的时间："
+    },
+    "types.Time.methods.String[1]": {
+      "en": "If the time has a monotonic clock reading, the returned stri",
+      "zh": "若该时间带有单调时钟读数，返回的字符串会在末尾包含一个字段 \"m=±<value>\"，其中 value 是格式化为十进制秒数的单调时钟读数。"
+    },
+    "types.Time.methods.String[2]": {
+      "en": "The returned string is meant for debugging; for a stable ser",
+      "zh": "返回的字符串是供调试用的；若需要稳定的序列化表示，请使用 t.MarshalText、t.MarshalBinary，或配合显式格式串使用 t.Format。"
+    },
+    "types.Time.methods.Sub[0]": {
+      "en": "Sub returns the duration t-u. If the result exceeds the maxi",
+      "zh": "Sub 返回时长 t-u。若结果超出 Duration 可存储的最大（或最小）值，则返回最大（或最小）时长。要用时长 d 计算 t-d，请使用 t.Add(-d)。"
+    },
+    "types.Time.methods.Truncate[0]": {
+      "en": "Truncate returns the result of rounding t down to a multiple",
+      "zh": "Truncate 返回把 t 向下舍入到（自零值时间起算的）d 的整数倍所得的结果。若 d <= 0，Truncate 返回去掉了任何单调时钟读数、除此之外保持不变的 t。"
+    },
+    "types.Time.methods.Truncate[1]": {
+      "en": "Truncate operates on the time as an absolute duration since ",
+      "zh": "Truncate 把时间当作自零值时间起算的绝对时长来运算，并不针对时间的呈现形式运算。因此 Truncate(Hour) 可能返回分钟非零的时间，这取决于该时间的 Location。"
+    },
+    "types.Time.methods.UTC[0]": {
+      "en": "UTC returns t with the location set to UTC.",
+      "zh": "UTC 返回把位置设为 UTC 的 t。"
+    },
+    "types.Time.methods.Unix[0]": {
+      "en": "Unix returns t as a Unix time, the number of seconds elapsed",
+      "zh": "Unix 把 t 返回为 Unix 时间，即自 1970 年 1 月 1 日 UTC 起流逝的秒数。结果不依赖于与 t 关联的位置。类 Unix 操作系统常用 32 位秒计数记录时间，但此处方法返回 64 位值，因此对过去或未来数十亿年都有效。"
+    },
+    "types.Time.methods.UnixMicro[0]": {
+      "en": "UnixMicro returns t as a Unix time, the number of microsecon",
+      "zh": "UnixMicro 把 t 返回为 Unix 时间，即自 1970 年 1 月 1 日 UTC 起流逝的微秒数。若以微秒计的 Unix 时间无法用 int64 表示（即早于公元 -290307 年或晚于 294246 年的日期），结果未定义。结果不依赖于与 t 关联的位置。"
+    },
+    "types.Time.methods.UnixMilli[0]": {
+      "en": "UnixMilli returns t as a Unix time, the number of millisecon",
+      "zh": "UnixMilli 把 t 返回为 Unix 时间，即自 1970 年 1 月 1 日 UTC 起流逝的毫秒数。若以毫秒计的 Unix 时间无法用 int64 表示（即与 1970 年相差超过约 2.92 亿年的日期），结果未定义。结果不依赖于与 t 关联的位置。"
+    },
+    "types.Time.methods.UnixNano[0]": {
+      "en": "UnixNano returns t as a Unix time, the number of nanoseconds",
+      "zh": "UnixNano 把 t 返回为 Unix 时间，即自 1970 年 1 月 1 日 UTC 起流逝的纳秒数。若以纳秒计的 Unix 时间无法用 int64 表示（即早于 1678 年或晚于 2262 年的日期），结果未定义。注意这意味着对零值 Time 调用 UnixNano 的结果是未定义的。结果不依赖于与 t 关联的位置。"
+    },
+    "types.Time.methods.UnmarshalBinary[0]": {
+      "en": "UnmarshalBinary implements the encoding.BinaryUnmarshaler in",
+      "zh": "UnmarshalBinary 实现 encoding.BinaryUnmarshaler 接口。"
+    },
+    "types.Time.methods.UnmarshalJSON[0]": {
+      "en": "UnmarshalJSON implements the encoding/json.Unmarshaler inter",
+      "zh": "UnmarshalJSON 实现 encoding/json.Unmarshaler 接口。时间必须是 RFC 3339 格式的带引号字符串。"
+    },
+    "types.Time.methods.UnmarshalText[0]": {
+      "en": "UnmarshalText implements the encoding.TextUnmarshaler interf",
+      "zh": "UnmarshalText 实现 encoding.TextUnmarshaler 接口。时间必须是 RFC 3339 格式。"
+    },
+    "types.Time.methods.Weekday[0]": {
+      "en": "Weekday returns the day of the week specified by t.",
+      "zh": "Weekday 返回 t 所指定的星期几。"
+    },
+    "types.Time.methods.Year[0]": {
+      "en": "Year returns the year in which t occurs.",
+      "zh": "Year 返回 t 所处的年份。"
+    },
+    "types.Time.methods.YearDay[0]": {
+      "en": "YearDay returns the day of the year specified by t, in the r",
+      "zh": "YearDay 返回 t 所指定的一年中的第几天，非闰年范围为 [1,365]，闰年为 [1,366]。"
+    },
+    "types.Time.methods.Zone[0]": {
+      "en": "Zone computes the time zone in effect at time t, returning t",
+      "zh": "Zone 计算 t 时刻生效的时区，返回该时区的缩写名（如 \"CET\"）以及自 UTC 以东的偏移秒数。"
+    },
+    "types.Time.methods.ZoneBounds[0]": {
+      "en": "ZoneBounds returns the bounds of the time zone in effect at ",
+      "zh": "ZoneBounds 返回 t 时刻生效时区的边界。该时区始于 start，下一个时区始于 end。若该时区始于时间之始，start 会作为零值 Time 返回。若该时区永无止境，end 会作为零值 Time 返回。返回的时间的 Location 与 t 相同。"
+    },
+    "types.Timer[0]": {
+      "en": "The Timer type represents a single event. When the Timer exp",
+      "zh": "Timer 类型表示单个事件。Timer 到期时，当前时间会被发送到 C，除非该 Timer 是由 AfterFunc 创建的。Timer 必须用 NewTimer 或 AfterFunc 创建。"
+    },
+    "types.Timer.related.AfterFunc[0]": {
+      "en": "AfterFunc waits for the duration to elapse and then calls f ",
+      "zh": "AfterFunc 等待时长过去，然后在它自己的 goroutine 中调用 f。它返回一个 Timer，可用其 Stop 方法取消该调用。返回的 Timer 的 C 字段不被使用，其值为 nil。"
+    },
+    "types.Timer.related.NewTimer[0]": {
+      "en": "NewTimer creates a new Timer that will send the current time",
+      "zh": "NewTimer 创建一个新的 Timer，它会在至少经过时长 d 之后在其 channel 上发送当前时间。"
+    },
+    "types.Timer.related.NewTimer[1]": {
+      "en": "Before Go 1.23, the garbage collector did not recover timers",
+      "zh": "在 Go 1.23 之前，垃圾回收器不会回收尚未到期或尚未停止的计时器，因此代码常常在调用 NewTimer 之后立即 defer t.Stop，以便不再需要该计时器时它能被回收。自 Go 1.23 起，垃圾回收器可以回收无人引用的计时器，即使它们尚未到期或尚未被停止。Stop 方法不再需要用来协助垃圾回收。（代码当然仍可能因为其他原因想调用 Stop 来停止计时器。）"
+    },
+    "types.Timer.related.NewTimer[2]": {
+      "en": "Before Go 1.23, the channel associated with a Timer was asyn",
+      "zh": "在 Go 1.23 之前，与 Timer 关联的 channel 是异步的（有缓冲，容量为 1），这意味着即使在 Timer.Stop 或 Timer.Reset 返回之后，仍可能接收到陈旧的时间值。自 Go 1.23 起，该 channel 是同步的（无缓冲，容量为 0），消除了出现这类陈旧值的可能。"
+    },
+    "types.Timer.related.NewTimer[3]": {
+      "en": "The GODEBUG setting asynctimerchan=1 restores both pre-Go 1.",
+      "zh": "GODEBUG 设置 asynctimerchan=1 会恢复 Go 1.23 之前的两种行为：设置后，未到期的计时器不会被垃圾回收，channel 也会带缓冲容量。该设置可能在 Go 1.27 或之后被移除。"
+    },
+    "types.Timer.methods.Reset[0]": {
+      "en": "Reset changes the timer to expire after duration d. It retur",
+      "zh": "Reset 把计时器改为在时长 d 之后到期。若该计时器此前处于活动状态则返回 true，若已到期或已停止则返回 false。"
+    },
+    "types.Timer.methods.Reset[1]": {
+      "en": "For a func-based timer created with AfterFunc(d, f), Reset e",
+      "zh": "对于用 AfterFunc(d, f) 创建的基于函数的计时器，Reset 要么重新安排 f 的运行时间（此时 Reset 返回 true），要么安排 f 再次运行（此时返回 false）。当 Reset 返回 false 时，Reset 既不会等待先前的 f 完成后再返回，也不保证随后运行 f 的 goroutine 不会与先前那个并发运行。若调用方需要知道先前那次 f 是否已完成，必须显式与 f 协调。"
+    },
+    "types.Timer.methods.Reset[2]": {
+      "en": "For a chan-based timer created with NewTimer, as of Go 1.23,",
+      "zh": "对于用 NewTimer 创建的基于 channel 的计时器，自 Go 1.23 起，在 Reset 返回之后对 t.C 的任何接收都保证不会收到与先前计时器设置相对应的时间值；若程序尚未从 t.C 接收过且计时器正在运行，Reset 保证返回 true。在 Go 1.23 之前，使用 Reset 的唯一安全方式是先调用 Timer.Stop 并显式排干计时器。更多细节参见 NewTimer 的文档。"
+    },
+    "types.Timer.methods.Stop[0]": {
+      "en": "Stop prevents the Timer from firing. It returns true if the ",
+      "zh": "Stop 阻止该 Timer 触发。若本次调用停止了计时器则返回 true，若计时器已到期或已停止则返回 false。"
+    },
+    "types.Timer.methods.Stop[1]": {
+      "en": "For a func-based timer created with AfterFunc(d, f), if t.St",
+      "zh": "对于用 AfterFunc(d, f) 创建的基于函数的计时器，若 t.Stop 返回 false，则该计时器已到期且函数 f 已在它自己的 goroutine 中启动；Stop 不会等待 f 完成后再返回。若调用方需要知道 f 是否已完成，必须显式与 f 协调。"
+    },
+    "types.Timer.methods.Stop[2]": {
+      "en": "For a chan-based timer created with NewTimer(d), as of Go 1.",
+      "zh": "对于用 NewTimer(d) 创建的基于 channel 的计时器，自 Go 1.23 起，在 Stop 返回之后对 t.C 的任何接收都保证会阻塞，而不会收到 Stop 之前的陈旧时间值；若程序尚未从 t.C 接收过且计时器正在运行，Stop 保证返回 true。在 Go 1.23 之前，使用 Stop 的唯一安全方式是在 Stop 返回 false 时插入一次额外的 <-t.C 来排干可能存在的陈旧值。更多细节参见 NewTimer 的文档。"
+    },
+    "types.Weekday[0]": {
+      "en": "A Weekday specifies a day of the week (Sunday = 0, ...).",
+      "zh": "Weekday 指定一周中的某天（周日 = 0，……）。"
+    },
+    "types.Weekday.methods.String[0]": {
+      "en": "String returns the English name of the day (\"Sunday\", \"Monda",
+      "zh": "String 返回该天的英文名称（\"Sunday\"、\"Monday\"、……）。"
+    }
+  }
+}

@@ -1,0 +1,1466 @@
+{
+  "generatedAt": "2026-10-01T14:45:23.583Z",
+  "batchId": "go-stdlib-time-deepen",
+  "baseRef": "0390d71",
+  "level": "S",
+  "declarationSource": "manifest",
+  "manifestPath": "batch-manifests/go-stdlib-time-deepen.json",
+  "manifestWarnings": [],
+  "brokenManifests": [],
+  "backupDir": "data\\backups\\go-stdlib-time-deepen-20261001T142543",
+  "discipline": {
+    "ancestralDiff": "HEAD 与「落盘前基线」是否逐字节相同（决定「提交 = 本批」是否成立）—— Ancestor Gate",
+    "temporalDrift": "unexpectedDrift = trackedDrift − (writeSet ∪ governanceSet ∪ declaredExternalSet) == ∅ —— Timeline Gate",
+    "warning": "两闸正交：时间线无漂移 ≠ HEAD 是干净基线。必须同时验证，**绝不能合并**。"
+  },
+  "writeSet": [
+    "data/node-pool.json",
+    "data/tree-data.json",
+    "scripts/go-stdlib-time-deepen/apply.mjs",
+    "scripts/go-stdlib-time-deepen/verify.mjs",
+    "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs",
+    "batch-manifests/go-stdlib-time-deepen.json"
+  ],
+  "governanceSet": [],
+  "declaredExternalSet": [
+    ".gitignore",
+    "README.md",
+    "STATE.md",
+    "src/",
+    "vercel.json",
+    "vite.config.js",
+    "scripts/copy-deploy-data.mjs",
+    "scripts/data-validation.test.mjs",
+    "scripts/deploy/",
+    "outputs/tree-violation-scan/readiness-phase1.json",
+    "outputs/tree-violation-scan/readiness-go-stdlib-rootcontent-zh.json"
+  ],
+  "excludedSet": [
+    "outputs/tree-violation-scan/readiness-go-stdlib-time-deepen.json"
+  ],
+  "checks": {
+    "ancestral": {
+      "data/node-pool.json": {
+        "headBytes": 12139548,
+        "baselineBytes": 12139548,
+        "rawEqual": true,
+        "normalizedEqual": true,
+        "contentDiffKeys": 0,
+        "onlyHeadKeys": 0,
+        "onlyBaselineKeys": 0,
+        "md5Head": "86b3920b2a55ebba19dd77ebfc314254",
+        "md5Baseline": "86b3920b2a55ebba19dd77ebfc314254"
+      },
+      "data/tree-data.json": {
+        "headBytes": 2014942,
+        "baselineBytes": 2014942,
+        "rawEqual": true,
+        "normalizedEqual": true,
+        "contentDiffKeys": 0,
+        "onlyHeadKeys": 0,
+        "onlyBaselineKeys": 0,
+        "md5Head": "8fa7a16bf0fc71e9d21f207038b3cba8",
+        "md5Baseline": "8fa7a16bf0fc71e9d21f207038b3cba8"
+      },
+      "data/questions.json": {
+        "headBytes": 1411746,
+        "baselineBytes": 1411746,
+        "rawEqual": true,
+        "normalizedEqual": true,
+        "contentDiffKeys": 0,
+        "onlyHeadKeys": 0,
+        "onlyBaselineKeys": 0,
+        "md5Head": "4b0b604f1d7765dbc7a70fe0e5103868",
+        "md5Baseline": "4b0b604f1d7765dbc7a70fe0e5103868"
+      }
+    },
+    "temporal": {
+      "available": true,
+      "snapshotAt": "2026-09-23T19:08:10.280Z",
+      "snapshotCount": 3,
+      "added": [
+        ".gitignore",
+        "README.md",
+        "batch-manifests/go-stdlib-time-deepen.json",
+        "data/tree-data.json",
+        "scripts/copy-deploy-data.mjs",
+        "scripts/data-validation.test.mjs",
+        "scripts/deploy/vercel-build.mjs",
+        "scripts/go-stdlib-time-deepen/apply.mjs",
+        "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs",
+        "scripts/go-stdlib-time-deepen/verify.mjs",
+        "src/App.tsx",
+        "src/components/DataLoadBanner.tsx",
+        "src/components/MechanismLensPanel.tsx",
+        "src/components/NodeDatabase.tsx",
+        "src/components/QuestionAnswerEditor.tsx",
+        "src/components/QuestionDatabase.tsx",
+        "src/components/SupertagLibrary.tsx",
+        "src/core/DimensionCanvas.tsx",
+        "src/core/FocusStage.tsx",
+        "src/core/SubsystemStrip.tsx",
+        "src/core/TemporalIndexWorkspace.tsx",
+        "src/core/explanation-index/UnifiedIndexGraph.tsx",
+        "src/core/explanation-index/indexGraphLayout.ts",
+        "src/core/sections/ChainSection.tsx",
+        "src/core/sections/GridSection.tsx",
+        "src/core/sections/MatrixSection.tsx",
+        "src/core/sections/OrthogonalMatrixView.tsx",
+        "src/core/sections/SectionRenderer.tsx",
+        "src/core/sections/SemanticFieldView.tsx",
+        "src/core/sections/TreeSection.tsx",
+        "src/core/subsystemData.ts",
+        "src/core/temporal/EventDrawer.tsx",
+        "src/knowledge/answerComposer.ts",
+        "src/knowledge/dataFileSync.ts",
+        "src/knowledge/dataValidation.ts",
+        "src/knowledge/extractSubgraph.ts",
+        "src/knowledge/filePersistence.ts",
+        "src/knowledge/migrateViewDimensions.ts",
+        "src/knowledge/nodeReferences.ts",
+        "src/knowledge/projection.ts",
+        "src/knowledge/state.ts",
+        "src/knowledge/supertagMaterials.ts",
+        "src/knowledge/systemConnectionGraph.ts",
+        "src/knowledge/treeBinding.ts",
+        "src/layout/RightSidePanel.tsx",
+        "src/layout/TopBar.tsx",
+        "src/layout/UniverseTree.tsx",
+        "src/mechanism/knowledgeProjection.ts",
+        "src/mechanism/validation.ts",
+        "src/panels/ExplanationCard.tsx",
+        "src/panels/explanation/MechanismSpecEditor.tsx",
+        "src/panels/explanation/ProjectionReferences.tsx",
+        "src/store/useGraph.ts",
+        "src/styles/components.css",
+        "src/styles/index-diagram.css",
+        "src/styles/layout.css",
+        "src/types.ts",
+        "vercel.json",
+        "vite.config.js"
+      ],
+      "gone": [
+        "STATE.md",
+        "scripts/verify-phase1-commit-readiness.mjs"
+      ],
+      "changed": [
+        "data/node-pool.json"
+      ],
+      "driftTotal": 62,
+      "allowedDrift": {
+        "batchWriteSet": [
+          "batch-manifests/go-stdlib-time-deepen.json",
+          "data/tree-data.json",
+          "scripts/go-stdlib-time-deepen/apply.mjs",
+          "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs",
+          "scripts/go-stdlib-time-deepen/verify.mjs",
+          "data/node-pool.json"
+        ],
+        "governanceSet": [],
+        "declaredExternalSet": [
+          ".gitignore",
+          "README.md",
+          "scripts/copy-deploy-data.mjs",
+          "scripts/data-validation.test.mjs",
+          "scripts/deploy/vercel-build.mjs",
+          "src/App.tsx",
+          "src/components/DataLoadBanner.tsx",
+          "src/components/MechanismLensPanel.tsx",
+          "src/components/NodeDatabase.tsx",
+          "src/components/QuestionAnswerEditor.tsx",
+          "src/components/QuestionDatabase.tsx",
+          "src/components/SupertagLibrary.tsx",
+          "src/core/DimensionCanvas.tsx",
+          "src/core/FocusStage.tsx",
+          "src/core/SubsystemStrip.tsx",
+          "src/core/TemporalIndexWorkspace.tsx",
+          "src/core/explanation-index/UnifiedIndexGraph.tsx",
+          "src/core/explanation-index/indexGraphLayout.ts",
+          "src/core/sections/ChainSection.tsx",
+          "src/core/sections/GridSection.tsx",
+          "src/core/sections/MatrixSection.tsx",
+          "src/core/sections/OrthogonalMatrixView.tsx",
+          "src/core/sections/SectionRenderer.tsx",
+          "src/core/sections/SemanticFieldView.tsx",
+          "src/core/sections/TreeSection.tsx",
+          "src/core/subsystemData.ts",
+          "src/core/temporal/EventDrawer.tsx",
+          "src/knowledge/answerComposer.ts",
+          "src/knowledge/dataFileSync.ts",
+          "src/knowledge/dataValidation.ts",
+          "src/knowledge/extractSubgraph.ts",
+          "src/knowledge/filePersistence.ts",
+          "src/knowledge/migrateViewDimensions.ts",
+          "src/knowledge/nodeReferences.ts",
+          "src/knowledge/projection.ts",
+          "src/knowledge/state.ts",
+          "src/knowledge/supertagMaterials.ts",
+          "src/knowledge/systemConnectionGraph.ts",
+          "src/knowledge/treeBinding.ts",
+          "src/layout/RightSidePanel.tsx",
+          "src/layout/TopBar.tsx",
+          "src/layout/UniverseTree.tsx",
+          "src/mechanism/knowledgeProjection.ts",
+          "src/mechanism/validation.ts",
+          "src/panels/ExplanationCard.tsx",
+          "src/panels/explanation/MechanismSpecEditor.tsx",
+          "src/panels/explanation/ProjectionReferences.tsx",
+          "src/store/useGraph.ts",
+          "src/styles/components.css",
+          "src/styles/index-diagram.css",
+          "src/styles/layout.css",
+          "src/types.ts",
+          "vercel.json",
+          "vite.config.js",
+          "STATE.md"
+        ],
+        "otherOwnBatch": [
+          "scripts/verify-phase1-commit-readiness.mjs"
+        ]
+      },
+      "unexpectedDrift": [],
+      "ignoredByRule": [
+        "/^outputs\\//"
+      ]
+    },
+    "phase1Delta": {
+      "added": [
+        "k_go_std_time/duration",
+        "k_go_std_time/time",
+        "k_go_std_time/timer",
+        "k_go_std_time/location",
+        "k_go_std_time/layout",
+        "k_go_std_time/monotonic"
+      ],
+      "expectedNew": [
+        "k_go_std_time/duration",
+        "k_go_std_time/time",
+        "k_go_std_time/timer",
+        "k_go_std_time/location",
+        "k_go_std_time/layout",
+        "k_go_std_time/monotonic"
+      ],
+      "modified": [
+        "k_go_time"
+      ],
+      "expectedModified": [
+        "k_go_time",
+        "tree_go_time"
+      ],
+      "unexpectedModified": [],
+      "removed": [],
+      "ok": true
+    },
+    "ownership": {
+      "owned": [
+        {
+          "rel": ".gitignore",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p1",
+            "t3-p2",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "README.md",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "delete-go",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-domain-restore",
+            "go-domain-split-fusion",
+            "go-keywords-split",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p1",
+            "t3-p2",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "data/node-pool.json",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "dedup-dual-copy-normalized",
+            "delete-go",
+            "external-drift-adoption-20260924",
+            "external-drift-adoption",
+            "external-tag-sync",
+            "go-design-split-fusion",
+            "go-domain-restore",
+            "go-domain-split-fusion",
+            "go-keywords-split",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "java-lib-overlap-a",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "nodepool-tag-normalization",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts"
+          ]
+        },
+        {
+          "rel": "data/tree-data.json",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "delete-go",
+            "external-drift-adoption-20260924",
+            "go-design-split-fusion",
+            "go-domain-restore",
+            "go-domain-split-fusion",
+            "go-keywords-split",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p1",
+            "t3-p2"
+          ]
+        },
+        {
+          "rel": "outputs/tree-violation-scan/readiness-phase1.json",
+          "by": [
+            "go-stdlib-time-deepen",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "strip-injected-artifacts"
+          ]
+        },
+        {
+          "rel": "scripts/copy-deploy-data.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/data-validation.test.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/vercel-build.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/go-stdlib-time-deepen/apply.mjs",
+          "by": [
+            "go-stdlib-time-deepen"
+          ]
+        },
+        {
+          "rel": "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs",
+          "by": [
+            "go-stdlib-time-deepen"
+          ]
+        },
+        {
+          "rel": "scripts/go-stdlib-time-deepen/verify.mjs",
+          "by": [
+            "go-stdlib-time-deepen"
+          ]
+        },
+        {
+          "rel": "src/App.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/DataLoadBanner.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/MechanismLensPanel.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/NodeDatabase.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/QuestionAnswerEditor.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/QuestionDatabase.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/components/SupertagLibrary.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/DimensionCanvas.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/FocusStage.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/SubsystemStrip.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/TemporalIndexWorkspace.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/explanation-index/UnifiedIndexGraph.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/explanation-index/indexGraphLayout.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/core/sections/ChainSection.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/GridSection.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/MatrixSection.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/OrthogonalMatrixView.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/SectionRenderer.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/SemanticFieldView.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/sections/TreeSection.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/subsystemData.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/core/temporal/EventDrawer.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/answerComposer.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/dataFileSync.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/dataValidation.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "evolution-v2",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/extractSubgraph.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/filePersistence.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/migrateViewDimensions.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/nodeReferences.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/projection.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/state.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/supertagMaterials.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/systemConnectionGraph.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/treeBinding.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/RightSidePanel.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/TopBar.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/layout/UniverseTree.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/mechanism/knowledgeProjection.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/mechanism/validation.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/ExplanationCard.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/explanation/MechanismSpecEditor.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/panels/explanation/ProjectionReferences.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/store/useGraph.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/components.css",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/index-diagram.css",
+          "by": [
+            "go-stdlib-time-deepen",
+            "core-library-methods",
+            "db-key-constraint-relocation",
+            "evolution-v2",
+            "external-drift-adoption",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "governance-v1.1",
+            "java-lib-overlap-a",
+            "java-lib-overlap-b",
+            "java-library-parallel",
+            "nio-files-fusion",
+            "p-web-http-scope",
+            "phase1",
+            "strip-injected-artifacts",
+            "t3-dryrun",
+            "t3-p0-apply",
+            "t3-p0.1",
+            "t3-p0",
+            "t3-p1",
+            "t3-p2",
+            "t3-registration",
+            "t5-rename-evidence",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "src/styles/layout.css",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/types.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "vercel.json",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "vite.config.js",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "versions-v1"
+          ]
+        },
+        {
+          "rel": "docs/architecture/data-layer-migration-plan.md",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "t3-registration"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-go-std-list.txt",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-page-std-list.txt",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-page-synopsis.json",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tmp-synopsis.json",
+          "by": [
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "outputs/tree-violation-scan/readiness-go-stdlib-rootcontent-zh.json",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/apply-go-stdlib-method-extension.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/content-encoding.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/content-encoding.test.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/node-content-store.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/deploy/node-content-store.test.mjs",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh"
+          ]
+        },
+        {
+          "rel": "scripts/hotkeys.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/pool-integrity.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/rebuild-node-index.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/rebuild-node-index.test.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "scripts/verify-go-stdlib-method-extension.mjs",
+          "by": [
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure"
+          ]
+        },
+        {
+          "rel": "src/components/RadialMenu.tsx",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/hooks/useHotkeys.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/hotkeyCommands.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/hotkeys.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/knowledge/poolIntegrity.ts",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        },
+        {
+          "rel": "src/styles/radial-menu.css",
+          "by": [
+            "go-stdlib-time-deepen",
+            "go-stdlib-method-extension",
+            "go-stdlib-official-structure",
+            "go-stdlib-rootcontent-zh",
+            "t3-dryrun",
+            "t3-p0",
+            "t3-registration",
+            "t5-rename-evidence"
+          ]
+        }
+      ],
+      "excludedExact": [],
+      "excludedByPrefixOnly": [],
+      "unowned": [
+        ".commitmsg.txt",
+        ".prD.err",
+        ".prD.txt",
+        "freebuff-chat-2026-10-01T06-53-37.540Z.md"
+      ]
+    },
+    "otherSessionFiles": [
+      ".commitmsg.txt",
+      ".prD.err",
+      ".prD.txt",
+      "freebuff-chat-2026-10-01T06-53-37.540Z.md"
+    ],
+    "undeclaredFiles": [
+      {
+        "rel": ".commitmsg.txt",
+        "xy": "??"
+      },
+      {
+        "rel": ".prD.err",
+        "xy": "??"
+      },
+      {
+        "rel": ".prD.txt",
+        "xy": "??"
+      },
+      {
+        "rel": "freebuff-chat-2026-10-01T06-53-37.540Z.md",
+        "xy": "??"
+      }
+    ],
+    "missingCandidates": [],
+    "testBaseline": {
+      "available": false
+    }
+  },
+  "fieldCoherenceContext": {
+    "labelNeCardTitle": 222,
+    "labelNeCardTitle_subset": 211,
+    "treeNameNePoolLabel": 63,
+    "cardNodeIdMismatch": 0,
+    "invariant": "card.nodeId ≡ 池键（唯一真正的不变量，当前违例 0）"
+  },
+  "detectorContract": {
+    "stage": "evidence-only",
+    "outputs": [
+      "staleSignature",
+      "severity",
+      "disposition"
+    ],
+    "neverOutputs": [
+      "action",
+      "autoFix"
+    ],
+    "dispositions": [
+      "intentional-alias",
+      "defect-candidate",
+      "needs-adjudication",
+      "display-enrichment"
+    ]
+  },
+  "residuals": [
+    {
+      "nodeId": "k_go_time",
+      "oldLabel": "time",
+      "newLabel": "time",
+      "staleSignature": true,
+      "aliasRetained": true,
+      "staleHits": [
+        {
+          "fieldPath": "label",
+          "oldValue": "time",
+          "severity": "🔴",
+          "disposition": "defect-candidate"
+        },
+        {
+          "fieldPath": "tags[0]",
+          "oldValue": "time",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        },
+        {
+          "fieldPath": "card.title",
+          "oldValue": "time",
+          "severity": "🟡",
+          "disposition": "intentional-alias"
+        }
+      ],
+      "note": "仅发现证据；是否修改由治理规则裁决（ADR-0002）。检测器不自动修正。"
+    }
+  ],
+  "verdict": "READY",
+  "pathspecInvariant": {
+    "rule": "commitPathspec ≡ writeSet",
+    "leak": [],
+    "ok": true
+  },
+  "exclusionConflict": {
+    "rule": "writeSet ∩ excludedSet = ∅",
+    "conflict": [],
+    "ok": true
+  },
+  "gateSummary": {
+    "manifestGate": "PASS",
+    "pathspecGate": "PASS",
+    "exclusionGate": "PASS",
+    "ancestorGate": "PASS",
+    "timelineGate": "PASS",
+    "deltaGate": "PASS",
+    "candidatesGate": "PASS",
+    "testsGate": "PASS"
+  },
+  "blockers": []
+}

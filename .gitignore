@@ -1,0 +1,73 @@
+﻿# Dependencies
+node_modules/
+.venv-mineru/
+
+# Build output
+dist/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.agent
+.claude
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Vercel 项目链接信息（本机产物，不入库）
+.vercel/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files
+*_[0-9]*_[0-9]*_[0-9]*.tsx
+*_[0-9]*_[0-9]*_[0-9]*.ts
+data/backups/
+data/*.backup-*
+data/*.tmp-*
+# 派生索引（node-pool 的投影，可随时重建；构建期现算，见 scripts/deploy/vercel-build.mjs）
+data/node-index.json
+
+# Local agent and browser artifacts
+.codex/dev-server/
+.playwright-cli/
+.reasonix/
+.superpowers/
+.workbuddy/
+.kimchi/
+.understand-anything/
+.tmp-*/
+.tmp_redis_pages/
+gui-test-screenshots/
+ocr-output/
+*.bak
+
+# Understand-Anything transient scratch dirs
+.understand-anything/.trash-*/
+
+# 验收/调试临时数据目录
+.tmp-p0-data/
+.tmp-p0-acceptance-data/
+.vercel
+.env*
+
+# 中译批次清单（可随时由 extract-translate-batch.mjs 重建，不入库）
+outputs/go-stdlib-translate/
+
+# Python 字节码（freebuff-translate.py 的 py_compile 产物）
+__pycache__/
+*.pyc
+
+# 性能探针产物（cpuprofile 等，体积大且可重生成）
+outputs/perf/
