@@ -1,0 +1,102 @@
+[
+  {
+    "id": "q_1781624629967_iqi63h",
+    "text": "数据库三大范式是什么",
+    "answered": true,
+    "relatedNodeId": "n_u4va719e",
+    "createdAt": 1781624629967,
+    "updatedAt": 1781624641924,
+    "answer": "第一范式：每个列都不可以再拆分。\n第二范式：在第一范式的基础上，非主键列完全依赖于主键，而不能是依赖于主键的一部分。\n第三范式：在第二范式的基础上，非主键列只依赖于主键，不依赖于其他非主键。",
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1782039235084_72linh",
+    "text": "undo log、redo log、bin log的作⽤是什么？",
+    "answered": true,
+    "relatedNodeId": "k_1781957394111_3pyff0",
+    "createdAt": 1782039235084,
+    "updatedAt": 1784459061987,
+    "answer": "三者都是 MySQL 的日志，但层级、内容与用途各不相同：\n\n- **undo log（回滚日志）**：记录事务发生前的数据旧值（逻辑日志）。作用：(1) 事务回滚时撤销未提交的修改，保证**原子性**；(2) 为 MVCC 提供历史版本，实现一致性读。事务提交后由 purge 线程异步清理。\n- **redo log（重做日志）**：记录数据页的**物理修改**。作用：(1) 崩溃恢复时重放已提交事务的修改，保证**持久性（crash-safe）**；(2) 基于 WAL（先写日志再改页）把随机写转为顺序写，提升性能。属于 InnoDB 引擎层，循环写。\n- **binlog（二进制日志）**：记录逻辑操作（SQL 或行镜像）。作用：(1) 主从复制，从库重放实现数据同步；(2) 基于时间点的数据恢复（mysqlbinlog）。属于 Server 层，追加写，所有引擎通用。",
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1783183609893_8xdbpk",
+    "text": "面向对象和面向过程的区别",
+    "answered": true,
+    "relatedNodeId": "k_1783183396947_46zdou",
+    "createdAt": 1783183609893,
+    "updatedAt": 1783183649991,
+    "answer": "面向过程 优点： 性能比面向对象高，因为类调用时需要实例化，开销比较大，比较消耗 资源;比如单片机、嵌入式开发、Linux/Unix 等一般采用面向过程开发，性能是 最重要的因素。 \n缺点： 没有面向对象易维护、易复用、易扩展 \n面向对象 \n优点： 易维护、易复用、易扩展，由于面向对象有封装、继承、多态性的特 性，可以设计出低耦合的系统，使系统更加灵活、更加易于维护 \n缺点： 性能比面向过程低",
+    "kind": "comparison",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_web_4a06c6e69a03_2254b4c886",
+    "text": "static关键字会改变类中成员的访问权限吗？",
+    "answered": false,
+    "createdAt": 1784995986456,
+    "updatedAt": 1785029883030,
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1785236613653_k5pv2k",
+    "text": "spring DAO有什么用？",
+    "answered": true,
+    "relatedNodeId": "k_1784455027875_096te2",
+    "createdAt": 1785236613653,
+    "updatedAt": 1785236647404,
+    "answer": "Spring DAO（数据访问对象）使得JDBC，Hibernate或JDO这样的数据访问技术更容易以一种统一的方式工作。这使得用户容易在持久性技术之间切换。它还允许您在编写代码时，无需考虑捕获每种技术不同的异常",
+    "answerSteps": [],
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1785238502588_elyfjs",
+    "text": "Spring框架中都用到了哪些设计模式？",
+    "answered": true,
+    "relatedNodeId": "k_1784445073426_4a834z",
+    "createdAt": 1785238502588,
+    "updatedAt": 1785238532147,
+    "answer": "工厂模式：BeanFactory就是简单工厂模式的体现，用来创建对象的实例；\n单例模式：Bean默认为单例模式。\n代理模式：Spring的AOP功能用到了JDK的动态代理和CGLIB字节码生成技术；\n模板方法：用来解决代码重复的问题。比如. RestTemplate, JmsTemplate, JpaTemplate。\n观察者模式：定义对象键一种一对多的依赖关系，当一个对象的状态发生改变时，所有依赖于它的对象都会得到通知被制动更新，如Spring中listener的实现–ApplicationListener。",
+    "answerSteps": [],
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1785247930632_uev5mu",
+    "text": "SpringBoot与SpringCloud区别?",
+    "answered": true,
+    "relatedNodeId": "k_1784510206217_m4qngo",
+    "createdAt": 1785247930633,
+    "updatedAt": 1785247946060,
+    "answer": "SpringBoot是快速开发的Spring框架，SpringCloud是完整的微服务框架，SpringCloud依赖于SpringBoot。",
+    "answerSteps": [],
+    "kind": "comparison",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_1785249629630_pjgbsn",
+    "text": "static关键字会改变类中成员的访问权限吗？",
+    "answered": true,
+    "relatedNodeId": "k_web_4a06c6e69a03",
+    "createdAt": 1785249629630,
+    "updatedAt": 1785249651864,
+    "answer": "有些初学的朋友会将java中的static与C/C++中的static关键字的功能混淆了。在这里只需要记住一点：与C/C++中的static不同，Java中的static关键字不会影响到变量或者方法的作用域。在Java中能够影响到访问权限的只有private、public、protected（包括包访问权限）这几个关键字。看下面的例子就明白了：\n\n```java\npublic class Person {\n\n    public String name = \"李四\";\n\n    private static String address = \"中国\";\n}\n```\n\n说明static关键字不能改变变量和方法的访问权限",
+    "answerSteps": [],
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1785295903250_ce45uo",
+    "text": "三级缓存分别什么作用",
+    "answered": false,
+    "relatedNodeId": "k_1785251031271_kd84f6",
+    "createdAt": 1785295903250,
+    "updatedAt": 1785295903250,
+    "kind": "recall",
+    "difficulty": "basic"
+  }
+]
