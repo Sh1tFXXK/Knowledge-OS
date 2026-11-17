@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect, useRef, memo, CSSProperties, ReactNode } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import { useGraphStore } from '../store/useGraph';
 import { useDebouncedValue } from '../components/useProgressiveRender';
 import { QUESTION_DRAG_TYPE } from '../knowledge/questionLink';
@@ -7,7 +6,8 @@ import { subscribeHotkeyCommands } from '../knowledge/hotkeyCommands';
 
 import { countTreeNodes, findTreeNodeById, findTreeParent } from '../knowledge/treeUtils';
 import { packageAxisVariantFor } from '../knowledge/packageAxes';
-import type { TreeNode } from '../types';
+import { nodePoolSortedByLabel } from '../knowledge/poolMeta';
+import type { NodeIndexEntry, TreeNode } from '../types';
 
 type AddKind = 'knowledge' | 'link';
 type DirectoryTransferAction = 'move' | 'copy';
@@ -523,25 +523,96 @@ const TreeItem = memo(({
   );
 });
 
-/** 「引用节点池」下拉：仅在弹窗打开时挂载，按需订阅节点池，避免常驻列表每次渲染重建 */
+function normalizePoolSearch(value: string): string {
+  return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+}
+
+function poolNodeScore(node: NodeIndexEntry, query: string): number {
+  const label = normalizePoolSearch(node.label ?? '');
+  const id = normalizePoolSearch(node.id);
+  if (label === query || id === query) return 0;
+  if (label.startsWith(query) || id.startsWith(query)) return 1;
+  if (label.includes(query) || id.includes(query)) return 2;
+  return Number.POSITIVE_INFINITY;
+}
+
+/** 「引用节点池」可搜索选择器：池有上万节点，原生 select 无法检索 */
 const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
   value,
   onChange,
 }: {
   value: string;
-  onChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onChange: (id: string, label: string) => void;
 }) {
-  const poolNodes = useGraphStore(useShallow((s) => Object.values(s.nodePool)));
+  const [query, setQuery] = useState('');
+  const nodePool = useGraphStore((s) => s.nodePool);
+  const poolNodes = useMemo(() => nodePoolSortedByLabel(nodePool), [nodePool]);
+  const debouncedQuery = useDebouncedValue(query);
+  const selected = value ? nodePool[value] : undefined;
+
+  const results = useMemo(() => {
+    const normalizedQuery = normalizePoolSearch(debouncedQuery);
+    if (!normalizedQuery) return [] as NodeIndexEntry[];
+    return poolNodes
+      .map((node) => ({ node, score: poolNodeScore(node, normalizedQuery) }))
+      .filter((item) => Number.isFinite(item.score))
+      .sort((left, right) => left.score - right.score
+        || left.node.label.localeCompare(right.node.label, 'zh-CN')
+        || left.node.id.localeCompare(right.node.id))
+      .slice(0, 30)
+      .map((item) => item.node);
+  }, [debouncedQuery, poolNodes]);
+
+  if (poolNodes.length === 0) {
+    return (
+      <div style={{ padding: 10, fontSize: 12, color: '#8a98ba', border: '1px solid rgba(120,160,255,0.16)', borderRadius: 8 }}>
+        节点池为空，请先「新建知识」
+      </div>
+    );
+  }
+
   return (
-    <select className="input" value={value} onChange={onChange}>
-      {poolNodes.length === 0 ? (
-        <option value="">节点池为空，请先「新建知识」</option>
-      ) : (
-        poolNodes.map(n => (
-          <option key={n.id} value={n.id}>{n.label} ({n.id})</option>
-        ))
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {selected && (
+        <div style={{ fontSize: 12, color: '#c5d2ea' }}>
+          已选：<strong style={{ color: '#dfe7f5' }}>{selected.label}</strong>
+          <span style={{ color: '#8a98ba', marginLeft: 6 }}>({selected.id})</span>
+        </div>
       )}
-    </select>
+      <input
+        className="input"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={`搜索节点库名称或 ID（共 ${poolNodes.length} 个）`}
+        aria-label="搜索节点库"
+      />
+      <div
+        style={{ maxHeight: 180, overflow: 'auto', border: '1px solid rgba(120,160,255,0.16)', borderRadius: 8 }}
+        role="listbox"
+        aria-label="节点库搜索结果"
+      >
+        {!normalizePoolSearch(debouncedQuery) ? (
+          <div style={{ padding: 10, fontSize: 12, color: '#8a98ba' }}>输入关键词以搜索节点</div>
+        ) : results.length === 0 ? (
+          <div style={{ padding: 10, fontSize: 12, color: '#8a98ba' }}>没有匹配的节点</div>
+        ) : results.map((node) => (
+          <button
+            key={node.id}
+            type="button"
+            className={`btn btn-sm${node.id === value ? ' btn-primary' : ''}`}
+            style={{ width: '100%', justifyContent: 'flex-start', border: 0, borderRadius: 0 }}
+            role="option"
+            aria-selected={node.id === value}
+            onClick={() => onChange(node.id, node.label)}
+          >
+            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0 }}>
+              <strong style={{ fontSize: 12 }}>{node.label}</strong>
+              <small style={{ fontSize: 10, opacity: 0.7 }}>{node.id}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 });
 
@@ -731,7 +802,7 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
     setModal({ type: 'add', targetId: parentId, targetName: parent });
     setModalInput('');
     setAddKind('knowledge');
-    setLinkKnowledgeId(useGraphStore.getState().listKnowledgeNodes()[0]?.id ?? '');
+    setLinkKnowledgeId('');
   }, [treeData]);
 
   const handleAddQuestionToNode = useCallback((treeNodeId: string, label: string) => {
@@ -1435,15 +1506,24 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
                 {addKind === 'link' && (
                   <PoolKnowledgeSelect
                     value={linkKnowledgeId}
-                    onChange={(e) => setLinkKnowledgeId(e.target.value)}
+                    onChange={(id, label) => {
+                      setLinkKnowledgeId(id);
+                      setModalInput(label);
+                    }}
                   />
                 )}
                 <p style={{ fontSize: 11, color: '#8a98ba', margin: 0 }}>
                   {addKind === 'knowledge' && '在节点池创建一份知识，并在此路径添加引用。'}
-                  {addKind === 'link' && '同一知识可被多条路径引用（多对多）。'}
+                  {addKind === 'link' && '同一知识可被多条路径引用（多对多）。搜索后点选即可。'}
                 </p>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-primary btn-sm" onClick={confirmModal}>确认</button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={confirmModal}
+                    disabled={addKind === 'link' && !linkKnowledgeId}
+                  >
+                    确认
+                  </button>
                   <button className="btn btn-sm" onClick={() => { setModal(null); setModalInput(''); }}>取消</button>
                 </div>
               </div>
