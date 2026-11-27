@@ -246,8 +246,50 @@ function dataFileApi() {
     // 首屏只拉 node-index.json（~1.2 MB 派生索引），正文按需从这里取。
     // 只读：写路径（PUT + If-Match + 字段合并）不在本阶段范围。
     // ETag 是**节点级**内容哈希，将来上写路径时「同文件改别的节点」不该算冲突。
+    const poolFile = path.join(DATA_DIR, DATA_FILES.nodePool);
     const nodeStore = createNodeContentStore({
-      poolFile: path.join(DATA_DIR, DATA_FILES.nodePool),
+      poolFile,
+      // 与 /api/data 的 PUT 共用写队列，并登记为自写盘。
+      // 否则 fs.watch 会把这次保存当成外部修改，浏览器接着把整份 node-pool.json 拉回来。
+      writePool: async (nextPool) => {
+        await enqueueFileWrite(poolFile, nextPool);
+        try {
+          const stat = await fs.stat(poolFile);
+          servedMtimes.set(DATA_FILES.nodePool, stat.mtimeMs);
+          selfWrittenMtimes.set(DATA_FILES.nodePool, stat.mtimeMs);
+        } catch {
+          /* 写完立刻被挪走时，下一次请求会重新读盘 */
+        }
+      },
+    });
+    // 索引首屏下的节点写入：浏览器只上传变动节点，由已预热的池就地合并。
+    // 必须单独挂在 /api/pool-batch，不能挂在 /api/node 下面——connect 按前缀匹配，
+    // /api/node-batch 会被 /api/node 吞掉。
+    server.middlewares.use('/api/pool-batch', async (req, res) => {
+      const method = req.method?.toUpperCase();
+      if (method === 'OPTIONS') {
+        res.statusCode = 204;
+        res.setHeader('Allow', 'POST, OPTIONS');
+        res.end();
+        return;
+      }
+      if (method !== 'POST') {
+        res.setHeader('Allow', 'POST, OPTIONS');
+        sendJson(res, 405, { error: 'Method not allowed.' });
+        return;
+      }
+      try {
+        const body = await readJsonBody(req);
+        const result = await nodeStore.applyBatch(body);
+        if (!result.ok) {
+          sendJson(res, 400, { error: result.reason, id: result.id });
+          return;
+        }
+        sendJson(res, 200, { ok: true, skipped: result.skipped === true });
+      } catch (error) {
+        console.error(`[data-file-api][${ts()}] /api/pool-batch failed`, error);
+        sendJson(res, 500, { error: 'Node batch failed.' });
+      }
     });
     // 预热正文池：首次 GET /api/node 要 readFile + JSON.parse 11.6 MB（实测 0.8~2.6 s），
     // 不预热的话这笔成本正好落在「用户点开第一张卡」的瞬间。延迟 2 s 起跑，
@@ -483,6 +525,15 @@ export default defineConfig(({ mode, command }) => {
   // 只读部署标记：判定规则见 scripts/deploy/read-only-flag.mjs，
   // 消费点见 src/knowledge/deploymentMode.ts。构建期注入字面量，不做运行时探测。
   const readOnlyDeployment = resolveReadOnlyDeployment(importEnv);
+  // 可选：把 /api 代理到 Rust 后端（server/）。设置后不再挂载 Node 版数据/导入中间件，
+  // 这样 `npm run dev` 保留 Vite HMR，而读写、SSE 与导入全部走 Rust 服务器。
+  const rustBackend = importEnv.KNOWLEDGE_OS_BACKEND?.trim() || '';
+  const apiPlugins = rustBackend
+    ? []
+    : [dataFileApi(), linkImportApi(process.cwd(), importEnv)];
+  if (rustBackend) {
+    console.log(`[config] /api proxied to Rust backend at ${rustBackend}`);
+  }
   if (command === 'build') {
     console.log(`[config] 只读部署标记 __KNOWLEDGE_OS_READ_ONLY__ = ${readOnlyDeployment}`);
   }
@@ -490,11 +541,21 @@ export default defineConfig(({ mode, command }) => {
     define: {
       __KNOWLEDGE_OS_READ_ONLY__: JSON.stringify(readOnlyDeployment),
     },
-    plugins: [dataFileApi(), linkImportApi(process.cwd(), importEnv)],
+    plugins: apiPlugins,
     server: {
       watch: {
         ignored: ['**/data/**'],
       },
+      ...(rustBackend
+        ? {
+            proxy: {
+              '/api': {
+                target: rustBackend,
+                changeOrigin: false,
+              },
+            },
+          }
+        : {}),
     },
     optimizeDeps: {
       // mermaid 为动态 import，预先打包避免首次渲染图表时触发依赖发现导致整页刷新

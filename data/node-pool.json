@@ -131105,7 +131105,7 @@
           "content": "一种用于广泛领域的编程语言，从 Unix 脚本到大规模应用程序。包括运行时类型、内置高级数据类型、面向对象特性以及丰富的标准库。通常用作不同语言之间组件的 “粘合剂”。MySQL **Python API**是开源的**MySQLdb** 模块。"
         }
       ],
-      "rootContent": "Python Python 是目录引用的占位知识实体；请在解释卡中补全真实定义。 一种用于广泛领域的编程语言，从 Unix 脚本到大规模应用程序。包括运行时类型、内置高级数据类型、面向对象特性以及丰富的标准库。通常用作不同语言之间组件的 “粘合剂”。MySQL **Python API**是开源的**MySQLdb** 模块。"
+      "rootContent": "Python  一种用于广泛领域的编程语言，从 Unix 脚本到大规模应用程序。包括运行时类型、内置高级数据类型、面向对象特性以及丰富的标准库。通常用作不同语言之间组件的 “粘合剂”。MySQL **Python API**是开源的**MySQLdb** 模块。"
     }
   },
   "k_1786618025492_dmwekx": {
@@ -145563,7 +145563,8 @@
           "label": "定义",
           "content": "> **创建时间**: 2025-11-26\n> **说明**: 面向对象编程的核心思想、设计原则和实践\n\n---\n\n## 概述\n\n面向对象编程（Object-Oriented Programming，OOP）是一种编程范式，它使用\"对象\"来设计软件。对象可以包含数据（以字段或属性表示）和代码（以方法表示）。OOP 的核心思想是将数据和操作数据的方法绑定在一起，通过对象之间的交互来构建软件系统。\n\n---\n\n## 面向对象四大基本特征\n\n### 1. 封装（Encapsulation）\n\n```\n封装的定义：\n将数据和操作数据的方法绑定在一起，隐藏内部实现细节，对外提供统一接口。\n\n封装的实现：\n├── 访问修饰符控制访问级别\n│   ├── private: 仅类内部访问\n│   ├── (default): 同包访问\n│   ├── protected: 同包和子类访问\n│   └── public: 任意位置访问\n├── 提供 getter 和 setter 方法\n├── 隐藏内部实现细节\n└── 对外暴露稳定接口\n\n封装的优点：\n├── 数据安全性（保护内部状态）\n├── 降低耦合度（修改内部不影响外部）\n├── 提高可维护性（实现细节可自由修改）\n└── 便于测试（可以 mock 依赖）\n```\n\n```java\n// 封装的示例\npublic class BankAccount {\n    \n    // 私有属性，外部无法直接访问\n    private String accountNumber;\n    private String accountHolder;\n    private double balance;\n    \n    // 公开方法提供受控访问\n    public String getAccountNumber() {\n        return accountNumber;\n    }\n    \n    public String getAccountHolder() {\n        return accountHolder;\n    }\n    \n    public double getBalance() {\n        return balance;\n    }\n    \n    // 提供业务逻辑方法，而非直接暴露数据\n    public void deposit(double amount) {\n        if (amount <= 0) {\n            throw new IllegalArgumentException(\"存款金额必须大于0\");\n        }\n        validateAccount();\n        this.balance += amount;\n        recordTransaction(\"DEPOSIT\", amount);\n    }\n    \n    public void withdraw(double amount) {\n        if (amount <= 0) {\n            throw new IllegalArgumentException(\"取款金额必须大于0\");\n        }\n        if (amount > balance) {\n            throw new InsufficientFundsException(\"余额不足\");\n        }\n        validateAccount();\n        this.balance -= amount;\n        recordTransaction(\"WITHDRAW\", amount);\n    }\n    \n    private void validateAccount() {\n        if (accountNumber == null || accountNumber.isEmpty()) {\n            throw new InvalidAccountException(\"账户无效\");\n        }\n    }\n    \n    private void recordTransaction(String type, double amount) {\n        // 记录交易日志\n    }\n}\n```\n\n### 2. 继承（Inheritance）\n\n```\n继承的定义：\n子类可以继承父类的属性和方法，并可以扩展或重写父类功能。\n\n继承的特点：\n├── 单继承（Java）/ 多继承（接口）\n├── 体现 is-a 关系\n├── 子类可以扩展父类功能\n├── 子类可以重写父类方法\n├── 构造方法不能继承\n└── private 成员不能直接访问\n\n继承的适用场景：\n├── 通用功能抽取\n├── 体现类之间的层次关系\n├── 代码复用\n└── 多态的基础\n```\n\n```java\n// 继承的示例\npublic class Animal {\n    protected String name;\n    protected int age;\n    \n    public Animal(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n    \n    public void eat() {\n        System.out.println(name + \"正在吃东西\");\n    }\n    \n    public void sleep() {\n        System.out.println(name + \"正在睡觉\");\n    }\n    \n    public String getInfo() {\n        return \"名字: \" + name + \", 年龄: \" + age;\n    }\n}\n\npublic class Dog extends Animal {\n    \n    public Dog(String name, int age) {\n        super(name, age);\n    }\n    \n    @Override\n    public void eat() {\n        System.out.println(name + \"正在吃狗粮\");\n    }\n    \n    // 扩展方法\n    public void bark() {\n        System.out.println(name + \"汪汪叫\");\n    }\n}\n\npublic class Cat extends Animal {\n    \n    public Cat(String name, int age) {\n        super(name, age);\n    }\n    \n    @Override\n    public void eat() {\n        System.out.println(name + \"正在吃猫粮\");\n    }\n    \n    // 扩展方法\n    public void meow() {\n        System.out.println(name + \"喵喵叫\");\n    }\n}\n```\n\n### 3. 多态（Polymorphism）\n\n```\n多态的定义：\n同一操作作用于不同对象，可以有不同的解释和执行。\n\n多态的类型：\n├── 编译时多态（静态多态）\n│   ├── 方法重载（Overload）\n│   └── 运算符重载\n└── 运行时多态（动态多态）\n    ├── 方法重写（Override）\n    └── 向上转型\n\n多态的条件：\n├── 继承关系\n├── 方法重写\n├── 向上转型\n└── 父类引用指向子类对象\n\n多态的优点：\n├── 代码可扩展性高\n├── 降低耦合度\n├── 提高代码复用性\n└── 接口编程\n```\n\n```java\n// 多态的示例\npublic class Shape {\n    public double calculateArea() {\n        return 0;\n}\n    \n    public double calculatePerimeter() {\n        return 0;\n    }\n}\n\npublic class Circle extends Shape {\n    private double radius;\n    \n    public Circle(double radius) {\n        this.radius = radius;\n    }\n    \n    @Override\n    public double calculateArea() {\n        return Math.PI * radius * radius;\n    }\n    \n    @Override\n    public double calculatePerimeter() {\n        return 2 * Math.PI * radius;\n    }\n}\n\npublic class Rectangle extends Shape {\n    private double width;\n    private double height;\n    \n    public Rectangle(double width, double height) {\n        this.width = width;\n        this.height = height;\n    }\n    \n    @Override\n    public double calculateArea() {\n        return width * height;\n    }\n    \n    @Override\n    public double calculatePerimeter() {\n        return 2 * (width + height);\n    }\n}\n\n// 多态使用\npublic class AreaCalculator {\n    \n    public double calculateTotalArea(List<Shape> shapes) {\n        return shapes.stream()\n            .mapToDouble(Shape::calculateArea)\n            .sum();\n    }\n    \n    public void printShapeInfo(Shape shape) {\n        // 编译时不知道具体类型，但运行时自动调用对应方法\n        System.out.println(\"面积: \" + shape.calculateArea());\n        System.out.println(\"周长: \" + shape.calculatePerimeter());\n    }\n}\n\n// 使用\nList<Shape> shapes = Arrays.asList(\n    new Circle(5),\n    new Rectangle(4, 6),\n    new Circle(3)\n);\n\nAreaCalculator calculator = new AreaCalculator();\ncalculator.printShapeInfo(new Circle(10));  // 输出圆的面积和周长\ncalculator.printShapeInfo(new Rectangle(5, 8));  // 输出矩形的面积和周长\n```\n\n### 4. 抽象（Abstraction）\n\n```\n抽象的定义：\n隐藏实现细节，只暴露必要接口，让使用者关注\"做什么\"而非\"怎么做\"。\n\n抽象的实现：\n├── 抽象类（Abstract Class）\n│   ├── 不能实例化\n│   ├── 可以包含抽象方法和具体方法\n│   └── 体现 is-a 关系\n└── 接口（Interface）\n    ├── 完全抽象\n    ├── 多实现\n    ├── Java 8+ 支持默认方法\n    └── Java 9+ 支持私有方法\n\n抽象的作用：\n├── 分离接口和实现\n├── 降低复杂度\n├── 提高代码可维护性\n├── 便于团队协作\n└── 支持多态\n```\n\n```java\n// 抽象类和接口的示例\n// 抽象类：定义骨架\npublic abstract class Vehicle {\n    protected String brand;\n    protected String model;\n    \n    public Vehicle(String brand, String model) {\n        this.brand = brand;\n        this.model = model;\n    }\n    \n    // 具体方法\n    public String getDescription() {\n        return brand + \" \" + model;\n    }\n    \n    // 抽象方法，子类必须实现\n    public abstract void start();\n    \n    public abstract void stop();\n    \n    public abstract double getMaxSpeed();\n}\n\n// 接口：定义契约\npublic interface Drivable {\n    void accelerate(double speed);\n    \n    void brake();\n    \n    double getCurrentSpeed();\n    \n    // Java 8+ 默认方法\n    default void emergencyBrake() {\n        System.out.println(\"执行紧急制动\");\n    }\n}\n\n// 实现\npublic class Car extends Vehicle implements Drivable {\n    \n    private double currentSpeed;\n    \n    public Car(String brand, String model) {\n        super(brand, model);\n        this.currentSpeed = 0;\n    }\n    \n    @Override\n    public void start() {\n        System.out.println(\"汽车启动\");\n    }\n    \n    @Override\n    public void stop() {\n        System.out.println(\"汽车停止\");\n        currentSpeed = 0;\n    }\n    \n    @Override\n    public double getMaxSpeed() {\n        return 200;\n    }\n    \n    @Override\n    public void accelerate(double speed) {\n        currentSpeed = Math.min(currentSpeed + speed, getMaxSpeed());\n    }\n    \n    @Override\n    public void brake() {\n        currentSpeed = 0;\n    }\n    \n    @Override\n    public double getCurrentSpeed() {\n        return currentSpeed;\n    }\n}\n```\n\n---\n\n## SOLID 原则\n\n### 1. 单一职责原则（SRP）\n\n```\n单一职责原则：\n一个类应该只有一个引起变化的原因。\n\n违反 SRP 的症状：\n├── 类过于庞大\n├── 频繁修改类\n├── 难以测试\n├── 依赖过多\n\n适用场景：\n├── 类的职责明确单一\n├── 高内聚低耦合\n└── 易于维护和扩展\n```\n\n```java\n// 违反 SRP\npublic class User {\n    private String name;\n    private String email;\n    \n    // 用户属性相关\n    public void setName(String name) { this.name = name; }\n    public String getName() { return name; }\n    \n    // 数据持久化\n    public void save() {\n        // 保存到数据库\n    }\n    \n    // 发送邮件\n    public void sendEmail(String message) {\n        // 发送邮件逻辑\n    }\n    \n    // 格式验证\n    public boolean validate() {\n        // 验证逻辑\n        return true;\n    }\n}\n\n// 遵循 SRP\npublic class User {\n    private String name;\n    private String email;\n    \n    // 用户属性相关\n    public void setName(String name) { this.name = name; }\n    public String getName() { return name; }\n    public String getEmail() { return email; }\n    public void setEmail(String email) { this.email = email; }\n}\n\npublic class UserRepository {\n    \n    public void save(User user) {\n        // 数据持久化\n    }\n    \n    public User findById(Long id) {\n        // 查询逻辑\n        return null;\n    }\n}\n\npublic class EmailService {\n    \n    public void sendEmail(User user, String message) {\n        // 发送邮件逻辑\n    }\n}\n\npublic class UserValidator {\n    \n    public boolean validate(User user) {\n        // 验证逻辑\n        return true;\n    }\n}\n```\n\n### 2. 开放封闭原则（OCP）\n\n```\n开放封闭原则：\n软件实体（类、模块、函数等）应该对扩展开放，对修改封闭。\n\n遵循 OCP 的方式：\n├── 使用抽象隔离变化\n├── 使用组合代替继承\n├── 使用策略模式\n├── 使用模板方法模式\n└── 使用装饰器模式\n```\n\n```java\n// 违反 OCP：每次添加新类型都要修改计算方法\npublic class DiscountCalculator {\n    \n    public double calculateDiscount(String userType, double amount) {\n        if (\"VIP\".equals(userType)) {\n            return amount * 0.2;\n        } else if (\"GOLD\".equals(userType)) {\n            return amount * 0.15;\n        } else if (\"SILVER\".equals(userType)) {\n            return amount * 0.1;\n        } else if (\"BRONZE\".equals(userType)) {\n            return amount * 0.05;\n        }\n        // 添加新类型需要修改这里\n        return 0;\n    }\n}\n\n// 遵循 OCP：使用策略模式\npublic interface DiscountStrategy {\n    double calculate(double amount);\n}\n\npublic class VipDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.2;\n    }\n}\n\npublic class GoldDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.15;\n    }\n}\n\npublic class SilverDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.1;\n    }\n}\n\npublic class BronzeDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.05;\n    }\n}\n\npublic class DiscountCalculator {\n    private final Map<String, DiscountStrategy> strategies;\n    \n    public DiscountCalculator() {\n        this.strategies = new HashMap<>();\n        strategies.put(\"VIP\", new VipDiscount());\n        strategies.put(\"GOLD\", new GoldDiscount());\n        strategies.put(\"SILVER\", new SilverDiscount());\n        strategies.put(\"BRONZE\", new BronzeDiscount());\n    }\n    \n    public void registerStrategy(String userType, DiscountStrategy strategy) {\n        strategies.put(userType, strategy);\n    }\n    \n    public double calculateDiscount(String userType, double amount) {\n        DiscountStrategy strategy = strategies.get(userType);\n        if (strategy == null) {\n            return 0;\n        }\n        return strategy.calculate(amount);\n    }\n}\n```\n\n### 3. 里氏替换原则（LSP）\n\n```\n里氏替换原则：\n子类可以替换父类出现的地方，而不改变程序的正确性。\n\nLSP 指导原则：\n├── 子类方法的前置条件不能更严格\n├── 子类方法的后置条件不能更宽松\n├── 父类能做的子类都能做\n├── 使用组合代替继承（必要时）\n```\n\n```java\n// 违反 LSP\npublic class Rectangle {\n    protected int width;\n    protected int height;\n    \n    public void setWidth(int width) {\n        this.width = width;\n    }\n    \n    public void setHeight(int height) {\n        this.height = height;\n    }\n    \n    public int getArea() {\n        return width * height;\n    }\n}\n\npublic class Square extends Rectangle {\n    \n    @Override\n    public void setWidth(int width) {\n        this.width = width;\n        this.height = width;  // 违反 LSP\n    }\n    \n    @Override\npublic void setHeight(int height) {\n        this.height = height;\n        this.width = height;  // 违反 LSP\n    }\n}\n\n// 测试\nRectangle rect = new Square();\nrect.setWidth(5);\nrect.setHeight(10);\nSystem.out.println(rect.getArea());  // 得到 100，而不是预期的 50\n\n// 遵循 LSP：使用工厂方法分离\npublic interface Shape {\n    int getArea();\n}\n\npublic class Rectangle implements Shape {\n    private int width;\n    private int height;\n    \n    public Rectangle(int width, int height) {\n        this.width = width;\n        this.height = height;\n    }\n    \n    public void setWidth(int width) { this.width = width; }\n    public void setHeight(int height) { this.height = height; }\n    \n    @Override\n    public int getArea() {\n        return width * height;\n    }\n}\n\npublic class Square implements Shape {\n    private int side;\n    \n    public Square(int side) {\n        this.side = side;\n    }\n    \n    public void setSide(int side) {\n        this.side = side;\n    }\n    \n    @Override\n    public int getArea() {\n        return side * side;\n    }\n}\n```\n\n### 4. 接口隔离原则（ISP）\n\n```\n接口隔离原则：\n客户端不应该依赖它不需要的接口。\n\n一个类对另一个类的依赖应该建立在最小的接口上。\n\n遵循 ISP 的方式：\n├── 拆分臃肿接口\n├── 提供细粒度接口\n├── 使用接口组合\n└── 避免\"肥接口\"\n```\n\n```java\n// 违反 ISP：臃肿接口\npublic interface Worker {\n    void work();\n    void eat();\n    void sleep();\n    void socialize();\n    void code();\n    void design();\n}\n\npublic class Programmer implements Worker {\n    @Override\n    public void work() { /* 工作 */ }\n    \n    @Override\n    public void eat() { /* 吃饭 */ }\n    \n    @Override\n    public void sleep() { /* 睡觉 */ }\n    \n    @Override\n    public void socialize() { /* 社交 */ }\n    \n    @Override\n    public void code() { /* 编程 */ }\n    \n    @Override\n    public void design() { /* 设计 */ }\n}\n\npublic class Robot implements Worker {\n    @Override\n    public void work() { /* 工作 */ }\n    \n    @Override\n    public void eat() { /* 不需要，抛出异常？ */ }\n    \n    @Override\n    public void sleep() { /* 不需要 */ }\n    \n    @Override\n    public void socialize() { /* 不需要 */ }\n    \n    @Override\n    public void code() { /* 编程 */ }\n    \n    @Override\n    public void design() { /* 不需要 */ }\n}\n\n// 遵循 ISP：拆分为多个小接口\npublic interface Workable {\n    void work();\n}\n\npublic interface Eatable {\n    void eat();\n}\n\npublic interface Sleepable {\n    void sleep();\n}\n\npublic interface Socializable {\n    void socialize();\n}\n\npublic interface Codable {\n    void code();\n}\n\npublic interface Designable {\n    void design();\n}\n\npublic class Programmer implements Workable, Eatable, Sleepable, \n                                     Socializable, Codable, Designable {\n    @Override\n    public void work() { }\n    @Override\n    public void eat() { }\n    @Override\n    public void sleep() { }\n    @Override\n    public void socialize() { }\n    @Override\n    public void code() { }\n    @Override\n    public void design() { }\n}\n\npublic class Robot implements Workable, Codable {\n    @Override\n    public void work() { }\n    @Override\n    public void code() { }\n}\n```\n\n### 5. 依赖倒置原则（DIP）\n\n```\n依赖倒置原则：\n高层模块不应该依赖低层模块，两者都应该依赖抽象。\n\n依赖倒置的关键：\n├── 面向接口编程\n├── 抽象不依赖细节\n├── 细节依赖抽象\n└── 使用依赖注入\n\n依赖注入方式：\n├── 构造函数注入\n├── Setter 注入\n├── 接口注入\n└── 使用 DI 容器\n```\n\n```java\n// 违反 DIP：高层依赖低层\npublic class MySQLUserRepository {\n    \n    public User findById(Long id) {\n        // MySQL 查询逻辑\n        return null;\n    }\n}\n\npublic class UserService {\n    private final MySQLUserRepository repository;\n    \n    public UserService() {\n        this.repository = new MySQLUserRepository();  // 直接依赖具体类\n    }\n    \n    public User getUser(Long id) {\n        return repository.findById(id);\n    }\n}\n\n// 遵循 DIP：依赖抽象\npublic interface UserRepository {\n    User findById(Long id);\n    void save(User user);\n}\n\npublic class MySQLUserRepository implements UserRepository {\n    \n    @Override\n    public User findById(Long id) {\n        // MySQL 查询逻辑\n        return null;\n    }\n    \n    @Override\n    public void save(User user) {\n        // MySQL 保存逻辑\n    }\n}\n\npublic class UserService {\n    private final UserRepository repository;\n    \n    // 依赖注入：可以是构造函数、Setter 或接口注入\n    public UserService(UserRepository repository) {\n        this.repository = repository;\n    }\n    \n    public User getUser(Long id) {\n        return repository.findById(id);\n    }\n}\n\n// Spring 注入示例\n@Configuration\npublic class AppConfig {\n    \n    @Bean\n    public UserService userService(UserRepository userRepository) {\n        return new UserService(userRepository);\n    }\n    \n    @Bean\n    public UserRepository userRepository() {\n        return new MySQLUserRepository();\n    }\n}\n```\n\n---\n\n## 设计原则对比\n\n| 原则 | 英文 | 核心思想 | 关注点 |\n|------|------|----------|--------|\n| 单一职责 | SRP | 单一职责 | 类职责划分 |\n| 开放封闭 | OCP | 对扩展开放 | 可扩展性 |\n| 里氏替换 | LSP | 可替换性 | 继承关系 |\n| 接口隔离 | ISP | 最小接口 | 接口设计 |\n| 依赖倒置 | DIP | 依赖抽象 | 解耦 |\n\n---\n\n## 相关资源\n\n- 面向对象 - 面向对象详细笔记\n- 设计模式 - 设计模式详解\n- Java 封装 - Java 封装\n- Java 继承 - Java 继承\n- Java 多态 - Java 多态\n\n---\n\n> **提示**: SOLID 原则是面向对象设计的基石，理解并应用这些原则可以写出更健壮、更易维护的代码。"
         }
-      ]
+      ],
+      "rootContent": "## 概述\n\n面向对象编程（Object-Oriented Programming，OOP）是一种编程范式，它使用\"对象\"来设计软件。对象可以包含数据（以字段或属性表示）和代码（以方法表示）。OOP 的核心思想是将数据和操作数据的方法绑定在一起，通过对象之间的交互来构建软件系统。\n\n---\n\n## 面向对象四大基本特征\n\n### 1. 封装（Encapsulation）\n\n```\n封装的定义：\n将数据和操作数据的方法绑定在一起，隐藏内部实现细节，对外提供统一接口。\n\n封装的实现：\n├── 访问修饰符控制访问级别\n│   ├── private: 仅类内部访问\n│   ├── (default): 同包访问\n│   ├── protected: 同包和子类访问\n│   └── public: 任意位置访问\n├── 提供 getter 和 setter 方法\n├── 隐藏内部实现细节\n└── 对外暴露稳定接口\n\n封装的优点：\n├── 数据安全性（保护内部状态）\n├── 降低耦合度（修改内部不影响外部）\n├── 提高可维护性（实现细节可自由修改）\n└── 便于测试（可以 mock 依赖）\n```\n\n```java\n// 封装的示例\npublic class BankAccount {\n    \n    // 私有属性，外部无法直接访问\n    private String accountNumber;\n    private String accountHolder;\n    private double balance;\n    \n    // 公开方法提供受控访问\n    public String getAccountNumber() {\n        return accountNumber;\n    }\n    \n    public String getAccountHolder() {\n        return accountHolder;\n    }\n    \n    public double getBalance() {\n        return balance;\n    }\n    \n    // 提供业务逻辑方法，而非直接暴露数据\n    public void deposit(double amount) {\n        if (amount <= 0) {\n            throw new IllegalArgumentException(\"存款金额必须大于0\");\n        }\n        validateAccount();\n        this.balance += amount;\n        recordTransaction(\"DEPOSIT\", amount);\n    }\n    \n    public void withdraw(double amount) {\n        if (amount <= 0) {\n            throw new IllegalArgumentException(\"取款金额必须大于0\");\n        }\n        if (amount > balance) {\n            throw new InsufficientFundsException(\"余额不足\");\n        }\n        validateAccount();\n        this.balance -= amount;\n        recordTransaction(\"WITHDRAW\", amount);\n    }\n    \n    private void validateAccount() {\n        if (accountNumber == null || accountNumber.isEmpty()) {\n            throw new InvalidAccountException(\"账户无效\");\n        }\n    }\n    \n    private void recordTransaction(String type, double amount) {\n        // 记录交易日志\n    }\n}\n```\n\n### 2. 继承（Inheritance）\n\n```\n继承的定义：\n子类可以继承父类的属性和方法，并可以扩展或重写父类功能。\n\n继承的特点：\n├── 单继承（Java）/ 多继承（接口）\n├── 体现 is-a 关系\n├── 子类可以扩展父类功能\n├── 子类可以重写父类方法\n├── 构造方法不能继承\n└── private 成员不能直接访问\n\n继承的适用场景：\n├── 通用功能抽取\n├── 体现类之间的层次关系\n├── 代码复用\n└── 多态的基础\n```\n\n```java\n// 继承的示例\npublic class Animal {\n    protected String name;\n    protected int age;\n    \n    public Animal(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n    \n    public void eat() {\n        System.out.println(name + \"正在吃东西\");\n    }\n    \n    public void sleep() {\n        System.out.println(name + \"正在睡觉\");\n    }\n    \n    public String getInfo() {\n        return \"名字: \" + name + \", 年龄: \" + age;\n    }\n}\n\npublic class Dog extends Animal {\n    \n    public Dog(String name, int age) {\n        super(name, age);\n    }\n    \n    @Override\n    public void eat() {\n        System.out.println(name + \"正在吃狗粮\");\n    }\n    \n    // 扩展方法\n    public void bark() {\n        System.out.println(name + \"汪汪叫\");\n    }\n}\n\npublic class Cat extends Animal {\n    \n    public Cat(String name, int age) {\n        super(name, age);\n    }\n    \n    @Override\n    public void eat() {\n        System.out.println(name + \"正在吃猫粮\");\n    }\n    \n    // 扩展方法\n    public void meow() {\n        System.out.println(name + \"喵喵叫\");\n    }\n}\n```\n\n### 3. 多态（Polymorphism）\n\n```\n多态的定义：\n同一操作作用于不同对象，可以有不同的解释和执行。\n\n多态的类型：\n├── 编译时多态（静态多态）\n│   ├── 方法重载（Overload）\n│   └── 运算符重载\n└── 运行时多态（动态多态）\n    ├── 方法重写（Override）\n    └── 向上转型\n\n多态的条件：\n├── 继承关系\n├── 方法重写\n├── 向上转型\n└── 父类引用指向子类对象\n\n多态的优点：\n├── 代码可扩展性高\n├── 降低耦合度\n├── 提高代码复用性\n└── 接口编程\n```\n\n```java\n// 多态的示例\npublic class Shape {\n    public double calculateArea() {\n        return 0;\n}\n    \n    public double calculatePerimeter() {\n        return 0;\n    }\n}\n\npublic class Circle extends Shape {\n    private double radius;\n    \n    public Circle(double radius) {\n        this.radius = radius;\n    }\n    \n    @Override\n    public double calculateArea() {\n        return Math.PI * radius * radius;\n    }\n    \n    @Override\n    public double calculatePerimeter() {\n        return 2 * Math.PI * radius;\n    }\n}\n\npublic class Rectangle extends Shape {\n    private double width;\n    private double height;\n    \n    public Rectangle(double width, double height) {\n        this.width = width;\n        this.height = height;\n    }\n    \n    @Override\n    public double calculateArea() {\n        return width * height;\n    }\n    \n    @Override\n    public double calculatePerimeter() {\n        return 2 * (width + height);\n    }\n}\n\n// 多态使用\npublic class AreaCalculator {\n    \n    public double calculateTotalArea(List<Shape> shapes) {\n        return shapes.stream()\n            .mapToDouble(Shape::calculateArea)\n            .sum();\n    }\n    \n    public void printShapeInfo(Shape shape) {\n        // 编译时不知道具体类型，但运行时自动调用对应方法\n        System.out.println(\"面积: \" + shape.calculateArea());\n        System.out.println(\"周长: \" + shape.calculatePerimeter());\n    }\n}\n\n// 使用\nList<Shape> shapes = Arrays.asList(\n    new Circle(5),\n    new Rectangle(4, 6),\n    new Circle(3)\n);\n\nAreaCalculator calculator = new AreaCalculator();\ncalculator.printShapeInfo(new Circle(10));  // 输出圆的面积和周长\ncalculator.printShapeInfo(new Rectangle(5, 8));  // 输出矩形的面积和周长\n```\n\n### 4. 抽象（Abstraction）\n\n```\n抽象的定义：\n隐藏实现细节，只暴露必要接口，让使用者关注\"做什么\"而非\"怎么做\"。\n\n抽象的实现：\n├── 抽象类（Abstract Class）\n│   ├── 不能实例化\n│   ├── 可以包含抽象方法和具体方法\n│   └── 体现 is-a 关系\n└── 接口（Interface）\n    ├── 完全抽象\n    ├── 多实现\n    ├── Java 8+ 支持默认方法\n    └── Java 9+ 支持私有方法\n\n抽象的作用：\n├── 分离接口和实现\n├── 降低复杂度\n├── 提高代码可维护性\n├── 便于团队协作\n└── 支持多态\n```\n\n```java\n// 抽象类和接口的示例\n// 抽象类：定义骨架\npublic abstract class Vehicle {\n    protected String brand;\n    protected String model;\n    \n    public Vehicle(String brand, String model) {\n        this.brand = brand;\n        this.model = model;\n    }\n    \n    // 具体方法\n    public String getDescription() {\n        return brand + \" \" + model;\n    }\n    \n    // 抽象方法，子类必须实现\n    public abstract void start();\n    \n    public abstract void stop();\n    \n    public abstract double getMaxSpeed();\n}\n\n// 接口：定义契约\npublic interface Drivable {\n    void accelerate(double speed);\n    \n    void brake();\n    \n    double getCurrentSpeed();\n    \n    // Java 8+ 默认方法\n    default void emergencyBrake() {\n        System.out.println(\"执行紧急制动\");\n    }\n}\n\n// 实现\npublic class Car extends Vehicle implements Drivable {\n    \n    private double currentSpeed;\n    \n    public Car(String brand, String model) {\n        super(brand, model);\n        this.currentSpeed = 0;\n    }\n    \n    @Override\n    public void start() {\n        System.out.println(\"汽车启动\");\n    }\n    \n    @Override\n    public void stop() {\n        System.out.println(\"汽车停止\");\n        currentSpeed = 0;\n    }\n    \n    @Override\n    public double getMaxSpeed() {\n        return 200;\n    }\n    \n    @Override\n    public void accelerate(double speed) {\n        currentSpeed = Math.min(currentSpeed + speed, getMaxSpeed());\n    }\n    \n    @Override\n    public void brake() {\n        currentSpeed = 0;\n    }\n    \n    @Override\n    public double getCurrentSpeed() {\n        return currentSpeed;\n    }\n}\n```\n\n---\n\n## SOLID 原则\n\n### 1. 单一职责原则（SRP）\n\n```\n单一职责原则：\n一个类应该只有一个引起变化的原因。\n\n违反 SRP 的症状：\n├── 类过于庞大\n├── 频繁修改类\n├── 难以测试\n├── 依赖过多\n\n适用场景：\n├── 类的职责明确单一\n├── 高内聚低耦合\n└── 易于维护和扩展\n```\n\n```java\n// 违反 SRP\npublic class User {\n    private String name;\n    private String email;\n    \n    // 用户属性相关\n    public void setName(String name) { this.name = name; }\n    public String getName() { return name; }\n    \n    // 数据持久化\n    public void save() {\n        // 保存到数据库\n    }\n    \n    // 发送邮件\n    public void sendEmail(String message) {\n        // 发送邮件逻辑\n    }\n    \n    // 格式验证\n    public boolean validate() {\n        // 验证逻辑\n        return true;\n    }\n}\n\n// 遵循 SRP\npublic class User {\n    private String name;\n    private String email;\n    \n    // 用户属性相关\n    public void setName(String name) { this.name = name; }\n    public String getName() { return name; }\n    public String getEmail() { return email; }\n    public void setEmail(String email) { this.email = email; }\n}\n\npublic class UserRepository {\n    \n    public void save(User user) {\n        // 数据持久化\n    }\n    \n    public User findById(Long id) {\n        // 查询逻辑\n        return null;\n    }\n}\n\npublic class EmailService {\n    \n    public void sendEmail(User user, String message) {\n        // 发送邮件逻辑\n    }\n}\n\npublic class UserValidator {\n    \n    public boolean validate(User user) {\n        // 验证逻辑\n        return true;\n    }\n}\n```\n\n### 2. 开放封闭原则（OCP）\n\n```\n开放封闭原则：\n软件实体（类、模块、函数等）应该对扩展开放，对修改封闭。\n\n遵循 OCP 的方式：\n├── 使用抽象隔离变化\n├── 使用组合代替继承\n├── 使用策略模式\n├── 使用模板方法模式\n└── 使用装饰器模式\n```\n\n```java\n// 违反 OCP：每次添加新类型都要修改计算方法\npublic class DiscountCalculator {\n    \n    public double calculateDiscount(String userType, double amount) {\n        if (\"VIP\".equals(userType)) {\n            return amount * 0.2;\n        } else if (\"GOLD\".equals(userType)) {\n            return amount * 0.15;\n        } else if (\"SILVER\".equals(userType)) {\n            return amount * 0.1;\n        } else if (\"BRONZE\".equals(userType)) {\n            return amount * 0.05;\n        }\n        // 添加新类型需要修改这里\n        return 0;\n    }\n}\n\n// 遵循 OCP：使用策略模式\npublic interface DiscountStrategy {\n    double calculate(double amount);\n}\n\npublic class VipDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.2;\n    }\n}\n\npublic class GoldDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.15;\n    }\n}\n\npublic class SilverDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.1;\n    }\n}\n\npublic class BronzeDiscount implements DiscountStrategy {\n    @Override\n    public double calculate(double amount) {\n        return amount * 0.05;\n    }\n}\n\npublic class DiscountCalculator {\n    private final Map<String, DiscountStrategy> strategies;\n    \n    public DiscountCalculator() {\n        this.strategies = new HashMap<>();\n        strategies.put(\"VIP\", new VipDiscount());\n        strategies.put(\"GOLD\", new GoldDiscount());\n        strategies.put(\"SILVER\", new SilverDiscount());\n        strategies.put(\"BRONZE\", new BronzeDiscount());\n    }\n    \n    public void registerStrategy(String userType, DiscountStrategy strategy) {\n        strategies.put(userType, strategy);\n    }\n    \n    public double calculateDiscount(String userType, double amount) {\n        DiscountStrategy strategy = strategies.get(userType);\n        if (strategy == null) {\n            return 0;\n        }\n        return strategy.calculate(amount);\n    }\n}\n```\n\n### 3. 里氏替换原则（LSP）\n\n```\n里氏替换原则：\n子类可以替换父类出现的地方，而不改变程序的正确性。\n\nLSP 指导原则：\n├── 子类方法的前置条件不能更严格\n├── 子类方法的后置条件不能更宽松\n├── 父类能做的子类都能做\n├── 使用组合代替继承（必要时）\n```\n\n```java\n// 违反 LSP\npublic class Rectangle {\n    protected int width;\n    protected int height;\n    \n    public void setWidth(int width) {\n        this.width = width;\n    }\n    \n    public void setHeight(int height) {\n        this.height = height;\n    }\n    \n    public int getArea() {\n        return width * height;\n    }\n}\n\npublic class Square extends Rectangle {\n    \n    @Override\n    public void setWidth(int width) {\n        this.width = width;\n        this.height = width;  // 违反 LSP\n    }\n    \n    @Override\npublic void setHeight(int height) {\n        this.height = height;\n        this.width = height;  // 违反 LSP\n    }\n}\n\n// 测试\nRectangle rect = new Square();\nrect.setWidth(5);\nrect.setHeight(10);\nSystem.out.println(rect.getArea());  // 得到 100，而不是预期的 50\n\n// 遵循 LSP：使用工厂方法分离\npublic interface Shape {\n    int getArea();\n}\n\npublic class Rectangle implements Shape {\n    private int width;\n    private int height;\n    \n    public Rectangle(int width, int height) {\n        this.width = width;\n        this.height = height;\n    }\n    \n    public void setWidth(int width) { this.width = width; }\n    public void setHeight(int height) { this.height = height; }\n    \n    @Override\n    public int getArea() {\n        return width * height;\n    }\n}\n\npublic class Square implements Shape {\n    private int side;\n    \n    public Square(int side) {\n        this.side = side;\n    }\n    \n    public void setSide(int side) {\n        this.side = side;\n    }\n    \n    @Override\n    public int getArea() {\n        return side * side;\n    }\n}\n```\n\n### 4. 接口隔离原则（ISP）\n\n```\n接口隔离原则：\n客户端不应该依赖它不需要的接口。\n\n一个类对另一个类的依赖应该建立在最小的接口上。\n\n遵循 ISP 的方式：\n├── 拆分臃肿接口\n├── 提供细粒度接口\n├── 使用接口组合\n└── 避免\"肥接口\"\n```\n\n```java\n// 违反 ISP：臃肿接口\npublic interface Worker {\n    void work();\n    void eat();\n    void sleep();\n    void socialize();\n    void code();\n    void design();\n}\n\npublic class Programmer implements Worker {\n    @Override\n    public void work() { /* 工作 */ }\n    \n    @Override\n    public void eat() { /* 吃饭 */ }\n    \n    @Override\n    public void sleep() { /* 睡觉 */ }\n    \n    @Override\n    public void socialize() { /* 社交 */ }\n    \n    @Override\n    public void code() { /* 编程 */ }\n    \n    @Override\n    public void design() { /* 设计 */ }\n}\n\npublic class Robot implements Worker {\n    @Override\n    public void work() { /* 工作 */ }\n    \n    @Override\n    public void eat() { /* 不需要，抛出异常？ */ }\n    \n    @Override\n    public void sleep() { /* 不需要 */ }\n    \n    @Override\n    public void socialize() { /* 不需要 */ }\n    \n    @Override\n    public void code() { /* 编程 */ }\n    \n    @Override\n    public void design() { /* 不需要 */ }\n}\n\n// 遵循 ISP：拆分为多个小接口\npublic interface Workable {\n    void work();\n}\n\npublic interface Eatable {\n    void eat();\n}\n\npublic interface Sleepable {\n    void sleep();\n}\n\npublic interface Socializable {\n    void socialize();\n}\n\npublic interface Codable {\n    void code();\n}\n\npublic interface Designable {\n    void design();\n}\n\npublic class Programmer implements Workable, Eatable, Sleepable, \n                                     Socializable, Codable, Designable {\n    @Override\n    public void work() { }\n    @Override\n    public void eat() { }\n    @Override\n    public void sleep() { }\n    @Override\n    public void socialize() { }\n    @Override\n    public void code() { }\n    @Override\n    public void design() { }\n}\n\npublic class Robot implements Workable, Codable {\n    @Override\n    public void work() { }\n    @Override\n    public void code() { }\n}\n```\n\n### 5. 依赖倒置原则（DIP）\n\n```\n依赖倒置原则：\n高层模块不应该依赖低层模块，两者都应该依赖抽象。\n\n依赖倒置的关键：\n├── 面向接口编程\n├── 抽象不依赖细节\n├── 细节依赖抽象\n└── 使用依赖注入\n\n依赖注入方式：\n├── 构造函数注入\n├── Setter 注入\n├── 接口注入\n└── 使用 DI 容器\n```\n\n```java\n// 违反 DIP：高层依赖低层\npublic class MySQLUserRepository {\n    \n    public User findById(Long id) {\n        // MySQL 查询逻辑\n        return null;\n    }\n}\n\npublic class UserService {\n    private final MySQLUserRepository repository;\n    \n    public UserService() {\n        this.repository = new MySQLUserRepository();  // 直接依赖具体类\n    }\n    \n    public User getUser(Long id) {\n        return repository.findById(id);\n    }\n}\n\n// 遵循 DIP：依赖抽象\npublic interface UserRepository {\n    User findById(Long id);\n    void save(User user);\n}\n\npublic class MySQLUserRepository implements UserRepository {\n    \n    @Override\n    public User findById(Long id) {\n        // MySQL 查询逻辑\n        return null;\n    }\n    \n    @Override\n    public void save(User user) {\n        // MySQL 保存逻辑\n    }\n}\n\npublic class UserService {\n    private final UserRepository repository;\n    \n    // 依赖注入：可以是构造函数、Setter 或接口注入\n    public UserService(UserRepository repository) {\n        this.repository = repository;\n    }\n    \n    public User getUser(Long id) {\n        return repository.findById(id);\n    }\n}\n\n// Spring 注入示例\n@Configuration\npublic class AppConfig {\n    \n    @Bean\n    public UserService userService(UserRepository userRepository) {\n        return new UserService(userRepository);\n    }\n    \n    @Bean\n    public UserRepository userRepository() {\n        return new MySQLUserRepository();\n    }\n}\n```\n\n---\n\n## 设计原则对比\n\n\n> **提示**: SOLID 原则是面向对象设计的基石，理解并应用这些原则可以写出更健壮、更易维护的代码。"
     }
   },
   "k_vault_se_dry": {
@@ -145581,14 +145582,15 @@
     ],
     "card": {
       "nodeId": "k_vault_se_dry",
-      "title": "DRY 原则（笔记）",
+      "title": "DRY 原则",
       "tabs": [
         {
           "id": "def",
           "label": "定义",
           "content": "> **创建时间**: 2025-11-27\n> **说明**: 软件开发中的 DRY 原则，避免重复代码和知识\n\n---\n\n## 概述\n\nDRY（Don't Repeat Yourself）是软件设计的基本原则之一，由 Andrew Hunt 和 David Thomas 在《程序员修炼之道》一书中提出。该原则的核心思想是：系统中的每一项知识都必须具有单一、明确、权威的表示。\n\n> \"在系统中，每一项知识都必须具有单一、明确、权威的表示。\"\n> — 《程序员修炼之道》\n\n---\n\n## DRY 原则的核心思想\n\n### 1. 为什么需要 DRY\n\n```\n重复的危害：\n├── 维护成本增加\n│   ├── 修改一处需要修改多处\n│   └── 容易遗漏导致不一致\n├── 错误风险增加\n│   ├── 重复代码可能有不同的行为\n│   └── 同步更新容易出错\n├── 代码膨胀\n│   ├── 代码库体积增大\n│   └── 编译时间增加\n├── 可读性下降\n│   ├── 同样的逻辑重复出现\n│   └── 难以理解真正的意图\n└── 测试复杂度增加\n    ├── 重复的代码需要重复测试\n    └── 边界条件可能被遗漏\n```\n\n### 2. DRY 的适用范围\n\n```\nDRY 适用于：\n├── 代码重复\n│   ├── 完全相同的代码块\n│   ├── 功能相似的代码\n│   └── 结构模式相同的代码\n├── 数据重复\n│   ├── 数据库中的冗余数据\n│   ├── 配置文件中的重复项\n│   └── 常量定义重复\n├── 文档重复\n│   ├── 代码与注释不一致\n│   ├── 文档之间内容重复\n│   └── API 文档与代码不同步\n├── 业务规则重复\n│   ├── 相同的验证逻辑多次出现\n│   ├── 相同的计算公式多处使用\n│   └── 相同的流程步骤重复实现\n└── 测试重复\n    ├── 相同的测试用例重复编写\n    └── 测试数据重复定义\n\nDRY 不适用于：\n├── 碰巧相似的代码\n│   ├── 独立的计算可能恰好相同\n│   └── 不同的业务逻辑可能使用相似算法\n├── UI 相似但逻辑不同\n│   ├── 外观相似的界面可能有不同行为\n│   └── 相同的视觉风格可以复用\n└── 文档模板\n    ├── 标准格式可以复用\n    └── 具体内容需要定制\n```\n\n---\n\n## 代码层面的 DRY 实现\n\n### 1. 提取方法\n\n```java\n// 反模式：重复的代码\npublic class UserService {\n    \n    public void createUser(User user) {\n        // 验证逻辑\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n        \n        // 创建用户\n        userRepository.save(user);\n        \n        // 发送通知\n        notificationService.sendEmail(user.getEmail(), \"欢迎注册\");\n    }\n    \n    public void updateUser(User user) {\n        // 相同的验证逻辑\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n        \n        // 更新用户\n        userRepository.update(user);\n        \n        // 发送通知\n        notificationService.sendEmail(user.getEmail(), \"信息已更新\");\n    }\n}\n\n// DRY 优化后\npublic class UserService {\n    \n    private void validateUser(User user) {\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n    }\n    \n    private void notifyUser(User user, String message) {\n        notificationService.sendEmail(user.getEmail(), message);\n    }\n    \n    public void createUser(User user) {\n        validateUser(user);\n        userRepository.save(user);\n        notifyUser(user, \"欢迎注册\");\n    }\n    \n    public void updateUser(User user) {\n        validateUser(user);\n        userRepository.update(user);\n        notifyUser(user, \"信息已更新\");\n    }\n}\n```\n\n### 2. 提取常量\n\n```java\n// 反模式：魔法数字和字符串分散在代码中\npublic class OrderService {\n    \n    public void processOrder(Order order) {\n        if (order.getStatus() != 1) {  // 1 是什么？\n            throw new InvalidOrderException(\"订单状态不正确\");\n        }\n        if (order.getAmount() < 100) {  // 100 是什么？\n            throw new InvalidOrderException(\"订单金额不足\");\n        }\n        order.setStatus(2);  // 2 是什么意思？\n        orderRepository.save(order);\n    }\n    \n    public void cancelOrder(Order order) {\n        if (order.getStatus() != 1) {  // 同样的魔法数字\n            throw new InvalidOrderException(\"只有待处理订单可以取消\");\n        }\n        order.setStatus(3);  // 同样的问题\n        orderRepository.save(order);\n    }\n}\n\n// DRY 优化后\npublic class OrderService {\n    \n    // 提取常量\n    public static final int STATUS_PENDING = 1;\n    public static final int STATUS_PROCESSING = 2;\n    public static final int STATUS_CANCELLED = 3;\n    \n    public static final int MIN_ORDER_AMOUNT = 100;\n    public static final String ERROR_STATUS_INVALID = \"订单状态不正确\";\n    public static final String ERROR_AMOUNT_INSUFFICIENT = \"订单金额不足\";\n    public static final String ERROR_CANCEL_DENIED = \"只有待处理订单可以取消\";\n    \n    public void processOrder(Order order) {\n        if (order.getStatus() != STATUS_PENDING) {\n            throw new InvalidOrderException(ERROR_STATUS_INVALID);\n        }\n        if (order.getAmount() < MIN_ORDER_AMOUNT) {\n            throw new InvalidOrderException(ERROR_AMOUNT_INSUFFICIENT);\n        }\n        order.setStatus(STATUS_PROCESSING);\n        orderRepository.save(order);\n    }\n    \n    public void cancelOrder(Order order) {\n        if (order.getStatus() != STATUS_PENDING) {\n            throw new InvalidOrderException(ERROR_CANCEL_DENIED);\n        }\n        order.setStatus(STATUS_CANCELLED);\n        orderRepository.save(order);\n    }\n}\n```\n\n### 3. 使用继承和组合\n\n```java\n// 反模式：重复的代码结构\npublic class AdminController {\n    \n    private UserService userService;\n    private RoleService roleService;\n    private AuditService auditService;\n    private PermissionService permissionService;\n    \n    public AdminController() {\n        this.userService = new UserService();\n        this.roleService = new RoleService();\n        this.auditService = new AuditService();\n        this.permissionService = new PermissionService();\n    }\n    \n    private void logAction(String action, String details) {\n        auditService.log(\"ADMIN\", action, details);\n    }\n    \n    private void checkPermission(String permission) {\n        if (!permissionService.hasPermission(\"ADMIN\", permission)) {\n            throw new AccessDeniedException(\"没有操作权限\");\n        }\n    }\n    \n    // 重复的认证和日志逻辑\n    public User createUser(String name, String email) {\n        checkPermission(\"user:create\");\n        User user = userService.createUser(name, email);\n        logAction(\"CREATE_USER\", \"创建用户: \" + name);\n        return user;\n    }\n    \n    public Role createRole(String name, String description) {\n        checkPermission(\"role:create\");\n        Role role = roleService.createRole(name, description);\n        logAction(\"CREATE_ROLE\", \"创建角色: \" + name);\n        return role;\n    }\n}\n\npublic class UserController {\n    \n    private UserService userService;\n    private AuditService auditService;\n    private PermissionService permissionService;\n    \n    public UserController() {\n        this.userService = new UserService();\n        this.auditService = new AuditService();\n        this.permissionService = new PermissionService();\n    }\n    \n    private void logAction(String action, String details) {\n        auditService.log(\"USER\", action, details);\n    }\n    \n    private void checkPermission(String permission) {\n        if (!permissionService.hasPermission(\"USER\", permission)) {\n            throw new AccessDeniedException(\"没有操作权限\");\n        }\n    }\n    \n    // 完全相同的认证和日志逻辑\n    public User updateProfile(String userId, ProfileUpdateRequest request) {\n        checkPermission(\"profile:update\");\n        User user = userService.updateProfile(userId, request);\n        logAction(\"UPDATE_PROFILE\", \"更新个人资料: \" + userId);\n        return user;\n    }\n}\n\n// DRY 优化后：使用基类抽取公共逻辑\npublic abstract class BaseController {\n    \n    protected final AuditService auditService;\n    protected final PermissionService permissionService;\n    protected final String controllerName;\n    \n    public BaseController(AuditService auditService,\n                         PermissionService permissionService,\n                         String controllerName) {\n        this.auditService = auditService;\n        this.permissionService = permissionService;\n        this.controllerName = controllerName;\n    }\n    \n    protected void logAction(String action, String details) {\n        auditService.log(controllerName, action, details);\n    }\n    \n    protected void checkPermission(String permission) {\n        if (!permissionService.hasPermission(controllerName, permission)) {\n            throw new AccessDeniedException(\"没有操作权限: \" + permission);\n        }\n    }\n}\n\npublic class AdminController extends BaseController {\n    \n    private final UserService userService;\n    private final RoleService roleService;\n    \n    public AdminController(UserService userService,\n                          RoleService roleService,\n                          AuditService auditService,\n                          PermissionService permissionService) {\n        super(auditService, permissionService, \"ADMIN\");\n        this.userService = userService;\n        this.roleService = roleService;\n    }\n    \n    public User createUser(String name, String email) {\n        checkPermission(\"user:create\");\n        User user = userService.createUser(name, email);\n        logAction(\"CREATE_USER\", \"创建用户: \" + name);\n        return user;\n    }\n    \n    public Role createRole(String name, String description) {\n        checkPermission(\"role:create\");\n        Role role = roleService.createRole(name, description);\n        logAction(\"CREATE_ROLE\", \"创建角色: \" + name);\n        return role;\n    }\n}\n```\n\n### 4. 使用泛型和模板方法\n\n```java\n// 反模式：重复的 CRUD 操作\npublic class UserRepository {\n    \n    public User findById(Long id) {\n        return entityManager.find(User.class, id);\n    }\n    \n    public List<User> findAll() {\n        return entityManager.createQuery(\"SELECT u FROM User u\", User.class)\n            .getResultList();\n    }\n    \n    public void save(User user) {\n        entityManager.persist(user);\n    }\n    \n    public void update(User user) {\n        entityManager.merge(user);\n    }\n    \n    public void delete(User user) {\n        entityManager.remove(user);\n    }\n}\n\npublic class ProductRepository {\n    \n    public Product findById(Long id) {\n        return entityManager.find(Product.class, id);\n    }\n    \n    public List<Product> findAll() {\n        return entityManager.createQuery(\"SELECT p FROM Product p\", Product.class)\n            .getResultList();\n    }\n    \n    public void save(Product product) {\n        entityManager.persist(product);\n    }\n    \n    public void update(Product product) {\n        entityManager.merge(product);\n    }\n    \n    public void delete(Product product) {\n        entityManager.remove(product);\n    }\n}\n\n// DRY 优化后：使用泛型基类\npublic abstract class BaseRepository<T> {\n    \n    private final Class<T> entityClass;\n    private final EntityManager entityManager;\n    \n    public BaseRepository(Class<T> entityClass, EntityManager entityManager) {\n        this.entityClass = entityClass;\n        this.entityManager = entityManager;\n    }\n    \n    public T findById(Long id) {\n        return entityManager.find(entityClass, id);\n    }\n    \n    public List<T> findAll() {\n        String jpql = \"SELECT e FROM \" + entityClass.getSimpleName() + \" e\";\n        return entityManager.createQuery(jpql, entityClass).getResultList();\n    }\n    \n    public void save(T entity) {\n        entityManager.persist(entity);\n    }\n    \n    public void update(T entity) {\n        entityManager.merge(entity);\n    }\n    \n    public void delete(T entity) {\n        entityManager.remove(entity);\n    }\n}\n\npublic class UserRepository extends BaseRepository<User> {\n    \n    public UserRepository(EntityManager entityManager) {\n        super(User.class, entityManager);\n    }\n    \n    // User 特定的查询方法\n    public User findByUsername(String username) {\n        return entityManager.createQuery(\n            \"SELECT u FROM User u WHERE u.username = :username\", User.class)\n            .setParameter(\"username\", username)\n            .getSingleResult();\n    }\n    \n    public User findByEmail(String email) {\n        return entityManager.createQuery(\n            \"SELECT u FROM User u WHERE u.email = :email\", User.class)\n            .setParameter(\"email\", email)\n            .getSingleResult();\n    }\n}\n\npublic class ProductRepository extends BaseRepository<Product> {\n    \n    public ProductRepository(EntityManager entityManager) {\n        super(Product.class, entityManager);\n    }\n    \n    // Product 特定的查询方法\n    public List<Product> findByCategory(String category) {\n        return entityManager.createQuery(\n            \"SELECT p FROM Product p WHERE p.category = :category\", Product.class)\n            .setParameter(\"category\", category)\n            .getResultList();\n    }\n    \n    public List<Product> findByPriceRange(double minPrice, double maxPrice) {\n        return entityManager.createQuery(\n            \"SELECT p FROM Product p WHERE p.price BETWEEN :min AND :max\", Product.class)\n            .setParameter(\"min\", minPrice)\n            .setParameter(\"max\", maxPrice)\n            .getResultList();\n    }\n}\n```\n\n---\n\n## 数据库层面的 DRY\n\n### 1. 避免数据重复\n\n```sql\n-- 反模式：数据重复\nCREATE TABLE orders (\n    id INT PRIMARY KEY,\n    product_name VARCHAR(100),  -- 产品名称重复存储\n    product_price DECIMAL(10, 2),  -- 价格重复存储\n    customer_name VARCHAR(50),\n    customer_email VARCHAR(100)  -- 客户信息重复\n);\n\n-- 如果产品信息变更，需要更新所有相关订单\n-- 如果客户信息变更，需要更新所有相关订单\n\n-- DRY 优化后：规范化设计\nCREATE TABLE products (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    price DECIMAL(10, 2) NOT NULL,\n    description TEXT\n);\n\nCREATE TABLE customers (\n    id INT PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    email VARCHAR(100) NOT NULL UNIQUE\n);\n\nCREATE TABLE orders (\n    id INT PRIMARY KEY,\n    product_id INT NOT NULL REFERENCES products(id),\n    customer_id INT NOT NULL REFERENCES customers(id),\n    quantity INT NOT NULL,\n    order_date DATETIME NOT NULL\n);\n```\n\n### 2. 使用视图抽象复杂查询\n\n```sql\n-- 避免在多个地方编写相同的复杂查询\nCREATE VIEW order_summary AS\nSELECT \n    o.id AS order_id,\n    o.order_date,\n    c.name AS customer_name,\n    c.email AS customer_email,\n    p.name AS product_name,\n    p.price AS unit_price,\n    o.quantity,\n    (p.price * o.quantity) AS total_amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN products p ON o.product_id = p.id;\n\n-- 现在只需要查询视图\nSELECT * FROM order_summary WHERE order_date > '2024-01-01';\n```\n\n---\n\n## 配置层面的 DRY\n\n### 1. 配置文件分层\n\n```\n配置结构：\n├── application.yml          # 默认配置\n├── application-dev.yml      # 开发环境覆盖\n├── application-test.yml     # 测试环境覆盖\n├── application-prod.yml     # 生产环境覆盖\n└── config/\n    ├── database.yml         # 数据库配置\n    ├── redis.yml            # Redis 配置\n    └── security.yml         # 安全配置\n```\n\n```yaml\n# application.yml\nspring:\n  profiles:\n    active: ${SPRING_PROFILE:dev}\n  \n  config:\n    import: optional:file:./config/\n\n# database.yml\ndatabase:\n  primary:\n    host: ${DB_HOST:localhost}\n    port: ${DB_PORT:3306}\n    name: ${DB_NAME:app}\n    username: ${DB_USERNAME:root}\n    password: ${DB_PASSWORD:root}\n    \n# redis.yml\nredis:\n  host: ${REDIS_HOST:localhost}\n  port: ${REDIS_PORT:6379}\n  password: ${REDIS_PASSWORD:}\n```\n\n### 2. 使用配置类\n\n```java\n// 统一配置管理\n@Data\n@Configuration\n@ConfigurationProperties(prefix = \"app\")\npublic class AppProperties {\n    \n    private String name;\n    private String version;\n    private String environment;\n    private Database database;\n    private Redis redis;\n    private Security security;\n    \n    @Data\n    public static class Database {\n        private String host;\n        private int port;\n        private String name;\n        private String username;\n        private String password;\n    }\n    \n    @Data\n    public static class Redis {\n        private String host;\n        private int port;\n        private String password;\n    }\n    \n    @Data\n    public static class Security {\n        private int sessionTimeout;\n        private boolean sslEnabled;\n        private String[] allowedOrigins;\n    }\n}\n```\n\n---\n\n## 文档层面的 DRY\n\n### 1. 代码即文档\n\n```java\n// 使用注释和文档注解\n/**\n * 用户服务类\n * <p>\n * 提供用户相关的业务逻辑处理，包括用户注册、登录、信息管理等。\n * </p>\n *\n * @author Developer\n * @version 1.0.0\n * @since 2024-01-01\n */\npublic interface UserService {\n    \n    /**\n     * 根据用户ID获取用户信息\n     *\n     * @param userId 用户ID（必填）\n     * @return 用户信息\n     * @throws UserNotFoundException 当用户不存在时抛出\n     * @throws IllegalArgumentException 当userId为空时抛出\n     * \n     * @example\n     * <pre>\n     * User user = userService.getUserById(1L);\n     * </pre>\n     */\n    User getUserById(Long userId);\n    \n    /**\n     * 创建新用户\n     *\n     * @param request 创建用户请求（必填）\n     * @return 创建的用户信息\n     * @throws DuplicateEmailException 当邮箱已存在时抛出\n     * @throws IllegalArgumentException 当请求参数无效时抛出\n     */\n    User createUser(CreateUserRequest request);\n}\n```\n\n### 2. API 文档生成\n\n```yaml\n# OpenAPI 规范\nopenapi: 3.0.0\ninfo:\n  title: User Service API\n  version: 1.0.0\n  description: 用户服务 API 文档\n  \npaths:\n  /users:\n    post:\n      summary: 创建用户\n      requestBody:\n        content:\n          application/json:\n            schema:\n              $ref: '#/components/schemas/CreateUserRequest'\n      responses:\n        '201':\n          description: 创建成功\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/User'\n        '400':\n          description: 请求参数错误\n          \ncomponents:\n  schemas:\n    CreateUserRequest:\n      type: object\n      required:\n        - username\n        - email\n        - password\n      properties:\n        username:\n          type: string\n          description: 用户名\n          minLength: 3\n          maxLength: 20\n        email:\n          type: string\n          format: email\n          description: 邮箱地址\n        password:\n          type: string\n          format: password\n          description: 密码\n          minLength: 8\n```\n\n---\n\n## 识别重复的模式\n\n### 1. 代码重复检测工具\n\n```java\n// 使用 PMD 检测重复代码\n// pmd-ruleset.xml\n<rule ref=\"rulesets/java/cleancode.xml/DuplicateLiteral\" />\n<rule ref=\"rulesets/java/codesize.xml/CyclomaticComplexity\" />\n<rule ref=\"rulesets/java/codesize.xml/ExcessiveMethodLength\" />\n```\n\n```java\n// 使用 CPD (Copy-Paste Detector)\n// mvn pmd:cpd\n```\n\n### 2. 手动识别技巧\n\n```\n识别重复代码的技巧：\n├── 搜索魔法数字和字符串\n├── 查找相似的代码块\n├── 检查注释相同的代码\n├── 分析函数调用模式\n├── 检查数据结构重复\n└── 比对业务流程相似性\n\n常见的重复模式：\n├── 验证逻辑（空值检查、格式验证）\n├── 错误处理（try-catch、日志记录）\n├── 数据转换（DTO 到 Entity）\n├── 分页查询（limit, offset）\n├── 排序逻辑（sort by）\n└── 日志记录（方法入口、出口）\n```\n\n---\n\n## DRY 原则的注意事项\n\n### 1. 不要过度 DRY\n\n```\n过度 DRY 的问题：\n├── 抽象过度导致理解困难\n├── 耦合度增加\n├── 修改影响范围变大\n├── 性能优化空间减少\n└── 需求变更时难以调整\n\n平衡原则：\n├── 明显重复才提取\n├── 保持适度的耦合\n├── 考虑可维护性和可读性\n├── 不要为了 DRY 而 DRY\n└── 必要时允许合理的重复\n```\n\n### 2. 何时不遵循 DRY\n\n```\n可以允许重复的情况：\n├── 独立的工具函数恰好相同\n│   └── 例如：两个完全独立的模块都使用数组排序\n├── 性能关键的代码\n│   └── 例如：内联代码比函数调用更快\n├── 不同上下文的相似需求\n│   └── 例如：相同的算法但应用领域不同\n├── 实验性或原型代码\n│   └── 快速验证时不必过度抽象\n└── 遗留代码\n    └── 重构风险高于重复成本\n```\n\n### 3. DRY 与模块化\n\n```\nDRY 和模块化的关系：\n├── DRY 关注知识单一表示\n├── 模块化关注代码组织结构\n├── 两者相辅相成\n├── 合理的模块化促进 DRY\n└── DRY 促进模块化设计\n```\n\n---\n\n## 相关资源\n\n- 软件工程 - 软件工程入口\n- 基本思想 - 其他软件工程基本原则\n- java - Java 编程语言\n\n---\n\n> **提示**: DRY 原则是软件工程的基础之一，但需要根据实际情况灵活运用，避免过度抽象带来的复杂性。"
         }
-      ]
+      ],
+      "rootContent": "## 概述\n\nDRY（Don't Repeat Yourself）是软件设计的基本原则之一，由 Andrew Hunt 和 David Thomas 在《程序员修炼之道》一书中提出。该原则的核心思想是：系统中的每一项知识都必须具有单一、明确、权威的表示。\n\n> \"在系统中，每一项知识都必须具有单一、明确、权威的表示。\"\n> — 《程序员修炼之道》\n\n---\n\n## DRY 原则的核心思想\n\n### 1. 为什么需要 DRY\n\n```\n重复的危害：\n├── 维护成本增加\n│   ├── 修改一处需要修改多处\n│   └── 容易遗漏导致不一致\n├── 错误风险增加\n│   ├── 重复代码可能有不同的行为\n│   └── 同步更新容易出错\n├── 代码膨胀\n│   ├── 代码库体积增大\n│   └── 编译时间增加\n├── 可读性下降\n│   ├── 同样的逻辑重复出现\n│   └── 难以理解真正的意图\n└── 测试复杂度增加\n    ├── 重复的代码需要重复测试\n    └── 边界条件可能被遗漏\n```\n\n### 2. DRY 的适用范围\n\n```\nDRY 适用于：\n├── 代码重复\n│   ├── 完全相同的代码块\n│   ├── 功能相似的代码\n│   └── 结构模式相同的代码\n├── 数据重复\n│   ├── 数据库中的冗余数据\n│   ├── 配置文件中的重复项\n│   └── 常量定义重复\n├── 文档重复\n│   ├── 代码与注释不一致\n│   ├── 文档之间内容重复\n│   └── API 文档与代码不同步\n├── 业务规则重复\n│   ├── 相同的验证逻辑多次出现\n│   ├── 相同的计算公式多处使用\n│   └── 相同的流程步骤重复实现\n└── 测试重复\n    ├── 相同的测试用例重复编写\n    └── 测试数据重复定义\n\nDRY 不适用于：\n├── 碰巧相似的代码\n│   ├── 独立的计算可能恰好相同\n│   └── 不同的业务逻辑可能使用相似算法\n├── UI 相似但逻辑不同\n│   ├── 外观相似的界面可能有不同行为\n│   └── 相同的视觉风格可以复用\n└── 文档模板\n    ├── 标准格式可以复用\n    └── 具体内容需要定制\n```\n\n---\n\n## 代码层面的 DRY 实现\n\n### 1. 提取方法\n\n```java\n// 反模式：重复的代码\npublic class UserService {\n    \n    public void createUser(User user) {\n        // 验证逻辑\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n        \n        // 创建用户\n        userRepository.save(user);\n        \n        // 发送通知\n        notificationService.sendEmail(user.getEmail(), \"欢迎注册\");\n    }\n    \n    public void updateUser(User user) {\n        // 相同的验证逻辑\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n        \n        // 更新用户\n        userRepository.update(user);\n        \n        // 发送通知\n        notificationService.sendEmail(user.getEmail(), \"信息已更新\");\n    }\n}\n\n// DRY 优化后\npublic class UserService {\n    \n    private void validateUser(User user) {\n        if (user.getName() == null || user.getName().isEmpty()) {\n            throw new IllegalArgumentException(\"用户名不能为空\");\n        }\n        if (user.getEmail() == null || !user.getEmail().contains(\"@\")) {\n            throw new IllegalArgumentException(\"邮箱格式不正确\");\n        }\n        if (user.getPassword() == null || user.getPassword().length() < 8) {\n            throw new IllegalArgumentException(\"密码长度不能少于8位\");\n        }\n    }\n    \n    private void notifyUser(User user, String message) {\n        notificationService.sendEmail(user.getEmail(), message);\n    }\n    \n    public void createUser(User user) {\n        validateUser(user);\n        userRepository.save(user);\n        notifyUser(user, \"欢迎注册\");\n    }\n    \n    public void updateUser(User user) {\n        validateUser(user);\n        userRepository.update(user);\n        notifyUser(user, \"信息已更新\");\n    }\n}\n```\n\n### 2. 提取常量\n\n```java\n// 反模式：魔法数字和字符串分散在代码中\npublic class OrderService {\n    \n    public void processOrder(Order order) {\n        if (order.getStatus() != 1) {  // 1 是什么？\n            throw new InvalidOrderException(\"订单状态不正确\");\n        }\n        if (order.getAmount() < 100) {  // 100 是什么？\n            throw new InvalidOrderException(\"订单金额不足\");\n        }\n        order.setStatus(2);  // 2 是什么意思？\n        orderRepository.save(order);\n    }\n    \n    public void cancelOrder(Order order) {\n        if (order.getStatus() != 1) {  // 同样的魔法数字\n            throw new InvalidOrderException(\"只有待处理订单可以取消\");\n        }\n        order.setStatus(3);  // 同样的问题\n        orderRepository.save(order);\n    }\n}\n\n// DRY 优化后\npublic class OrderService {\n    \n    // 提取常量\n    public static final int STATUS_PENDING = 1;\n    public static final int STATUS_PROCESSING = 2;\n    public static final int STATUS_CANCELLED = 3;\n    \n    public static final int MIN_ORDER_AMOUNT = 100;\n    public static final String ERROR_STATUS_INVALID = \"订单状态不正确\";\n    public static final String ERROR_AMOUNT_INSUFFICIENT = \"订单金额不足\";\n    public static final String ERROR_CANCEL_DENIED = \"只有待处理订单可以取消\";\n    \n    public void processOrder(Order order) {\n        if (order.getStatus() != STATUS_PENDING) {\n            throw new InvalidOrderException(ERROR_STATUS_INVALID);\n        }\n        if (order.getAmount() < MIN_ORDER_AMOUNT) {\n            throw new InvalidOrderException(ERROR_AMOUNT_INSUFFICIENT);\n        }\n        order.setStatus(STATUS_PROCESSING);\n        orderRepository.save(order);\n    }\n    \n    public void cancelOrder(Order order) {\n        if (order.getStatus() != STATUS_PENDING) {\n            throw new InvalidOrderException(ERROR_CANCEL_DENIED);\n        }\n        order.setStatus(STATUS_CANCELLED);\n        orderRepository.save(order);\n    }\n}\n```\n\n### 3. 使用继承和组合\n\n```java\n// 反模式：重复的代码结构\npublic class AdminController {\n    \n    private UserService userService;\n    private RoleService roleService;\n    private AuditService auditService;\n    private PermissionService permissionService;\n    \n    public AdminController() {\n        this.userService = new UserService();\n        this.roleService = new RoleService();\n        this.auditService = new AuditService();\n        this.permissionService = new PermissionService();\n    }\n    \n    private void logAction(String action, String details) {\n        auditService.log(\"ADMIN\", action, details);\n    }\n    \n    private void checkPermission(String permission) {\n        if (!permissionService.hasPermission(\"ADMIN\", permission)) {\n            throw new AccessDeniedException(\"没有操作权限\");\n        }\n    }\n    \n    // 重复的认证和日志逻辑\n    public User createUser(String name, String email) {\n        checkPermission(\"user:create\");\n        User user = userService.createUser(name, email);\n        logAction(\"CREATE_USER\", \"创建用户: \" + name);\n        return user;\n    }\n    \n    public Role createRole(String name, String description) {\n        checkPermission(\"role:create\");\n        Role role = roleService.createRole(name, description);\n        logAction(\"CREATE_ROLE\", \"创建角色: \" + name);\n        return role;\n    }\n}\n\npublic class UserController {\n    \n    private UserService userService;\n    private AuditService auditService;\n    private PermissionService permissionService;\n    \n    public UserController() {\n        this.userService = new UserService();\n        this.auditService = new AuditService();\n        this.permissionService = new PermissionService();\n    }\n    \n    private void logAction(String action, String details) {\n        auditService.log(\"USER\", action, details);\n    }\n    \n    private void checkPermission(String permission) {\n        if (!permissionService.hasPermission(\"USER\", permission)) {\n            throw new AccessDeniedException(\"没有操作权限\");\n        }\n    }\n    \n    // 完全相同的认证和日志逻辑\n    public User updateProfile(String userId, ProfileUpdateRequest request) {\n        checkPermission(\"profile:update\");\n        User user = userService.updateProfile(userId, request);\n        logAction(\"UPDATE_PROFILE\", \"更新个人资料: \" + userId);\n        return user;\n    }\n}\n\n// DRY 优化后：使用基类抽取公共逻辑\npublic abstract class BaseController {\n    \n    protected final AuditService auditService;\n    protected final PermissionService permissionService;\n    protected final String controllerName;\n    \n    public BaseController(AuditService auditService,\n                         PermissionService permissionService,\n                         String controllerName) {\n        this.auditService = auditService;\n        this.permissionService = permissionService;\n        this.controllerName = controllerName;\n    }\n    \n    protected void logAction(String action, String details) {\n        auditService.log(controllerName, action, details);\n    }\n    \n    protected void checkPermission(String permission) {\n        if (!permissionService.hasPermission(controllerName, permission)) {\n            throw new AccessDeniedException(\"没有操作权限: \" + permission);\n        }\n    }\n}\n\npublic class AdminController extends BaseController {\n    \n    private final UserService userService;\n    private final RoleService roleService;\n    \n    public AdminController(UserService userService,\n                          RoleService roleService,\n                          AuditService auditService,\n                          PermissionService permissionService) {\n        super(auditService, permissionService, \"ADMIN\");\n        this.userService = userService;\n        this.roleService = roleService;\n    }\n    \n    public User createUser(String name, String email) {\n        checkPermission(\"user:create\");\n        User user = userService.createUser(name, email);\n        logAction(\"CREATE_USER\", \"创建用户: \" + name);\n        return user;\n    }\n    \n    public Role createRole(String name, String description) {\n        checkPermission(\"role:create\");\n        Role role = roleService.createRole(name, description);\n        logAction(\"CREATE_ROLE\", \"创建角色: \" + name);\n        return role;\n    }\n}\n```\n\n### 4. 使用泛型和模板方法\n\n```java\n// 反模式：重复的 CRUD 操作\npublic class UserRepository {\n    \n    public User findById(Long id) {\n        return entityManager.find(User.class, id);\n    }\n    \n    public List<User> findAll() {\n        return entityManager.createQuery(\"SELECT u FROM User u\", User.class)\n            .getResultList();\n    }\n    \n    public void save(User user) {\n        entityManager.persist(user);\n    }\n    \n    public void update(User user) {\n        entityManager.merge(user);\n    }\n    \n    public void delete(User user) {\n        entityManager.remove(user);\n    }\n}\n\npublic class ProductRepository {\n    \n    public Product findById(Long id) {\n        return entityManager.find(Product.class, id);\n    }\n    \n    public List<Product> findAll() {\n        return entityManager.createQuery(\"SELECT p FROM Product p\", Product.class)\n            .getResultList();\n    }\n    \n    public void save(Product product) {\n        entityManager.persist(product);\n    }\n    \n    public void update(Product product) {\n        entityManager.merge(product);\n    }\n    \n    public void delete(Product product) {\n        entityManager.remove(product);\n    }\n}\n\n// DRY 优化后：使用泛型基类\npublic abstract class BaseRepository<T> {\n    \n    private final Class<T> entityClass;\n    private final EntityManager entityManager;\n    \n    public BaseRepository(Class<T> entityClass, EntityManager entityManager) {\n        this.entityClass = entityClass;\n        this.entityManager = entityManager;\n    }\n    \n    public T findById(Long id) {\n        return entityManager.find(entityClass, id);\n    }\n    \n    public List<T> findAll() {\n        String jpql = \"SELECT e FROM \" + entityClass.getSimpleName() + \" e\";\n        return entityManager.createQuery(jpql, entityClass).getResultList();\n    }\n    \n    public void save(T entity) {\n        entityManager.persist(entity);\n    }\n    \n    public void update(T entity) {\n        entityManager.merge(entity);\n    }\n    \n    public void delete(T entity) {\n        entityManager.remove(entity);\n    }\n}\n\npublic class UserRepository extends BaseRepository<User> {\n    \n    public UserRepository(EntityManager entityManager) {\n        super(User.class, entityManager);\n    }\n    \n    // User 特定的查询方法\n    public User findByUsername(String username) {\n        return entityManager.createQuery(\n            \"SELECT u FROM User u WHERE u.username = :username\", User.class)\n            .setParameter(\"username\", username)\n            .getSingleResult();\n    }\n    \n    public User findByEmail(String email) {\n        return entityManager.createQuery(\n            \"SELECT u FROM User u WHERE u.email = :email\", User.class)\n            .setParameter(\"email\", email)\n            .getSingleResult();\n    }\n}\n\npublic class ProductRepository extends BaseRepository<Product> {\n    \n    public ProductRepository(EntityManager entityManager) {\n        super(Product.class, entityManager);\n    }\n    \n    // Product 特定的查询方法\n    public List<Product> findByCategory(String category) {\n        return entityManager.createQuery(\n            \"SELECT p FROM Product p WHERE p.category = :category\", Product.class)\n            .setParameter(\"category\", category)\n            .getResultList();\n    }\n    \n    public List<Product> findByPriceRange(double minPrice, double maxPrice) {\n        return entityManager.createQuery(\n            \"SELECT p FROM Product p WHERE p.price BETWEEN :min AND :max\", Product.class)\n            .setParameter(\"min\", minPrice)\n            .setParameter(\"max\", maxPrice)\n            .getResultList();\n    }\n}\n```\n\n---\n\n## 数据库层面的 DRY\n\n### 1. 避免数据重复\n\n```sql\n-- 反模式：数据重复\nCREATE TABLE orders (\n    id INT PRIMARY KEY,\n    product_name VARCHAR(100),  -- 产品名称重复存储\n    product_price DECIMAL(10, 2),  -- 价格重复存储\n    customer_name VARCHAR(50),\n    customer_email VARCHAR(100)  -- 客户信息重复\n);\n\n-- 如果产品信息变更，需要更新所有相关订单\n-- 如果客户信息变更，需要更新所有相关订单\n\n-- DRY 优化后：规范化设计\nCREATE TABLE products (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    price DECIMAL(10, 2) NOT NULL,\n    description TEXT\n);\n\nCREATE TABLE customers (\n    id INT PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    email VARCHAR(100) NOT NULL UNIQUE\n);\n\nCREATE TABLE orders (\n    id INT PRIMARY KEY,\n    product_id INT NOT NULL REFERENCES products(id),\n    customer_id INT NOT NULL REFERENCES customers(id),\n    quantity INT NOT NULL,\n    order_date DATETIME NOT NULL\n);\n```\n\n### 2. 使用视图抽象复杂查询\n\n```sql\n-- 避免在多个地方编写相同的复杂查询\nCREATE VIEW order_summary AS\nSELECT \n    o.id AS order_id,\n    o.order_date,\n    c.name AS customer_name,\n    c.email AS customer_email,\n    p.name AS product_name,\n    p.price AS unit_price,\n    o.quantity,\n    (p.price * o.quantity) AS total_amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN products p ON o.product_id = p.id;\n\n-- 现在只需要查询视图\nSELECT * FROM order_summary WHERE order_date > '2024-01-01';\n```\n\n---\n\n## 配置层面的 DRY\n\n### 1. 配置文件分层\n\n```\n配置结构：\n├── application.yml          # 默认配置\n├── application-dev.yml      # 开发环境覆盖\n├── application-test.yml     # 测试环境覆盖\n├── application-prod.yml     # 生产环境覆盖\n└── config/\n    ├── database.yml         # 数据库配置\n    ├── redis.yml            # Redis 配置\n    └── security.yml         # 安全配置\n```\n\n```yaml\n# application.yml\nspring:\n  profiles:\n    active: ${SPRING_PROFILE:dev}\n  \n  config:\n    import: optional:file:./config/\n\n# database.yml\ndatabase:\n  primary:\n    host: ${DB_HOST:localhost}\n    port: ${DB_PORT:3306}\n    name: ${DB_NAME:app}\n    username: ${DB_USERNAME:root}\n    password: ${DB_PASSWORD:root}\n    \n# redis.yml\nredis:\n  host: ${REDIS_HOST:localhost}\n  port: ${REDIS_PORT:6379}\n  password: ${REDIS_PASSWORD:}\n```\n\n### 2. 使用配置类\n\n```java\n// 统一配置管理\n@Data\n@Configuration\n@ConfigurationProperties(prefix = \"app\")\npublic class AppProperties {\n    \n    private String name;\n    private String version;\n    private String environment;\n    private Database database;\n    private Redis redis;\n    private Security security;\n    \n    @Data\n    public static class Database {\n        private String host;\n        private int port;\n        private String name;\n        private String username;\n        private String password;\n    }\n    \n    @Data\n    public static class Redis {\n        private String host;\n        private int port;\n        private String password;\n    }\n    \n    @Data\n    public static class Security {\n        private int sessionTimeout;\n        private boolean sslEnabled;\n        private String[] allowedOrigins;\n    }\n}\n```\n\n---\n\n## 文档层面的 DRY\n\n### 1. 代码即文档\n\n```java\n// 使用注释和文档注解\n/**\n * 用户服务类\n * <p>\n * 提供用户相关的业务逻辑处理，包括用户注册、登录、信息管理等。\n * </p>\n *\n * @author Developer\n * @version 1.0.0\n * @since 2024-01-01\n */\npublic interface UserService {\n    \n    /**\n     * 根据用户ID获取用户信息\n     *\n     * @param userId 用户ID（必填）\n     * @return 用户信息\n     * @throws UserNotFoundException 当用户不存在时抛出\n     * @throws IllegalArgumentException 当userId为空时抛出\n     * \n     * @example\n     * <pre>\n     * User user = userService.getUserById(1L);\n     * </pre>\n     */\n    User getUserById(Long userId);\n    \n    /**\n     * 创建新用户\n     *\n     * @param request 创建用户请求（必填）\n     * @return 创建的用户信息\n     * @throws DuplicateEmailException 当邮箱已存在时抛出\n     * @throws IllegalArgumentException 当请求参数无效时抛出\n     */\n    User createUser(CreateUserRequest request);\n}\n```\n\n### 2. API 文档生成\n\n```yaml\n# OpenAPI 规范\nopenapi: 3.0.0\ninfo:\n  title: User Service API\n  version: 1.0.0\n  description: 用户服务 API 文档\n  \npaths:\n  /users:\n    post:\n      summary: 创建用户\n      requestBody:\n        content:\n          application/json:\n            schema:\n              $ref: '#/components/schemas/CreateUserRequest'\n      responses:\n        '201':\n          description: 创建成功\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/User'\n        '400':\n          description: 请求参数错误\n          \ncomponents:\n  schemas:\n    CreateUserRequest:\n      type: object\n      required:\n        - username\n        - email\n        - password\n      properties:\n        username:\n          type: string\n          description: 用户名\n          minLength: 3\n          maxLength: 20\n        email:\n          type: string\n          format: email\n          description: 邮箱地址\n        password:\n          type: string\n          format: password\n          description: 密码\n          minLength: 8\n```\n\n---\n\n## 识别重复的模式\n\n### 1. 代码重复检测工具\n\n```java\n// 使用 PMD 检测重复代码\n// pmd-ruleset.xml\n<rule ref=\"rulesets/java/cleancode.xml/DuplicateLiteral\" />\n<rule ref=\"rulesets/java/codesize.xml/CyclomaticComplexity\" />\n<rule ref=\"rulesets/java/codesize.xml/ExcessiveMethodLength\" />\n```\n\n```java\n// 使用 CPD (Copy-Paste Detector)\n// mvn pmd:cpd\n```\n\n### 2. 手动识别技巧\n\n```\n识别重复代码的技巧：\n├── 搜索魔法数字和字符串\n├── 查找相似的代码块\n├── 检查注释相同的代码\n├── 分析函数调用模式\n├── 检查数据结构重复\n└── 比对业务流程相似性\n\n常见的重复模式：\n├── 验证逻辑（空值检查、格式验证）\n├── 错误处理（try-catch、日志记录）\n├── 数据转换（DTO 到 Entity）\n├── 分页查询（limit, offset）\n├── 排序逻辑（sort by）\n└── 日志记录（方法入口、出口）\n```\n\n---\n\n## DRY 原则的注意事项\n\n### 1. 不要过度 DRY\n\n```\n过度 DRY 的问题：\n├── 抽象过度导致理解困难\n├── 耦合度增加\n├── 修改影响范围变大\n├── 性能优化空间减少\n└── 需求变更时难以调整\n\n平衡原则：\n├── 明显重复才提取\n├── 保持适度的耦合\n├── 考虑可维护性和可读性\n├── 不要为了 DRY 而 DRY\n└── 必要时允许合理的重复\n```\n\n### 2. 何时不遵循 DRY\n\n```\n可以允许重复的情况：\n├── 独立的工具函数恰好相同\n│   └── 例如：两个完全独立的模块都使用数组排序\n├── 性能关键的代码\n│   └── 例如：内联代码比函数调用更快\n├── 不同上下文的相似需求\n│   └── 例如：相同的算法但应用领域不同\n├── 实验性或原型代码\n│   └── 快速验证时不必过度抽象\n└── 遗留代码\n    └── 重构风险高于重复成本\n```\n\n### 3. DRY 与模块化\n\n```\nDRY 和模块化的关系：\n├── DRY 关注知识单一表示\n├── 模块化关注代码组织结构\n├── 两者相辅相成\n├── 合理的模块化促进 DRY\n└── DRY 促进模块化设计\n```\n\n"
     }
   },
   "k_vault_se_auth": {
@@ -145606,14 +145608,15 @@
     ],
     "card": {
       "nodeId": "k_vault_se_auth",
-      "title": "身份认证（笔记）",
+      "title": "身份认证",
       "tabs": [
         {
           "id": "def",
           "label": "定义",
           "content": "> **创建时间**: 2025-12-02\n> **说明**: 系统的身份认证机制和授权策略\n\n---\n\n## 概述\n\n身份认证（Authentication）是验证用户或系统身份的过程，是信息系统安全的核心组成部分。身份认证确保只有经过验证的实体才能访问系统资源。\n\n---\n\n## 认证方式\n\n### 1. 基本认证（Basic Authentication）\n\n```\n流程：\n1. 客户端发送请求\n2. 服务器返回 401 Unauthorized\n3. 客户端发送 Authorization 头（Base64 编码的用户名:密码）\n4. 服务器验证并返回资源\n\n优点：简单、实现成本低\n缺点：安全性低，凭证易被截获\n```\n\n### 2. 表单认证（Form-based Authentication）\n\n```java\n// Spring Security 表单登录配置\n@Configuration\npublic class SecurityConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .formLogin(form -> form\n                .loginPage(\"/login\")\n                .usernameParameter(\"email\")\n                .passwordParameter(\"password\")\n                .defaultSuccessUrl(\"/dashboard\", true)\n                .failureUrl(\"/login?error=true\")\n            )\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/login\", \"/css/**\", \"/js/**\").permitAll()\n                .requestMatchers(\"/admin/**\").hasRole(\"ADMIN\")\n                .anyRequest().authenticated()\n            );\n        \n        return http.build();\n    }\n}\n```\n\n### 3. 摘要认证（Digest Authentication）\n\n```\n特点：\n- 密码不以明文传输\n- 使用 MD5 哈希 + nonce 防止重放攻击\n- 比基本认证更安全，但仍有安全风险\n```\n\n### 4. 令牌认证（Token-based Authentication）\n\n#### JWT（JSON Web Token）\n\n```java\n// JWT 工具类\n@Component\npublic class JwtTokenProvider {\n    \n    @Value(\"${jwt.secret}\")\n    private String jwtSecret;\n    \n    @Value(\"${jwt.expiration}\")\n    private long jwtExpiration;\n    \n    public String generateToken(Long userId, String username) {\n        Date now = new Date();\n        Date expiryDate = new Date(now.getTime() + jwtExpiration);\n        \n        return Jwts.builder()\n            .subject(userId.toString())\n            .claim(\"username\", username)\n            .issuedAt(now)\n            .expiration(expiryDate)\n            .signWith(SignatureAlgorithm.HS512, jwtSecret)\n            .compact();\n    }\n    \n    public Long getUserIdFromToken(String token) {\n        Claims claims = Jwts.parser()\n            .setSigningKey(jwtSecret)\n            .parseClaimsJws(token)\n            .getBody();\n        \n        return Long.parseLong(claims.getSubject());\n    }\n    \n    public boolean validateToken(String token) {\n        try {\n            Jwts.parser()\n                .setSigningKey(jwtSecret)\n                .parseClaimsJws(token);\n            return true;\n        } catch (JwtException | IllegalArgumentException e) {\n            return false;\n        }\n    }\n}\n```\n\n#### JWT Token 结构\n\n```\nJWT = Base64(Header).Base64(Payload).Signature\n\nHeader:\n{\n    \"alg\": \"HS512\",\n    \"typ\": \"JWT\"\n}\n\nPayload:\n{\n    \"sub\": \"1234567890\",\n    \"name\": \"John Doe\",\n    \"iat\": 1516239022,\n    \"exp\": 1516242622,\n    \"roles\": [\"USER\", \"ADMIN\"]\n}\n\nSignature:\nHMAC-SHA512(Base64(Header) + \".\" + Base64(Payload), secret)\n```\n\n### 5. OAuth 2.0 认证\n\n```\nOAuth 2.0 角色：\n├── 资源所有者（Resource Owner）\n├── 资源服务器（Resource Server）\n├── 授权服务器（Authorization Server）\n├── 客户端（Client）\n└── 用户代理（User Agent）\n\n授权流程：\n1. 用户访问客户端应用\n2. 客户端重定向到授权服务器\n3. 用户登录并授权\n4. 授权服务器返回授权码\n5. 客户端用授权码换取访问令牌\n6. 客户端用令牌访问资源服务器\n```\n\n```java\n// Spring Security OAuth2 配置\n@Configuration\n@EnableWebSecurity\npublic class OAuth2Config {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .oauth2Login(oauth2 -> oauth2\n                .authorizationEndpoint(authorization -> authorization\n                    .baseUri(\"/oauth2/authorize\")\n                )\n                .redirectionEndpoint(redirection -> redirection\n                    .baseUri(\"/oauth2/callback/*\")\n                )\n                .successHandler(oauth2SuccessHandler)\n                .failureHandler(oauth2FailureHandler)\n            );\n        \n        return http.build();\n    }\n}\n```\n\n### 6. SSO 单点登录\n\n```\nSSO 架构：\n┌─────────────────────────────────────────────────────┐\n│                     用户浏览器                        │\n├─────────────────────────────────────────────────────┤\n│                    应用系统 A                         │\n│                    应用系统 B                         │\n│                    应用系统 C                         │\n├─────────────────────────────────────────────────────┤\n│                   SSO 登录门户                        │\n│                   ─────────────                       │\n│                   统一身份认证                         │\n│                   会话管理                            │\n└─────────────────────────────────────────────────────┘\n```\n\n---\n\n## 多因素认证（MFA）\n\n### 1. MFA 验证因素\n\n```\n验证因素分类：\n├── 知识因素（Something You Know）\n│   ├── 密码\n│   ├── PIN 码\n│   └──安全问题\n├── 持有因素（Something You Have）\n│   ├── 手机短信验证码\n│   ├── 硬件令牌（RSA SecurID）\n│   ├── 手机 Authenticator 应用（TOTP）\n│   └── 智能卡\n├── 生物因素（Something You Are）\n│   ├── 指纹识别\n│   ├── 人脸识别\n│   ├── 虹膜识别\n│   └── 声纹识别\n└── 位置因素（Somewhere You Are）\n    ├── IP 地址\n    ├── GPS 位置\n    └── 设备识别\n```\n\n### 2. TOTP 实现\n\n```java\n// TOTP（基于时间的一次性密码）实现\n@Component\npublic class TotpService {\n    \n    private static final int DEFAULT_TIME_STEP = 30; // 秒\n    private static final int DEFAULT_DIGITS = 6;\n    \n    public String generateSecret() {\n        byte[] secret = new byte[20];\n        new SecureRandom().nextBytes(secret);\n        return Base32.encode(secret);\n    }\n    \n    public String generateCurrentCode(String secret) {\n        long currentBucket = System.currentTimeMillis() / 1000 / DEFAULT_TIME_STEP;\n        return generateCode(secret, currentBucket);\n    }\n    \n    private String generateCode(String secret, long counter) {\n        try {\n            SecretKeySpec key = new SecretKeySpec(\n                Base32.decode(secret), \n                \"HmacSHA1\"\n            );\n            \n            Mac mac = Mac.getInstance(\"HmacSHA1\");\n            mac.init(key);\n            \n            ByteBuffer buffer = ByteBuffer.allocate(8);\n            buffer.putLong(counter);\n            byte[] hash = mac.doFinal(buffer.array());\n            \n            int offset = hash[hash.length - 1] & 0x0F;\n            int code = (hash[offset] & 0x7F) << 24 |\n                       (hash[offset + 1] & 0xFF) << 16 |\n                       (hash[offset + 2] & 0xFF) << 8 |\n                       (hash[offset + 3] & 0xFF);\n            \n            int otp = code % (int) Math.pow(10, DEFAULT_DIGITS);\n            return String.format(\"%0\" + DEFAULT_DIGITS + \"d\", otp);\n        } catch (Exception e) {\n            throw new RuntimeException(\"Failed to generate TOTP code\", e);\n        }\n    }\n    \n    public boolean verifyCode(String secret, String code) {\n        // 允许前后一个时间窗口的误差\n        String currentCode = generateCurrentCode(secret);\n        String prevCode = generateCurrentCode(secret, -1);\n        String nextCode = generateCurrentCode(secret, 1);\n        \n        return code.equals(currentCode) || \n               code.equals(prevCode) || \n               code.equals(nextCode);\n    }\n    \n    private String generateCurrentCode(String secret, int offset) {\n        long bucket = System.currentTimeMillis() / 1000 / DEFAULT_TIME_STEP + offset;\n        return generateCode(secret, bucket);\n    }\n}\n```\n\n### 3. MFA 配置\n\n```java\n// Spring Security MFA 配置\n@Configuration\npublic class MfaConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .addFilterBefore(\n                new MfaAuthenticationFilter(), \n                UsernamePasswordAuthenticationFilter.class\n            )\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/mfa/setup/**\").authenticated()\n                .anyRequest().permitAll()\n            );\n        \n        return http.build();\n    }\n}\n\n@Component\npublic class MfaAuthenticationFilter extends OncePerRequestFilter {\n    \n    @Autowired\n    private UserService userService;\n    \n    @Override\n    protected void doFilterInternal(HttpServletRequest request,\n                                   HttpServletResponse response,\n                                   FilterChain chain) \n            throws ServletException, IOException {\n        \n        if (requiresMfaVerification(request)) {\n            String sessionMfaKey = (String) request.getSession()\n                .getAttribute(\"MFA_VERIFIED\");\n            \n            if (!\"true\".equals(sessionMfaKey)) {\n                response.sendRedirect(\"/mfa/verify\");\n                return;\n            }\n        }\n        \n        chain.doFilter(request, response);\n    }\n    \n    private boolean requiresMfaVerification(HttpServletRequest request) {\n        // 检查是否需要 MFA 验证\n        return request.getRequestURI().contains(\"/api/secure\");\n    }\n}\n```\n\n---\n\n## 会话管理\n\n### 1. 会话创建与销毁\n\n```java\n// 会话管理服务\n@Service\npublic class SessionService {\n    \n    @Autowired\n    private HttpServletRequest request;\n    \n    @Autowired\n    private HttpServletResponse response;\n    \n    public void createSession(User user) {\n        HttpSession session = request.getSession(true);\n        session.setAttribute(\"USER_ID\", user.getId());\n        session.setAttribute(\"USERNAME\", user.getUsername());\n        session.setAttribute(\"ROLES\", user.getRoles());\n        session.setMaxInactiveInterval(3600); // 1小时\n        \n        // 生成会话令牌\n        String sessionToken = generateSessionToken();\n        session.setAttribute(\"SESSION_TOKEN\", sessionToken);\n        \n        // 将会话存储到 Redis\n        saveSessionToRedis(user.getId(), sessionToken);\n    }\n    \n    public void destroySession() {\n        HttpSession session = request.getSession(false);\n        if (session != null) {\n            String userId = (String) session.getAttribute(\"USER_ID\");\n            deleteSessionFromRedis(userId);\n            session.invalidate();\n        }\n    }\n    \n    public boolean validateSession() {\n        HttpSession session = request.getSession(false);\n        if (session == null) {\n            return false;\n        }\n        \n        String userId = (String) session.getAttribute(\"USER_ID\");\n        String sessionToken = (String) session.getAttribute(\"SESSION_TOKEN\");\n        String redisToken = getSessionFromRedis(userId);\n        \n        return sessionToken.equals(redisToken) && !isSessionExpired(userId);\n    }\n    \n    private String generateSessionToken() {\n        return UUID.randomUUID().toString().replace(\"-\", \"\");\n    }\n    \n    private void saveSessionToRedis(String userId, String token) {\n        redisTemplate.opsForValue().set(\n            \"session:\" + userId,\n            token,\n            Duration.ofHours(1)\n        );\n    }\n}\n```\n\n### 2. 并发会话控制\n\n```java\n// Spring Security 并发会话控制\n@Configuration\npublic class SessionConcurrencyConfig {\n    \n    @Bean\n    public HttpSessionEventPublisher httpSessionEventPublisher() {\n        return new HttpSessionEventPublisher();\n    }\n}\n\n@Configuration\n@EnableWebSecurity\npublic class SecurityConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .sessionManagement(session -> session\n                .maximumSessions(1)  // 最多一个会话\n                .maxSessionsPreventsLogin(true)  // 达到上限时阻止新登录\n                .expiredUrl(\"/session-expired\")\n                .sessionRegistry(sessionRegistry())\n            );\n        \n        return http.build();\n    }\n    \n    @Bean\n    public SessionRegistry sessionRegistry() {\n        return new InMemorySessionRegistry();\n    }\n}\n```\n\n---\n\n## 密码安全\n\n### 1. 密码策略\n\n```\n密码复杂度要求：\n├── 最小长度：8 位\n├── 必须包含：大写字母\n├── 必须包含：小写字母\n├── 必须包含：数字\n├── 必须包含：特殊字符\n└── 最大长度：128 位\n\n密码强度规则：\n1. 不允许使用常见密码（top 1000）\n2. 不允许与用户名相似\n3. 不允许使用连续字符\n4. 不允许重复字符过多\n```\n\n### 2. 密码加密\n\n```java\n// BCrypt 密码加密\n@Component\npublic class PasswordEncoder {\n    \n    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);\n    \n    public String encode(String rawPassword) {\n        return encoder.encode(rawPassword);\n    }\n    \n    public boolean matches(String rawPassword, String encodedPassword) {\n        return encoder.matches(rawPassword, encodedPassword);\n    }\n    \n    public boolean isStrongEnough(String password) {\n        // 检查密码强度\n        if (password.length() < 8) {\n            return false;\n        }\n        \n        Pattern pattern = Pattern.compile(\"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\\\d)(?=.*[@$!%*?&])[A-Za-z\\\\d@$!%*?&]{8,}$\");\n        return pattern.matcher(password).matches();\n    }\n}\n```\n\n### 3. 密码哈希算法对比\n\n| 算法 | 特点 | 适用场景 |\n|------|------|----------|\n| BCrypt | 自适应成本，内置盐 | 用户密码存储 |\n| Argon2 | 内存硬函数，防GPU | 高安全性需求 |\n| PBKDF2 | 迭代哈希，可配置 | 兼容性好 |\n| SCrypt | 内存和CPU成本 | 防ASIC攻击 |\n\n---\n\n## 访问控制\n\n### 1. 基于角色的访问控制（RBAC）\n\n```java\n// RBAC 配置\n@Service\npublic class RbacService {\n    \n    private final Map<String, Set<String>> rolePermissions = new HashMap<>();\n    \n    {\n        rolePermissions.put(\"USER\", Set.of(\n            \"user:read\",\n            \"user:update:self\"\n        ));\n        \n        rolePermissions.put(\"ADMIN\", Set.of(\n            \"user:read\",\n            \"user:create\",\n            \"user:update\",\n            \"user:delete\",\n            \"system:read\",\n            \"system:config\"\n        ));\n    }\n    \n    public boolean hasPermission(String role, String permission) {\n        return rolePermissions.getOrDefault(role, Set.of())\n            .contains(permission);\n    }\n    \n    public Set<String> getUserPermissions(User user) {\n        return user.getRoles().stream()\n            .flatMap(role -> rolePermissions.getOrDefault(role, Set.of()).stream())\n            .collect(Collectors.toSet());\n    }\n}\n\n// 使用注解进行权限控制\n@PreAuthorize(\"hasRole('ADMIN') or hasPermission(#userId, 'user:update:self')\")\npublic User updateUser(Long userId, UserUpdateRequest request) {\n    // 更新用户逻辑\n}\n```\n\n### 2. 基于属性的访问控制（ABAC）\n\n```java\n// ABAC 策略评估\n@Component\npublic class AttributeBasedAccessControl {\n    \n    public boolean evaluate(AccessContext context) {\n        // 评估主体属性\n        Subject subject = context.getSubject();\n        \n        // 评估资源属性\n        Resource resource = context.getResource();\n        \n        // 评估环境属性\n        Environment env = context.getEnvironment();\n        \n        // 评估策略\n        return evaluatePolicies(subject, resource, env);\n    }\n    \n    private boolean evaluatePolicies(Subject subject, \n                                    Resource resource, \n                                    Environment env) {\n        // 策略1：工作时间访问\n        if (!isWorkingHours(env.getCurrentTime())) {\n            return false;\n        }\n        \n        // 策略2：IP白名单\n        if (!isInIpWhitelist(subject.getIp(), resource.getAllowedIps())) {\n            return false;\n        }\n        \n        // 策略3：部门匹配\n        if (!subject.getDepartment().equals(resource.getOwnerDepartment())) {\n            return false;\n        }\n        \n        return true;\n    }\n}\n```\n\n---\n\n## 安全实践\n\n### 1. 防止常见攻击\n\n```java\n// CSRF 防护\n@Configuration\n@EnableWebSecurity\npublic class CsrfConfig {\n    \n    @Bean\n    public CsrfTokenRepository csrfTokenRepository() {\n        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();\n        repository.setCookieName(\"XSRF-TOKEN\");\n        return repository;\n    }\n}\n\n// XSS 防护\n@Component\npublic class XssProtectionFilter extends OncePerRequestFilter {\n    \n    private final HtmlSanitizer sanitizer = HtmlSanitizers.BLOCK_TAGS\n        .and(HtmlSanitizers.BLOCK_ATTRIBUTES)\n        .and(HtmlSanitizers.LINK)\n        .and(HtmlSanitizers.FORMATTING)\n        .and(HtmlSanitizers.TABLES)\n        .toSanitizer();\n    \n    @Override\n    protected void doFilterInternal(HttpServletRequest request,\n                                   HttpServletResponse response,\n                                   FilterChain chain) \n            throws ServletException, IOException {\n        \n        HttpServletRequest wrapped = new XssRequestWrapper(request);\n        chain.doFilter(wrapped, response);\n    }\n}\n\n// SQL 注入防护\n// 使用参数化查询（MyBatis）\n@Mapper\npublic interface UserMapper {\n    \n    // 正确：参数化查询\n    @Select(\"SELECT * FROM users WHERE username = #{username}\")\n    User findByUsername(@Param(\"username\") String username);\n    \n    // 错误：字符串拼接（禁止使用）\n    // @Select(\"SELECT * FROM users WHERE username = '\" + username + \"'\")\n}\n```\n\n### 2. 敏感数据保护\n\n```java\n// 敏感数据脱敏\n@Component\npublic class DataMasking {\n    \n    public String maskPhoneNumber(String phone) {\n        if (phone == null || phone.length() < 11) {\n            return phone;\n        }\n        return phone.substring(0, 3) + \"****\" + phone.substring(7);\n    }\n    \n    public String maskIdCard(String idCard) {\n        if (idCard == null || idCard.length() < 18) {\n            return idCard;\n        }\n        return idCard.substring(0, 6) + \"**********\" + idCard.substring(16);\n    }\n    \n    public String maskEmail(String email) {\n        if (email == null || !email.contains(\"@\")) {\n            return email;\n        }\n        String[] parts = email.split(\"@\");\n        String name = parts[0];\n        String domain = parts[1];\n        return name.charAt(0) + \"***@\" + domain;\n    }\n}\n\n// 加密存储敏感数据\n@Service\npublic class SensitiveDataService {\n    \n    @Autowired\n    private StringEncryptor encryptor;\n    \n    public String encrypt(String plainText) {\n        return encryptor.encrypt(plainText);\n    }\n    \n    public String decrypt(String cipherText) {\n        return encryptor.decrypt(cipherText);\n    }\n}\n```\n\n---\n\n## 相关资源\n\n- 软件工程 - 软件工程入口\n- 通用的服务可用性治理手段 - 服务治理策略\n- 用户登录服务 - 用户认证服务\n\n---\n\n> **提示**: 身份认证是系统安全的第一道防线，需要综合运用多种技术手段来确保安全性。"
         }
-      ]
+      ],
+      "rootContent": "> ## 概述\n\n身份认证（Authentication）是验证用户或系统身份的过程，是信息系统安全的核心组成部分。身份认证确保只有经过验证的实体才能访问系统资源。\n\n---\n\n## 认证方式\n\n### 1. 基本认证（Basic Authentication）\n\n```\n流程：\n1. 客户端发送请求\n2. 服务器返回 401 Unauthorized\n3. 客户端发送 Authorization 头（Base64 编码的用户名:密码）\n4. 服务器验证并返回资源\n\n优点：简单、实现成本低\n缺点：安全性低，凭证易被截获\n```\n\n### 2. 表单认证（Form-based Authentication）\n\n```java\n// Spring Security 表单登录配置\n@Configuration\npublic class SecurityConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .formLogin(form -> form\n                .loginPage(\"/login\")\n                .usernameParameter(\"email\")\n                .passwordParameter(\"password\")\n                .defaultSuccessUrl(\"/dashboard\", true)\n                .failureUrl(\"/login?error=true\")\n            )\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/login\", \"/css/**\", \"/js/**\").permitAll()\n                .requestMatchers(\"/admin/**\").hasRole(\"ADMIN\")\n                .anyRequest().authenticated()\n            );\n        \n        return http.build();\n    }\n}\n```\n\n### 3. 摘要认证（Digest Authentication）\n\n```\n特点：\n- 密码不以明文传输\n- 使用 MD5 哈希 + nonce 防止重放攻击\n- 比基本认证更安全，但仍有安全风险\n```\n\n### 4. 令牌认证（Token-based Authentication）\n\n#### JWT（JSON Web Token）\n\n```java\n// JWT 工具类\n@Component\npublic class JwtTokenProvider {\n    \n    @Value(\"${jwt.secret}\")\n    private String jwtSecret;\n    \n    @Value(\"${jwt.expiration}\")\n    private long jwtExpiration;\n    \n    public String generateToken(Long userId, String username) {\n        Date now = new Date();\n        Date expiryDate = new Date(now.getTime() + jwtExpiration);\n        \n        return Jwts.builder()\n            .subject(userId.toString())\n            .claim(\"username\", username)\n            .issuedAt(now)\n            .expiration(expiryDate)\n            .signWith(SignatureAlgorithm.HS512, jwtSecret)\n            .compact();\n    }\n    \n    public Long getUserIdFromToken(String token) {\n        Claims claims = Jwts.parser()\n            .setSigningKey(jwtSecret)\n            .parseClaimsJws(token)\n            .getBody();\n        \n        return Long.parseLong(claims.getSubject());\n    }\n    \n    public boolean validateToken(String token) {\n        try {\n            Jwts.parser()\n                .setSigningKey(jwtSecret)\n                .parseClaimsJws(token);\n            return true;\n        } catch (JwtException | IllegalArgumentException e) {\n            return false;\n        }\n    }\n}\n```\n\n#### JWT Token 结构\n\n```\nJWT = Base64(Header).Base64(Payload).Signature\n\nHeader:\n{\n    \"alg\": \"HS512\",\n    \"typ\": \"JWT\"\n}\n\nPayload:\n{\n    \"sub\": \"1234567890\",\n    \"name\": \"John Doe\",\n    \"iat\": 1516239022,\n    \"exp\": 1516242622,\n    \"roles\": [\"USER\", \"ADMIN\"]\n}\n\nSignature:\nHMAC-SHA512(Base64(Header) + \".\" + Base64(Payload), secret)\n```\n\n### 5. OAuth 2.0 认证\n\n```\nOAuth 2.0 角色：\n├── 资源所有者（Resource Owner）\n├── 资源服务器（Resource Server）\n├── 授权服务器（Authorization Server）\n├── 客户端（Client）\n└── 用户代理（User Agent）\n\n授权流程：\n1. 用户访问客户端应用\n2. 客户端重定向到授权服务器\n3. 用户登录并授权\n4. 授权服务器返回授权码\n5. 客户端用授权码换取访问令牌\n6. 客户端用令牌访问资源服务器\n```\n\n```java\n// Spring Security OAuth2 配置\n@Configuration\n@EnableWebSecurity\npublic class OAuth2Config {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .oauth2Login(oauth2 -> oauth2\n                .authorizationEndpoint(authorization -> authorization\n                    .baseUri(\"/oauth2/authorize\")\n                )\n                .redirectionEndpoint(redirection -> redirection\n                    .baseUri(\"/oauth2/callback/*\")\n                )\n                .successHandler(oauth2SuccessHandler)\n                .failureHandler(oauth2FailureHandler)\n            );\n        \n        return http.build();\n    }\n}\n```\n\n### 6. SSO 单点登录\n\n```\nSSO 架构：\n┌─────────────────────────────────────────────────────┐\n│                     用户浏览器                        │\n├─────────────────────────────────────────────────────┤\n│                    应用系统 A                         │\n│                    应用系统 B                         │\n│                    应用系统 C                         │\n├─────────────────────────────────────────────────────┤\n│                   SSO 登录门户                        │\n│                   ─────────────                       │\n│                   统一身份认证                         │\n│                   会话管理                            │\n└─────────────────────────────────────────────────────┘\n```\n\n---\n\n## 多因素认证（MFA）\n\n### 1. MFA 验证因素\n\n```\n验证因素分类：\n├── 知识因素（Something You Know）\n│   ├── 密码\n│   ├── PIN 码\n│   └──安全问题\n├── 持有因素（Something You Have）\n│   ├── 手机短信验证码\n│   ├── 硬件令牌（RSA SecurID）\n│   ├── 手机 Authenticator 应用（TOTP）\n│   └── 智能卡\n├── 生物因素（Something You Are）\n│   ├── 指纹识别\n│   ├── 人脸识别\n│   ├── 虹膜识别\n│   └── 声纹识别\n└── 位置因素（Somewhere You Are）\n    ├── IP 地址\n    ├── GPS 位置\n    └── 设备识别\n```\n\n### 2. TOTP 实现\n\n```java\n// TOTP（基于时间的一次性密码）实现\n@Component\npublic class TotpService {\n    \n    private static final int DEFAULT_TIME_STEP = 30; // 秒\n    private static final int DEFAULT_DIGITS = 6;\n    \n    public String generateSecret() {\n        byte[] secret = new byte[20];\n        new SecureRandom().nextBytes(secret);\n        return Base32.encode(secret);\n    }\n    \n    public String generateCurrentCode(String secret) {\n        long currentBucket = System.currentTimeMillis() / 1000 / DEFAULT_TIME_STEP;\n        return generateCode(secret, currentBucket);\n    }\n    \n    private String generateCode(String secret, long counter) {\n        try {\n            SecretKeySpec key = new SecretKeySpec(\n                Base32.decode(secret), \n                \"HmacSHA1\"\n            );\n            \n            Mac mac = Mac.getInstance(\"HmacSHA1\");\n            mac.init(key);\n            \n            ByteBuffer buffer = ByteBuffer.allocate(8);\n            buffer.putLong(counter);\n            byte[] hash = mac.doFinal(buffer.array());\n            \n            int offset = hash[hash.length - 1] & 0x0F;\n            int code = (hash[offset] & 0x7F) << 24 |\n                       (hash[offset + 1] & 0xFF) << 16 |\n                       (hash[offset + 2] & 0xFF) << 8 |\n                       (hash[offset + 3] & 0xFF);\n            \n            int otp = code % (int) Math.pow(10, DEFAULT_DIGITS);\n            return String.format(\"%0\" + DEFAULT_DIGITS + \"d\", otp);\n        } catch (Exception e) {\n            throw new RuntimeException(\"Failed to generate TOTP code\", e);\n        }\n    }\n    \n    public boolean verifyCode(String secret, String code) {\n        // 允许前后一个时间窗口的误差\n        String currentCode = generateCurrentCode(secret);\n        String prevCode = generateCurrentCode(secret, -1);\n        String nextCode = generateCurrentCode(secret, 1);\n        \n        return code.equals(currentCode) || \n               code.equals(prevCode) || \n               code.equals(nextCode);\n    }\n    \n    private String generateCurrentCode(String secret, int offset) {\n        long bucket = System.currentTimeMillis() / 1000 / DEFAULT_TIME_STEP + offset;\n        return generateCode(secret, bucket);\n    }\n}\n```\n\n### 3. MFA 配置\n\n```java\n// Spring Security MFA 配置\n@Configuration\npublic class MfaConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .addFilterBefore(\n                new MfaAuthenticationFilter(), \n                UsernamePasswordAuthenticationFilter.class\n            )\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/mfa/setup/**\").authenticated()\n                .anyRequest().permitAll()\n            );\n        \n        return http.build();\n    }\n}\n\n@Component\npublic class MfaAuthenticationFilter extends OncePerRequestFilter {\n    \n    @Autowired\n    private UserService userService;\n    \n    @Override\n    protected void doFilterInternal(HttpServletRequest request,\n                                   HttpServletResponse response,\n                                   FilterChain chain) \n            throws ServletException, IOException {\n        \n        if (requiresMfaVerification(request)) {\n            String sessionMfaKey = (String) request.getSession()\n                .getAttribute(\"MFA_VERIFIED\");\n            \n            if (!\"true\".equals(sessionMfaKey)) {\n                response.sendRedirect(\"/mfa/verify\");\n                return;\n            }\n        }\n        \n        chain.doFilter(request, response);\n    }\n    \n    private boolean requiresMfaVerification(HttpServletRequest request) {\n        // 检查是否需要 MFA 验证\n        return request.getRequestURI().contains(\"/api/secure\");\n    }\n}\n```\n\n---\n\n## 会话管理\n\n### 1. 会话创建与销毁\n\n```java\n// 会话管理服务\n@Service\npublic class SessionService {\n    \n    @Autowired\n    private HttpServletRequest request;\n    \n    @Autowired\n    private HttpServletResponse response;\n    \n    public void createSession(User user) {\n        HttpSession session = request.getSession(true);\n        session.setAttribute(\"USER_ID\", user.getId());\n        session.setAttribute(\"USERNAME\", user.getUsername());\n        session.setAttribute(\"ROLES\", user.getRoles());\n        session.setMaxInactiveInterval(3600); // 1小时\n        \n        // 生成会话令牌\n        String sessionToken = generateSessionToken();\n        session.setAttribute(\"SESSION_TOKEN\", sessionToken);\n        \n        // 将会话存储到 Redis\n        saveSessionToRedis(user.getId(), sessionToken);\n    }\n    \n    public void destroySession() {\n        HttpSession session = request.getSession(false);\n        if (session != null) {\n            String userId = (String) session.getAttribute(\"USER_ID\");\n            deleteSessionFromRedis(userId);\n            session.invalidate();\n        }\n    }\n    \n    public boolean validateSession() {\n        HttpSession session = request.getSession(false);\n        if (session == null) {\n            return false;\n        }\n        \n        String userId = (String) session.getAttribute(\"USER_ID\");\n        String sessionToken = (String) session.getAttribute(\"SESSION_TOKEN\");\n        String redisToken = getSessionFromRedis(userId);\n        \n        return sessionToken.equals(redisToken) && !isSessionExpired(userId);\n    }\n    \n    private String generateSessionToken() {\n        return UUID.randomUUID().toString().replace(\"-\", \"\");\n    }\n    \n    private void saveSessionToRedis(String userId, String token) {\n        redisTemplate.opsForValue().set(\n            \"session:\" + userId,\n            token,\n            Duration.ofHours(1)\n        );\n    }\n}\n```\n\n### 2. 并发会话控制\n\n```java\n// Spring Security 并发会话控制\n@Configuration\npublic class SessionConcurrencyConfig {\n    \n    @Bean\n    public HttpSessionEventPublisher httpSessionEventPublisher() {\n        return new HttpSessionEventPublisher();\n    }\n}\n\n@Configuration\n@EnableWebSecurity\npublic class SecurityConfig {\n    \n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .sessionManagement(session -> session\n                .maximumSessions(1)  // 最多一个会话\n                .maxSessionsPreventsLogin(true)  // 达到上限时阻止新登录\n                .expiredUrl(\"/session-expired\")\n                .sessionRegistry(sessionRegistry())\n            );\n        \n        return http.build();\n    }\n    \n    @Bean\n    public SessionRegistry sessionRegistry() {\n        return new InMemorySessionRegistry();\n    }\n}\n```\n\n---\n\n## 密码安全\n\n### 1. 密码策略\n\n```\n密码复杂度要求：\n├── 最小长度：8 位\n├── 必须包含：大写字母\n├── 必须包含：小写字母\n├── 必须包含：数字\n├── 必须包含：特殊字符\n└── 最大长度：128 位\n\n密码强度规则：\n1. 不允许使用常见密码（top 1000）\n2. 不允许与用户名相似\n3. 不允许使用连续字符\n4. 不允许重复字符过多\n```\n\n### 2. 密码加密\n\n```java\n// BCrypt 密码加密\n@Component\npublic class PasswordEncoder {\n    \n    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);\n    \n    public String encode(String rawPassword) {\n        return encoder.encode(rawPassword);\n    }\n    \n    public boolean matches(String rawPassword, String encodedPassword) {\n        return encoder.matches(rawPassword, encodedPassword);\n    }\n    \n    public boolean isStrongEnough(String password) {\n        // 检查密码强度\n        if (password.length() < 8) {\n            return false;\n        }\n        \n        Pattern pattern = Pattern.compile(\"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\\\d)(?=.*[@$!%*?&])[A-Za-z\\\\d@$!%*?&]{8,}$\");\n        return pattern.matcher(password).matches();\n    }\n}\n```\n\n### 3. 密码哈希算法对比\n\n| 算法 | 特点 | 适用场景 |\n|------|------|----------|\n| BCrypt | 自适应成本，内置盐 | 用户密码存储 |\n| Argon2 | 内存硬函数，防GPU | 高安全性需求 |\n| PBKDF2 | 迭代哈希，可配置 | 兼容性好 |\n| SCrypt | 内存和CPU成本 | 防ASIC攻击 |\n\n---\n\n## 访问控制\n\n### 1. 基于角色的访问控制（RBAC）\n\n```java\n// RBAC 配置\n@Service\npublic class RbacService {\n    \n    private final Map<String, Set<String>> rolePermissions = new HashMap<>();\n    \n    {\n        rolePermissions.put(\"USER\", Set.of(\n            \"user:read\",\n            \"user:update:self\"\n        ));\n        \n        rolePermissions.put(\"ADMIN\", Set.of(\n            \"user:read\",\n            \"user:create\",\n            \"user:update\",\n            \"user:delete\",\n            \"system:read\",\n            \"system:config\"\n        ));\n    }\n    \n    public boolean hasPermission(String role, String permission) {\n        return rolePermissions.getOrDefault(role, Set.of())\n            .contains(permission);\n    }\n    \n    public Set<String> getUserPermissions(User user) {\n        return user.getRoles().stream()\n            .flatMap(role -> rolePermissions.getOrDefault(role, Set.of()).stream())\n            .collect(Collectors.toSet());\n    }\n}\n\n// 使用注解进行权限控制\n@PreAuthorize(\"hasRole('ADMIN') or hasPermission(#userId, 'user:update:self')\")\npublic User updateUser(Long userId, UserUpdateRequest request) {\n    // 更新用户逻辑\n}\n```\n\n### 2. 基于属性的访问控制（ABAC）\n\n```java\n// ABAC 策略评估\n@Component\npublic class AttributeBasedAccessControl {\n    \n    public boolean evaluate(AccessContext context) {\n        // 评估主体属性\n        Subject subject = context.getSubject();\n        \n        // 评估资源属性\n        Resource resource = context.getResource();\n        \n        // 评估环境属性\n        Environment env = context.getEnvironment();\n        \n        // 评估策略\n        return evaluatePolicies(subject, resource, env);\n    }\n    \n    private boolean evaluatePolicies(Subject subject, \n                                    Resource resource, \n                                    Environment env) {\n        // 策略1：工作时间访问\n        if (!isWorkingHours(env.getCurrentTime())) {\n            return false;\n        }\n        \n        // 策略2：IP白名单\n        if (!isInIpWhitelist(subject.getIp(), resource.getAllowedIps())) {\n            return false;\n        }\n        \n        // 策略3：部门匹配\n        if (!subject.getDepartment().equals(resource.getOwnerDepartment())) {\n            return false;\n        }\n        \n        return true;\n    }\n}\n```\n\n---\n\n## 安全实践\n\n### 1. 防止常见攻击\n\n```java\n// CSRF 防护\n@Configuration\n@EnableWebSecurity\npublic class CsrfConfig {\n    \n    @Bean\n    public CsrfTokenRepository csrfTokenRepository() {\n        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();\n        repository.setCookieName(\"XSRF-TOKEN\");\n        return repository;\n    }\n}\n\n// XSS 防护\n@Component\npublic class XssProtectionFilter extends OncePerRequestFilter {\n    \n    private final HtmlSanitizer sanitizer = HtmlSanitizers.BLOCK_TAGS\n        .and(HtmlSanitizers.BLOCK_ATTRIBUTES)\n        .and(HtmlSanitizers.LINK)\n        .and(HtmlSanitizers.FORMATTING)\n        .and(HtmlSanitizers.TABLES)\n        .toSanitizer();\n    \n    @Override\n    protected void doFilterInternal(HttpServletRequest request,\n                                   HttpServletResponse response,\n                                   FilterChain chain) \n            throws ServletException, IOException {\n        \n        HttpServletRequest wrapped = new XssRequestWrapper(request);\n        chain.doFilter(wrapped, response);\n    }\n}\n\n// SQL 注入防护\n// 使用参数化查询（MyBatis）\n@Mapper\npublic interface UserMapper {\n    \n    // 正确：参数化查询\n    @Select(\"SELECT * FROM users WHERE username = #{username}\")\n    User findByUsername(@Param(\"username\") String username);\n    \n    // 错误：字符串拼接（禁止使用）\n    // @Select(\"SELECT * FROM users WHERE username = '\" + username + \"'\")\n}\n```\n\n### 2. 敏感数据保护\n\n```java\n// 敏感数据脱敏\n@Component\npublic class DataMasking {\n    \n    public String maskPhoneNumber(String phone) {\n        if (phone == null || phone.length() < 11) {\n            return phone;\n        }\n        return phone.substring(0, 3) + \"****\" + phone.substring(7);\n    }\n    \n    public String maskIdCard(String idCard) {\n        if (idCard == null || idCard.length() < 18) {\n            return idCard;\n        }\n        return idCard.substring(0, 6) + \"**********\" + idCard.substring(16);\n    }\n    \n    public String maskEmail(String email) {\n        if (email == null || !email.contains(\"@\")) {\n            return email;\n        }\n        String[] parts = email.split(\"@\");\n        String name = parts[0];\n        String domain = parts[1];\n        return name.charAt(0) + \"***@\" + domain;\n    }\n}\n\n// 加密存储敏感数据\n@Service\npublic class SensitiveDataService {\n    \n    @Autowired\n    private StringEncryptor encryptor;\n    \n    public String encrypt(String plainText) {\n        return encryptor.encrypt(plainText);\n    }\n    \n    public String decryp"
     }
   },
   "k_vault_arch_hc_design": {
@@ -434953,7 +434956,7 @@
       "syntax"
     ],
     "tags": [
-      "\\*",
+      "*",
       "python",
       "Python 原概念"
     ],
@@ -435426,40 +435429,40 @@
   },
   "k_py_n038": {
     "id": "k_py_n038",
-    "label": "\\[",
+    "label": "[",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\[",
+      "[",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n038",
-      "title": "\\[",
+      "title": "[",
       "tabs": [],
       "rootContent": "左方括号：开始列表、下标、切片。\n\n```python\na = [1, 2]\nprint(a[0], a[1:2])  # 1 [2]\n```"
     }
   },
   "k_py_n039": {
     "id": "k_py_n039",
-    "label": "\\]",
+    "label": "]",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\]",
+      "]",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n039",
-      "title": "\\]",
+      "title": "]",
       "tabs": [],
       "rootContent": "右方括号，和左方括号配对。"
     }
@@ -436806,20 +436809,20 @@
   },
   "k_py_n107": {
     "id": "k_py_n107",
-    "label": "数字里的 \\_",
+    "label": "数字里的 _",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "数字里的 \\_",
+      "数字里的 _",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n107",
-      "title": "数字里的 \\_",
+      "title": "数字里的 _",
       "tabs": [],
       "rootContent": "数字分隔符，不改变值。\n\n```python\nprint(1_000_000)  # 1000000\n```"
     }
@@ -437106,240 +437109,240 @@
   },
   "k_py_n122": {
     "id": "k_py_n122",
-    "label": "\\\\n",
+    "label": "\\n",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\n",
+      "\\n",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n122",
-      "title": "\\\\n",
+      "title": "\\n",
       "tabs": [],
       "rootContent": "转义序列，换行。\n\n```python\nprint('a\\nb')  # 换行\n```"
     }
   },
   "k_py_n123": {
     "id": "k_py_n123",
-    "label": "\\\\r",
+    "label": "\\r",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\r",
+      "\\r",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n123",
-      "title": "\\\\r",
+      "title": "\\r",
       "tabs": [],
       "rootContent": "转义序列，回车。\n\n```python\nprint(repr('a\\rb'))  # 'a\\rb'\n```"
     }
   },
   "k_py_n124": {
     "id": "k_py_n124",
-    "label": "\\\\t",
+    "label": "\\t",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\t",
+      "\\t",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n124",
-      "title": "\\\\t",
+      "title": "\\t",
       "tabs": [],
       "rootContent": "转义序列，制表符。\n\n```python\nprint('a\\tb')  # 制表符\n```"
     }
   },
   "k_py_n125": {
     "id": "k_py_n125",
-    "label": "\\\\a",
+    "label": "\\a",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\a",
+      "\\a",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n125",
-      "title": "\\\\a",
+      "title": "\\a",
       "tabs": [],
       "rootContent": "转义序列，响铃。\n\n```python\nprint(repr('\\a'))  # '\\x07'\n```"
     }
   },
   "k_py_n126": {
     "id": "k_py_n126",
-    "label": "\\\\b",
+    "label": "\\b",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\b",
+      "\\b",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n126",
-      "title": "\\\\b",
+      "title": "\\b",
       "tabs": [],
       "rootContent": "转义序列，退格。\n\n```python\nprint(repr('\\b'))  # '\\x08'\n```"
     }
   },
   "k_py_n127": {
     "id": "k_py_n127",
-    "label": "\\\\f",
+    "label": "\\f",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\f",
+      "\\f",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n127",
-      "title": "\\\\f",
+      "title": "\\f",
       "tabs": [],
       "rootContent": "转义序列，换页。\n\n```python\nprint(repr('\\f'))  # '\\x0c'\n```"
     }
   },
   "k_py_n128": {
     "id": "k_py_n128",
-    "label": "\\\\v",
+    "label": "\\v",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\v",
+      "\\v",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n128",
-      "title": "\\\\v",
+      "title": "\\v",
       "tabs": [],
       "rootContent": "转义序列，纵向制表符。\n\n```python\nprint(repr('\\v'))  # '\\x0b'\n```"
     }
   },
   "k_py_n129": {
     "id": "k_py_n129",
-    "label": "\\\\ooo",
+    "label": "\\ooo",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\ooo",
+      "\\ooo",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n129",
-      "title": "\\\\ooo",
+      "title": "\\ooo",
       "tabs": [],
       "rootContent": "转义序列，八进制码位，最多三位。\n\n```python\nprint('\\101')  # A\n```"
     }
   },
   "k_py_n130": {
     "id": "k_py_n130",
-    "label": "\\\\xhh",
+    "label": "\\xhh",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\xhh",
+      "\\xhh",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n130",
-      "title": "\\\\xhh",
+      "title": "\\xhh",
       "tabs": [],
       "rootContent": "转义序列，两位十六进制码位。\n\n```python\nprint('\\x41')  # A\n```"
     }
   },
   "k_py_n131": {
     "id": "k_py_n131",
-    "label": "\\\\N{name}",
+    "label": "\\N{name}",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\N{name}",
+      "\\N{name}",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n131",
-      "title": "\\\\N{name}",
+      "title": "\\N{name}",
       "tabs": [],
       "rootContent": "转义序列，按 Unicode 名字写字符。\n\n```python\nprint('\\N{GREEK SMALL LETTER ALPHA}')  # α\n```"
     }
   },
   "k_py_n132": {
     "id": "k_py_n132",
-    "label": "\\\\uxxxx",
+    "label": "\\uxxxx",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\uxxxx",
+      "\\uxxxx",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n132",
-      "title": "\\\\uxxxx",
+      "title": "\\uxxxx",
       "tabs": [],
       "rootContent": "转义序列，四位十六进制 Unicode 码位。\n\n```python\nprint('\\u03b1')  # α\n```"
     }
   },
   "k_py_n133": {
     "id": "k_py_n133",
-    "label": "\\\\Uxxxxxxxx",
+    "label": "\\Uxxxxxxxx",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\\\Uxxxxxxxx",
+      "\\Uxxxxxxxx",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n133",
-      "title": "\\\\Uxxxxxxxx",
+      "title": "\\Uxxxxxxxx",
       "tabs": [],
       "rootContent": "转义序列，八位十六进制 Unicode 码位。\n\n```python\nprint('\\U0001F600')  # 一个表情符号\n```"
     }
@@ -439366,20 +439369,20 @@
   },
   "k_py_n235": {
     "id": "k_py_n235",
-    "label": "**\\`\\_\\_del\\_\\_\\`**",
+    "label": "__del__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**\\`\\_\\_del\\_\\_\\`**",
+      "__del__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n235",
-      "title": "**\\`\\_\\_del\\_\\_\\`**",
+      "title": "__del__",
       "tabs": [],
       "rootContent": "对象被回收时触发的方法。\n\n```python\nclass Detector:\n    def __del__(self):\n        print('Destroyed!')\n```"
     }
@@ -439506,40 +439509,40 @@
   },
   "k_py_n242": {
     "id": "k_py_n242",
-    "label": "\\*args",
+    "label": "*args",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\*args",
+      "*args",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n242",
-      "title": "\\*args",
+      "title": "*args",
       "tabs": [],
       "rootContent": "把多余的位置参数收集成元组。\n\n```python\ndef calc_sum(*args):\n    return sum(args)  # args 是 (1, 2, 3)\ncalc_sum(1, 2, 3)  # 6\n```"
     }
   },
   "k_py_n243": {
     "id": "k_py_n243",
-    "label": "\\*\\*kwargs",
+    "label": "**kwargs",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\*\\*kwargs",
+      "**kwargs",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n243",
-      "title": "\\*\\*kwargs",
+      "title": "**kwargs",
       "tabs": [],
       "rootContent": "把多余的关键字参数收集成字典。\n\n```python\ndef show_info(**kwargs):\n    print(kwargs)\nshow_info(name='wc')  # {'name': 'wc'}\n```"
     }
@@ -439826,40 +439829,40 @@
   },
   "k_py_n258": {
     "id": "k_py_n258",
-    "label": "`__dict__`",
+    "label": "__dict__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__dict__`",
+      "__dict__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n258",
-      "title": "`__dict__`",
+      "title": "__dict__",
       "tabs": [],
       "rootContent": "存放对象属性的字典。\n\n```python\nclass Box:\n    pass\nb = Box()\nb.size = 10\nprint(b.__dict__)  # {'size': 10}\n```"
     }
   },
   "k_py_n259": {
     "id": "k_py_n259",
-    "label": "`__slots__`",
+    "label": "__slots__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__slots__`",
+      "__slots__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n259",
-      "title": "`__slots__`",
+      "title": "__slots__",
       "tabs": [],
       "rootContent": "限定实例只能有哪些属性，同时省去 `__dict__`、节省内存。\n\n```python\nclass Point:\n    __slots__ = ('x', 'y')  # 不能再动态添加别的属性\n```"
     }
@@ -440126,20 +440129,20 @@
   },
   "k_py_n273": {
     "id": "k_py_n273",
-    "label": "`__init_subclass__`",
+    "label": "__init_subclass__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__init_subclass__`",
+      "__init_subclass__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n273",
-      "title": "`__init_subclass__`",
+      "title": "__init_subclass__",
       "tabs": [],
       "rootContent": "有类继承它时自动触发。\n\n```python\nclass Base:\n    def __init_subclass__(cls, **kwargs):\n        print(f'New subclass registered: {cls.__name__}')\nclass Sub(Base): pass  # 定义 Sub 时打印\n```"
     }
@@ -440226,720 +440229,720 @@
   },
   "k_py_n278": {
     "id": "k_py_n278",
-    "label": "`__new__`",
+    "label": "__new__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__new__`",
+      "__new__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n278",
-      "title": "`__new__`",
+      "title": "__new__",
       "tabs": [],
       "rootContent": "真正创建并返回实例，先于 `__init__` 执行。\n\n```python\nclass Creator:\n    def __new__(cls, *args, **kwargs):\n        return super().__new__(cls)\n```"
     }
   },
   "k_py_n279": {
     "id": "k_py_n279",
-    "label": "`__init__`",
+    "label": "__init__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__init__`",
+      "__init__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n279",
-      "title": "`__init__`",
+      "title": "__init__",
       "tabs": [],
       "rootContent": "给新实例设置初始属性。\n\n```python\nclass Creator:\n    def __init__(self, val):\n        self.val = val\n```"
     }
   },
   "k_py_n280": {
     "id": "k_py_n280",
-    "label": "`__repr__`",
+    "label": "__repr__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__repr__`",
+      "__repr__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n280",
-      "title": "`__repr__`",
+      "title": "__repr__",
       "tabs": [],
       "rootContent": "官方、无歧义的字符串，调试和终端显示时用。\n\n```python\nclass Item:\n    def __repr__(self):\n        return 'Item(1)'\n```"
     }
   },
   "k_py_n281": {
     "id": "k_py_n281",
-    "label": "`__str__`",
+    "label": "__str__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__str__`",
+      "__str__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n281",
-      "title": "`__str__`",
+      "title": "__str__",
       "tabs": [],
       "rootContent": "给用户看的字符串，print() 和 str() 时用。\n\n```python\nclass Item:\n    def __str__(self):\n        return 'An ordinary item'\n```"
     }
   },
   "k_py_n282": {
     "id": "k_py_n282",
-    "label": "`__bytes__`",
+    "label": "__bytes__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__bytes__`",
+      "__bytes__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n282",
-      "title": "`__bytes__`",
+      "title": "__bytes__",
       "tabs": [],
       "rootContent": "`bytes(obj)` 时触发。\n\n```python\nclass DataBlock:\n    def __bytes__(self):\n        return b'\\x00\\x01'\n```"
     }
   },
   "k_py_n283": {
     "id": "k_py_n283",
-    "label": "`__format__`",
+    "label": "__format__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__format__`",
+      "__format__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n283",
-      "title": "`__format__`",
+      "title": "__format__",
       "tabs": [],
       "rootContent": "`format()` 和 f-string 里带格式说明符时触发。\n\n```python\nclass Money:\n    def __format__(self, format_spec):\n        return '$10'\n```"
     }
   },
   "k_py_n284": {
     "id": "k_py_n284",
-    "label": "`__eq__`",
+    "label": "__eq__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__eq__`",
+      "__eq__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n284",
-      "title": "`__eq__`",
+      "title": "__eq__",
       "tabs": [],
       "rootContent": "定义 `==` 的结果。\n\n```python\nclass Node:\n    def __init__(self, v):\n        self.v = v\n    def __eq__(self, other):\n        return self.v == other.v\n```"
     }
   },
   "k_py_n285": {
     "id": "k_py_n285",
-    "label": "`__lt__`",
+    "label": "__lt__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__lt__`",
+      "__lt__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n285",
-      "title": "`__lt__`",
+      "title": "__lt__",
       "tabs": [],
       "rootContent": "定义 `<` 的结果，`>`、`<=`、`>=` 有各自对应的方法。\n\n```python\nclass Node:\n    def __init__(self, v):\n        self.v = v\n    def __lt__(self, other):\n        return self.v < other.v\n```"
     }
   },
   "k_py_n286": {
     "id": "k_py_n286",
-    "label": "`__hash__`",
+    "label": "__hash__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__hash__`",
+      "__hash__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n286",
-      "title": "`__hash__`",
+      "title": "__hash__",
       "tabs": [],
       "rootContent": "返回哈希值，决定对象能否做字典的键、放进集合。\n\n```python\nclass Fixed:\n    def __hash__(self):\n        return hash(42)\n```"
     }
   },
   "k_py_n287": {
     "id": "k_py_n287",
-    "label": "`__bool__`",
+    "label": "__bool__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__bool__`",
+      "__bool__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n287",
-      "title": "`__bool__`",
+      "title": "__bool__",
       "tabs": [],
       "rootContent": "定义真值测试的结果。\n\n```python\nclass Switch:\n    def __bool__(self):\n        return True  # 在 if 里永远为真\n```"
     }
   },
   "k_py_n288": {
     "id": "k_py_n288",
-    "label": "`__getattribute__`",
+    "label": "__getattribute__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__getattribute__`",
+      "__getattribute__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n288",
-      "title": "`__getattribute__`",
+      "title": "__getattribute__",
       "tabs": [],
       "rootContent": "拦截所有属性读取，不管属性存不存在。\n\n```python\nclass Guard:\n    def __getattribute__(self, name):\n        return f'Intercepted {name}'\n```"
     }
   },
   "k_py_n289": {
     "id": "k_py_n289",
-    "label": "`__getattr__`",
+    "label": "__getattr__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__getattr__`",
+      "__getattr__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n289",
-      "title": "`__getattr__`",
+      "title": "__getattr__",
       "tabs": [],
       "rootContent": "正常查找失败后才触发，是最后的补救。\n\n```python\nclass Backup:\n    def __getattr__(self, name):\n        return f'Default for {name}'\n```"
     }
   },
   "k_py_n290": {
     "id": "k_py_n290",
-    "label": "`__setattr__`",
+    "label": "__setattr__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__setattr__`",
+      "__setattr__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n290",
-      "title": "`__setattr__`",
+      "title": "__setattr__",
       "tabs": [],
       "rootContent": "拦截属性赋值。\n\n```python\nclass Locked:\n    def __setattr__(self, name, value):\n        raise AttributeError('Read-only')\n```"
     }
   },
   "k_py_n291": {
     "id": "k_py_n291",
-    "label": "`__delattr__`",
+    "label": "__delattr__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__delattr__`",
+      "__delattr__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n291",
-      "title": "`__delattr__`",
+      "title": "__delattr__",
       "tabs": [],
       "rootContent": "拦截 `del obj.name`。\n\n```python\nclass Protected:\n    def __delattr__(self, name):\n        print(f'Cannot delete {name}')\n```"
     }
   },
   "k_py_n292": {
     "id": "k_py_n292",
-    "label": "`__dir__`",
+    "label": "__dir__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__dir__`",
+      "__dir__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n292",
-      "title": "`__dir__`",
+      "title": "__dir__",
       "tabs": [],
       "rootContent": "`dir(obj)` 时触发，返回属性名列表。\n\n```python\nclass CustomDir:\n    def __dir__(self):\n        return ['mock_attr']\n```"
     }
   },
   "k_py_n293": {
     "id": "k_py_n293",
-    "label": "`__len__`",
+    "label": "__len__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__len__`",
+      "__len__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n293",
-      "title": "`__len__`",
+      "title": "__len__",
       "tabs": [],
       "rootContent": "`len(obj)` 时触发，返回非负整数。\n\n```python\nclass Playlist:\n    def __len__(self):\n        return 5\n```"
     }
   },
   "k_py_n294": {
     "id": "k_py_n294",
-    "label": "`__getitem__`",
+    "label": "__getitem__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__getitem__`",
+      "__getitem__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n294",
-      "title": "`__getitem__`",
+      "title": "__getitem__",
       "tabs": [],
       "rootContent": "`obj[key]` 读取。\n\n```python\nclass CustomSequence:\n    def __getitem__(self, index):\n        return index * 10\n```"
     }
   },
   "k_py_n295": {
     "id": "k_py_n295",
-    "label": "`__setitem__`",
+    "label": "__setitem__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__setitem__`",
+      "__setitem__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n295",
-      "title": "`__setitem__`",
+      "title": "__setitem__",
       "tabs": [],
       "rootContent": "`obj[key] = value` 赋值。\n\n```python\nclass CustomSequence:\n    def __setitem__(self, index, val):\n        print(f'Set index {index} to {val}')\n```"
     }
   },
   "k_py_n296": {
     "id": "k_py_n296",
-    "label": "`__delitem__`",
+    "label": "__delitem__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__delitem__`",
+      "__delitem__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n296",
-      "title": "`__delitem__`",
+      "title": "__delitem__",
       "tabs": [],
       "rootContent": "`del obj[key]` 删除。\n\n```python\nclass CustomSequence:\n    def __delitem__(self, index):\n        print(f'Deleted {index}')\n```"
     }
   },
   "k_py_n297": {
     "id": "k_py_n297",
-    "label": "`__contains__`",
+    "label": "__contains__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__contains__`",
+      "__contains__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n297",
-      "title": "`__contains__`",
+      "title": "__contains__",
       "tabs": [],
       "rootContent": "`item in obj` 时触发。\n\n```python\nclass Warehouse:\n    def __contains__(self, item):\n        return item == 'box'\n```"
     }
   },
   "k_py_n298": {
     "id": "k_py_n298",
-    "label": "`__iter__`",
+    "label": "__iter__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__iter__`",
+      "__iter__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n298",
-      "title": "`__iter__`",
+      "title": "__iter__",
       "tabs": [],
       "rootContent": "for 开始时触发，必须返回迭代器。\n\n```python\nclass Count3:\n    def __init__(self):\n        self.i = 0\n    def __iter__(self):\n        return self\n```"
     }
   },
   "k_py_n299": {
     "id": "k_py_n299",
-    "label": "`__next__`",
+    "label": "__next__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__next__`",
+      "__next__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n299",
-      "title": "`__next__`",
+      "title": "__next__",
       "tabs": [],
       "rootContent": "迭代器每次给出下一个元素，耗尽时抛出 StopIteration。\n\n```python\nclass Count3:\n    def __init__(self):\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= 3:\n            raise StopIteration\n        self.i += 1\n        return self.i\nprint(list(Count3()))  # [1, 2, 3]\n```"
     }
   },
   "k_py_n300": {
     "id": "k_py_n300",
-    "label": "`__reversed__`",
+    "label": "__reversed__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__reversed__`",
+      "__reversed__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n300",
-      "title": "`__reversed__`",
+      "title": "__reversed__",
       "tabs": [],
       "rootContent": "`reversed(obj)` 时触发。\n\n```python\nclass Reverser:\n    def __reversed__(self):\n        return [3, 2, 1]\n```"
     }
   },
   "k_py_n301": {
     "id": "k_py_n301",
-    "label": "`__add__`",
+    "label": "__add__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__add__`",
+      "__add__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n301",
-      "title": "`__add__`",
+      "title": "__add__",
       "tabs": [],
       "rootContent": "`self + other` 时触发。\n\n```python\nclass Vector:\n    def __add__(self, other):\n        return 'Added'\n```"
     }
   },
   "k_py_n302": {
     "id": "k_py_n302",
-    "label": "`__radd__`",
+    "label": "__radd__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__radd__`",
+      "__radd__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n302",
-      "title": "`__radd__`",
+      "title": "__radd__",
       "tabs": [],
       "rootContent": "反射加法，左边的对象不会加时，轮到右边对象的这个方法。\n\n```python\nclass RightVector:\n    def __radd__(self, other):\n        return 'Right Added'\n```"
     }
   },
   "k_py_n303": {
     "id": "k_py_n303",
-    "label": "`__iadd__`",
+    "label": "__iadd__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__iadd__`",
+      "__iadd__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n303",
-      "title": "`__iadd__`",
+      "title": "__iadd__",
       "tabs": [],
       "rootContent": "就地加法 `self += other`，通常修改自己再返回自己。\n\n```python\nclass MutableVector:\n    def __iadd__(self, other):\n        return self\n```"
     }
   },
   "k_py_n304": {
     "id": "k_py_n304",
-    "label": "`__neg__`",
+    "label": "__neg__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__neg__`",
+      "__neg__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n304",
-      "title": "`__neg__`",
+      "title": "__neg__",
       "tabs": [],
       "rootContent": "一元负号 `-self`。\n\n```python\nclass Invertible:\n    def __neg__(self):\n        return 'Inverted'\n```"
     }
   },
   "k_py_n305": {
     "id": "k_py_n305",
-    "label": "`__int__`",
+    "label": "__int__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__int__`",
+      "__int__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n305",
-      "title": "`__int__`",
+      "title": "__int__",
       "tabs": [],
       "rootContent": "`int(obj)` 时触发。\n\n```python\nclass Num:\n    def __int__(self):\n        return 42\n```"
     }
   },
   "k_py_n306": {
     "id": "k_py_n306",
-    "label": "`__float__`",
+    "label": "__float__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__float__`",
+      "__float__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n306",
-      "title": "`__float__`",
+      "title": "__float__",
       "tabs": [],
       "rootContent": "`float(obj)` 时触发。\n\n```python\nclass Num:\n    def __float__(self):\n        return 42.0\n```"
     }
   },
   "k_py_n307": {
     "id": "k_py_n307",
-    "label": "`__index__`",
+    "label": "__index__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__index__`",
+      "__index__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n307",
-      "title": "`__index__`",
+      "title": "__index__",
       "tabs": [],
       "rootContent": "对象被当作下标、或传给 bin()、hex() 时触发，必须返回整数。\n\n```python\nclass Indexer:\n    def __index__(self):\n        return 2\nprint([10, 20, 30][Indexer()])  # 30\n```"
     }
   },
   "k_py_n308": {
     "id": "k_py_n308",
-    "label": "`__enter__`",
+    "label": "__enter__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__enter__`",
+      "__enter__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n308",
-      "title": "`__enter__`",
+      "title": "__enter__",
       "tabs": [],
       "rootContent": "进入 with 时触发，返回值绑定到 as 后的名字。\n\n```python\nclass Manager:\n    def __enter__(self):\n        return 'Resource'\n```"
     }
   },
   "k_py_n309": {
     "id": "k_py_n309",
-    "label": "`__exit__`",
+    "label": "__exit__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__exit__`",
+      "__exit__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n309",
-      "title": "`__exit__`",
+      "title": "__exit__",
       "tabs": [],
       "rootContent": "离开 with 时触发，返回真值会吞掉代码块里的异常。\n\n```python\nclass Manager:\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        return True\n```"
     }
   },
   "k_py_n310": {
     "id": "k_py_n310",
-    "label": "`__await__`",
+    "label": "__await__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__await__`",
+      "__await__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n310",
-      "title": "`__await__`",
+      "title": "__await__",
       "tabs": [],
       "rootContent": "await 对象时触发，必须返回迭代器。\n\n```python\nclass AwaitableObj:\n    def __await__(self):\n        return [].__iter__()\n```"
     }
   },
   "k_py_n311": {
     "id": "k_py_n311",
-    "label": "`__aiter__`",
+    "label": "__aiter__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__aiter__`",
+      "__aiter__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n311",
-      "title": "`__aiter__`",
+      "title": "__aiter__",
       "tabs": [],
       "rootContent": "`async for` 开始时触发。\n\n```python\nclass AsyncIterableObj:\n    def __aiter__(self):\n        return self\n```"
     }
   },
   "k_py_n312": {
     "id": "k_py_n312",
-    "label": "`__anext__`",
+    "label": "__anext__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__anext__`",
+      "__anext__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n312",
-      "title": "`__anext__`",
+      "title": "__anext__",
       "tabs": [],
       "rootContent": "异步迭代的下一步，耗尽时抛出 StopAsyncIteration。\n\n```python\nclass AsyncIterableObj:\n    async def __anext__(self):\n        raise StopAsyncIteration\n```"
     }
   },
   "k_py_n313": {
     "id": "k_py_n313",
-    "label": "`__call__`",
+    "label": "__call__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__call__`",
+      "__call__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n313",
-      "title": "`__call__`",
+      "title": "__call__",
       "tabs": [],
       "rootContent": "对象被当函数调用时触发。\n\n```python\nclass Multiplier:\n    def __call__(self, x):\n        return x * 2\n```"
     }
@@ -441016,6 +441019,69 @@
       "bool",
       "python",
       "Python 原概念"
+    ],
+    "viewDimensions": [
+      {
+        "id": "bool_aspects",
+        "name": "bool 的方面",
+        "color": "#7C6A9A",
+        "hint": "这些是 bool 的方面，仍住在各自的目录位置，不作为数据结构的子项重复挂载。",
+        "sections": [
+          {
+            "id": "bool_instances",
+            "title": "实例",
+            "layout": "grid",
+            "atoms": [
+              {
+                "nodeId": "k_py_n066"
+              },
+              {
+                "nodeId": "k_py_n064"
+              }
+            ]
+          },
+          {
+            "id": "bool_type",
+            "title": "类型关系",
+            "layout": "grid",
+            "atoms": [
+              {
+                "nodeId": "k_py_n314",
+                "desc": "bool 是 int 的子类"
+              }
+            ]
+          },
+          {
+            "id": "bool_truth",
+            "title": "真值",
+            "layout": "grid",
+            "atoms": [
+              {
+                "nodeId": "k_py_n221"
+              },
+              {
+                "nodeId": "k_py_n287"
+              }
+            ]
+          },
+          {
+            "id": "bool_ops",
+            "title": "运算",
+            "layout": "grid",
+            "atoms": [
+              {
+                "nodeId": "k_py_n202"
+              },
+              {
+                "nodeId": "k_py_n203"
+              },
+              {
+                "nodeId": "k_py_n204"
+              }
+            ]
+          }
+        ]
+      }
     ],
     "card": {
       "nodeId": "k_py_n317",
@@ -442326,20 +442392,20 @@
   },
   "k_py_n383": {
     "id": "k_py_n383",
-    "label": "`__import__`",
+    "label": "__import__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "`__import__`",
+      "__import__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n383",
-      "title": "`__import__`",
+      "title": "__import__",
       "tabs": [],
       "rootContent": "import 语句底层调用的函数，一般不直接用。\n\n```python\nmath = __import__('math')\n```"
     }
@@ -443786,60 +443852,60 @@
   },
   "k_py_n456": {
     "id": "k_py_n456",
-    "label": "**cause**",
+    "label": "__cause__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**cause**",
+      "__cause__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n456",
-      "title": "**cause**",
+      "title": "__cause__",
       "tabs": [],
       "rootContent": "显式的异常原因，由 raise ... from 设置。"
     }
   },
   "k_py_n457": {
     "id": "k_py_n457",
-    "label": "**context**",
+    "label": "__context__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**context**",
+      "__context__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n457",
-      "title": "**context**",
+      "title": "__context__",
       "tabs": [],
       "rootContent": "处理一个异常时又抛出了新异常，自动记下的隐式上下文。\n\n```python\ntry:\n    try:\n        1 / 0\n    except ZeroDivisionError:\n        raise KeyError('k')\nexcept KeyError as err:\n    print(repr(err.__context__))  # ZeroDivisionError(...)\n```"
     }
   },
   "k_py_n458": {
     "id": "k_py_n458",
-    "label": "**traceback**",
+    "label": "__traceback__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**traceback**",
+      "__traceback__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n458",
-      "title": "**traceback**",
+      "title": "__traceback__",
       "tabs": [],
       "rootContent": "异常携带的调用栈信息。\n\n```python\ntry:\n    1 / 0\nexcept ZeroDivisionError as e:\n    print(e.__traceback__.tb_lineno)  # 出错的行号\n```"
     }
@@ -443986,40 +444052,40 @@
   },
   "k_py_n466": {
     "id": "k_py_n466",
-    "label": "**enter** 的返回值",
+    "label": "__enter__ 的返回值",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**enter** 的返回值",
+      "__enter__ 的返回值",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n466",
-      "title": "**enter** 的返回值",
+      "title": "__enter__ 的返回值",
       "tabs": [],
       "rootContent": "返回值绑定到 as 后面的名字。\n\n```python\nclass R:\n    def __enter__(self):\n        return 'resource'\n    def __exit__(self, *a):\n        return False\nwith R() as r:\n    print(r)  # resource\n```"
     }
   },
   "k_py_n467": {
     "id": "k_py_n467",
-    "label": "**exit** 的参数与返回值",
+    "label": "__exit__ 的参数与返回值",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**exit** 的参数与返回值",
+      "__exit__ 的参数与返回值",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n467",
-      "title": "**exit** 的参数与返回值",
+      "title": "__exit__ 的参数与返回值",
       "tabs": [],
       "rootContent": "参数是异常的类型、值、回溯；返回真值就会吞掉异常。\n\n```python\nclass Swallow:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return True  # 吞掉异常\nwith Swallow():\n    1 / 0\nprint('继续执行')\n```"
     }
@@ -444446,20 +444512,20 @@
   },
   "k_py_n489": {
     "id": "k_py_n489",
-    "label": "**annotations**",
+    "label": "__annotations__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**annotations**",
+      "__annotations__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n489",
-      "title": "**annotations**",
+      "title": "__annotations__",
       "tabs": [],
       "rootContent": "保存注解的字典，运行时只记录、不检查。\n\n```python\nprint(greet.__annotations__)  # {'name': <class 'str'>, 'times': <class 'int'>, 'return': <class 'str'>}\n```"
     }
@@ -444806,20 +444872,20 @@
   },
   "k_py_n507": {
     "id": "k_py_n507",
-    "label": "**all**",
+    "label": "__all__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**all**",
+      "__all__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n507",
-      "title": "**all**",
+      "title": "__all__",
       "tabs": [],
       "rootContent": "规定 `from m import *` 导出哪些名字。\n\n```python\n# m.py\n__all__ = ['public_func']\ndef public_func(): ...\ndef _private(): ...\n```"
     }
@@ -444906,40 +444972,40 @@
   },
   "k_py_n512": {
     "id": "k_py_n512",
-    "label": "**name** 与 **main**",
+    "label": "__name__ 与 __main__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**name** 与 **main**",
+      "__name__ 与 __main__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n512",
-      "title": "**name** 与 **main**",
+      "title": "__name__ 与 __main__",
       "tabs": [],
       "rootContent": "直接运行的脚本，`__name__` 是 `'__main__'`；被导入时是模块名。\n\n```python\nif __name__ == '__main__':\n    print('直接运行')\n```"
     }
   },
   "k_py_n513": {
     "id": "k_py_n513",
-    "label": "**file**",
+    "label": "__file__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**file**",
+      "__file__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n513",
-      "title": "**file**",
+      "title": "__file__",
       "tabs": [],
       "rootContent": "模块的文件路径。\n\n```python\nprint(__file__)\n```"
     }
@@ -445126,60 +445192,60 @@
   },
   "k_py_n523": {
     "id": "k_py_n523",
-    "label": "LOAD\\_FAST",
+    "label": "LOAD_FAST",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "LOAD\\_FAST",
+      "LOAD_FAST",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n523",
-      "title": "LOAD\\_FAST",
+      "title": "LOAD_FAST",
       "tabs": [],
       "rootContent": "把局部变量压入求值栈。"
     }
   },
   "k_py_n524": {
     "id": "k_py_n524",
-    "label": "BINARY\\_OP",
+    "label": "BINARY_OP",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "BINARY\\_OP",
+      "BINARY_OP",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n524",
-      "title": "BINARY\\_OP",
+      "title": "BINARY_OP",
       "tabs": [],
       "rootContent": "弹出两个操作数，做二元运算，结果压栈。"
     }
   },
   "k_py_n525": {
     "id": "k_py_n525",
-    "label": "RETURN\\_VALUE",
+    "label": "RETURN_VALUE",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "RETURN\\_VALUE",
+      "RETURN_VALUE",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n525",
-      "title": "RETURN\\_VALUE",
+      "title": "RETURN_VALUE",
       "tabs": [],
       "rootContent": "弹出栈顶，作为函数返回值。"
     }
@@ -445926,20 +445992,20 @@
   },
   "k_py_n563": {
     "id": "k_py_n563",
-    "label": "Py\\_mod\\_gil",
+    "label": "Py_mod_gil",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "Py\\_mod\\_gil",
+      "Py_mod_gil",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n563",
-      "title": "Py\\_mod\\_gil",
+      "title": "Py_mod_gil",
       "tabs": [],
       "rootContent": "扩展用这个槽声明自己能否在没有 GIL 时安全运行。没声明的扩展被导入时，自由线程构建会重新打开 GIL。"
     }
@@ -448606,40 +448672,40 @@
   },
   "k_py_n697": {
     "id": "k_py_n697",
-    "label": "\\[build-system\\]",
+    "label": "[build-system]",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\[build-system\\]",
+      "[build-system]",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n697",
-      "title": "\\[build-system\\]",
+      "title": "[build-system]",
       "tabs": [],
       "rootContent": "声明怎么构建，包括 `requires` 和 `build-backend`。"
     }
   },
   "k_py_n698": {
     "id": "k_py_n698",
-    "label": "\\[project\\]",
+    "label": "[project]",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\[project\\]",
+      "[project]",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n698",
-      "title": "\\[project\\]",
+      "title": "[project]",
       "tabs": [],
       "rootContent": "项目元数据，PEP 621。"
     }
@@ -448766,20 +448832,20 @@
   },
   "k_py_n705": {
     "id": "k_py_n705",
-    "label": "\\[tool.\\*\\]",
+    "label": "[tool.*]",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "\\[tool.\\*\\]",
+      "[tool.*]",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n705",
-      "title": "\\[tool.\\*\\]",
+      "title": "[tool.*]",
       "tabs": [],
       "rootContent": "各工具自己的配置段，如 `[tool.ruff]`。"
     }
@@ -449766,20 +449832,20 @@
   },
   "k_py_n755": {
     "id": "k_py_n755",
-    "label": "**future**",
+    "label": "__future__",
     "role": "plain",
     "dimensions": [
       "python",
       "syntax"
     ],
     "tags": [
-      "**future**",
+      "__future__",
       "python",
       "Python 原概念"
     ],
     "card": {
       "nodeId": "k_py_n755",
-      "title": "**future**",
+      "title": "__future__",
       "tabs": [],
       "rootContent": "提前启用将来版本的行为。\n\n```python\nfrom __future__ import annotations\n```"
     }
@@ -452402,6 +452468,150 @@
       "title": "Python 实现（CPython/PyPy/MicroPython等）、JIT、版本周期、PEP 与分层总结",
       "tabs": [],
       "rootContent": "### Python 实现（CPython/PyPy/MicroPython等）、JIT、版本周期、PEP 与分层总结\n\nPython 知识体系渐进抽象层次节点。"
+    }
+  },
+  "k_1795100465519_lhr2e8": {
+    "id": "k_1795100465519_lhr2e8",
+    "label": "金融",
+    "tags": [
+      "金融"
+    ],
+    "card": {
+      "nodeId": "k_1795100465519_lhr2e8",
+      "title": "金融",
+      "tabs": []
+    }
+  },
+  "k_1795102794083_fb6n6p": {
+    "id": "k_1795102794083_fb6n6p",
+    "label": "插针",
+    "tags": [
+      "插针"
+    ],
+    "card": {
+      "nodeId": "k_1795102794083_fb6n6p",
+      "title": "插针",
+      "tabs": []
+    }
+  },
+  "k_py_x01": {
+    "id": "k_py_x01",
+    "label": "__get__",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "__get__",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x01",
+      "title": "__get__",
+      "tabs": [],
+      "rootContent": "描述符读取协议。访问属性时调用，返回属性值。\n\n```python\nclass Descriptor:\n    def __get__(self, obj, owner=None):\n        return 42\n```"
+    }
+  },
+  "k_py_x02": {
+    "id": "k_py_x02",
+    "label": "__set__",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "__set__",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x02",
+      "title": "__set__",
+      "tabs": [],
+      "rootContent": "描述符写入协议。给属性赋值时调用。\n\n```python\nclass Descriptor:\n    def __set__(self, obj, value):\n        obj._value = value\n```"
+    }
+  },
+  "k_py_x03": {
+    "id": "k_py_x03",
+    "label": "__delete__",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "__delete__",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x03",
+      "title": "__delete__",
+      "tabs": [],
+      "rootContent": "描述符删除协议。删除属性时调用。\n\n```python\nclass Descriptor:\n    def __delete__(self, obj):\n        del obj._value\n```"
+    }
+  },
+  "k_py_x04": {
+    "id": "k_py_x04",
+    "label": "NoneType",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "NoneType",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x04",
+      "title": "NoneType",
+      "tabs": [],
+      "rootContent": "None 的类型；type(None) 返回 NoneType，唯一实例是 None。\n\n```python\nprint(type(None).__name__)  # NoneType\n```"
+    }
+  },
+  "k_py_x05": {
+    "id": "k_py_x05",
+    "label": "仅位置参数分隔符",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "仅位置参数分隔符",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x05",
+      "title": "仅位置参数分隔符",
+      "tabs": [],
+      "rootContent": "函数签名里的 /；左侧参数只能按位置传。\n\n```python\ndef f(x, /):\n    pass\nf(1)    # 正确\nf(x=1)  # TypeError\n```"
+    }
+  },
+  "k_py_x06": {
+    "id": "k_py_x06",
+    "label": "仅关键字参数分隔符",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "仅关键字参数分隔符",
+      "python",
+      "Python 原概念"
+    ],
+    "card": {
+      "nodeId": "k_py_x06",
+      "title": "仅关键字参数分隔符",
+      "tabs": [],
+      "rootContent": "函数签名里的裸 *；右侧参数只能按关键字传。\n\n```python\ndef f(*, x):\n    pass\nf(x=1)  # 正确\nf(1)    # TypeError\n```"
     }
   }
 }

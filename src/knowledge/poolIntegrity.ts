@@ -6,9 +6,12 @@
  * PUT（filePersistence.persistSlice('nodePool', ...)）—— 一旦在池不完整时落盘，
  * 其余几千张卡会被索引条目覆盖抹掉，且不报错（这是最坏的一类 bug：静默丢数据）。
  *
- * 所以纪律是：**落盘前用 assertFullPool 把池证明完整**。它同时是类型收窄
+ * 所以纪律是：**整池 PUT 之前用 assertFullPool 把池证明完整**。它同时是类型收窄
  * （asserts pool is Record<string, KnowledgeNode>），让「不完整就不能序列化」
  * 这件事由编译器兜住，而不是靠人记得。
+ *
+ * 普通编辑不走整池 PUT。索引首屏时由 poolPersistPlan 算出变动节点，
+ * 交给 POST /api/pool-batch 在服务端合并。不要为了保存一张卡去补齐整池。
  */
 import type { KnowledgeNode, NodeExplanation, NodeIndexEntry } from '../types';
 

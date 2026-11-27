@@ -33,6 +33,10 @@ import {
 import { extractSubgraph } from '../knowledge/extractSubgraph';
 import { assertFullPool, cardOf, cardOrEmpty, nodesMissingCard } from '../knowledge/poolIntegrity';
 import {
+  planIncompletePoolPersist,
+  type IncompletePoolWrite,
+} from '../knowledge/poolPersistPlan';
+import {
   clearPersistedAppState,
   exportAppStateJson,
   parseImportedAppState,
@@ -485,6 +489,11 @@ interface GraphState {
 
 /** 正在进行的单节点正文请求：同 id 去重，避免一张卡被并发拉多次 */
 const pendingContent = new Map<string, Promise<void>>();
+/**
+ * 从服务端填进内存的正文对象。
+ * 引用还是这一张时，落盘计划把它当成「加载」而不是「用户改了卡」。
+ */
+const hydratedCards = new Map<string, NodeExplanation>();
 
 /**
  * 首屏：node-index.json + tree-data.json（不拉 node-pool.json）。
@@ -570,6 +579,7 @@ async function hydrateFullPoolFromServer(set: SetGraphState, get: () => GraphSta
     for (const [id, node] of Object.entries(full)) {
       const current = next[id];
       if (current?.card) continue; // 已有正文（可能已改）→ 绝不覆盖
+      hydratedCards.set(id, node.card);
       if (!current) {
         next[id] = { ...node, card: node.card } as NodeIndexEntry;
         filled += 1;
@@ -585,32 +595,36 @@ async function hydrateFullPoolFromServer(set: SetGraphState, get: () => GraphSta
 }
 
 /**
- * 单节点写路径：PUT /api/node?id=（节点级 If-Match + 字段级合并）。
+ * 不完整池的写路径：POST /api/pool-batch。
  *
- * 与整池回写（persist → ensureFullPool → assertFullPool → PUT /api/data?file=node-pool.json）
- * 是**两条并行的路**：这里先把这张卡的改动按字段推上去，让并发场景下别人的卡不受影响；
- * 整池回写仍会跑（它负责真正落盘与 409 冲突检测）。因此这里的失败只提示、不阻断编辑。
+ * 服务端用已经预热的节点池做字段合并，一次写盘。浏览器只上传变动的节点，
+ * 不把其余约两万张卡拉进页面。整池 PUT 仍只留给「池已经完整」的导出快照。
  */
-async function persistNode(nodeId: string, patch: Record<string, unknown>): Promise<void> {
-  if (READ_ONLY_DEPLOYMENT) return;
-  try {
-    const current = await fetch(`/api/node?id=${encodeURIComponent(nodeId)}`, { method: 'HEAD' });
-    const etag = current.headers.get('etag') ?? undefined;
-    const res = await fetch(`/api/node?id=${encodeURIComponent(nodeId)}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(etag ? { 'If-Match': etag } : {}),
-      },
-      body: JSON.stringify(patch),
-    });
-    if (res.status === 409) {
-      const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      console.warn('[node-write] conflict', nodeId, body?.error);
-    }
-  } catch (error) {
-    console.warn('[node-write] failed', nodeId, error);
+async function saveNodeBatch(batch: IncompletePoolWrite): Promise<void> {
+  const res = await fetch('/api/pool-batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      creates: batch.creates,
+      deletes: batch.deletes,
+      patches: batch.patches,
+    }),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `HTTP ${res.status}`);
   }
+}
+
+function persistedView(state: PersistedSlices): PersistedSlices {
+  return {
+    treeData: state.treeData,
+    nodePool: state.nodePool,
+    knowledgeEdges: state.knowledgeEdges,
+    questions: state.questions,
+    evolutionEvents: state.evolutionEvents,
+    versionChains: state.versionChains,
+  };
 }
 /**
  * 落盘用的节点：剥掉索引专属的派生字段（tabCount / hasRoot）。
@@ -657,6 +671,7 @@ type SetGraphState = (
 ) => void;
 
 function applyPersisted(set: SetGraphState, data: PersistedAppState) {
+  hydratedCards.clear();
   set({
     // 整池是否"每张卡都在"由数据本身推导，不靠外部标志：
     // 索引优先装载进来的是无 card 的索引条目，这里必须落到 false，
@@ -736,6 +751,67 @@ export const useGraphStore = create<GraphState>((set, get) => {
     saveRetryTimer = setTimeout(flushPersist, PERSIST_RETRY_DELAY_MS);
   };
 
+  const adoptNodePoolBaselineIfIdle = () => {
+    if (saveTimer !== null || saveRetryTimer !== null || inflightWrites > 0) return;
+    if (!lastSavedSlices) return;
+    lastSavedSlices.nodePool = get().nodePool;
+  };
+
+  const enqueuePersist = (
+    slices: PersistedSlices,
+    fileKeys: readonly PersistedSliceKey[],
+    nodeBatch: IncompletePoolWrite | null,
+    nodePoolSnapshot: PersistedSlices['nodePool'] | null,
+  ) => {
+    const batch = nodeBatch
+      && (nodeBatch.creates.length > 0 || nodeBatch.deletes.length > 0 || nodeBatch.patches.length > 0)
+      ? nodeBatch
+      : null;
+    if (fileKeys.length === 0 && !batch) {
+      if (nodePoolSnapshot && lastSavedSlices) lastSavedSlices.nodePool = nodePoolSnapshot;
+      return;
+    }
+    if (!lastSavedSlices) lastSavedSlices = {};
+    const baseline = lastSavedSlices as Record<PersistedSliceKey, unknown>;
+    for (const key of fileKeys) baseline[key] = slices[key];
+    const fileCount = fileKeys.length;
+    const batchWeight = batch ? 1 : 0;
+    inflightWrites += fileCount + batchWeight;
+    writeChain = writeChain
+      .then(async () => {
+        const failedKeys = fileCount > 0 ? await savePersistedSlices(slices, fileKeys) : [];
+        let batchFailed = false;
+        if (batch) {
+          try {
+            await saveNodeBatch(batch);
+          } catch (error) {
+            batchFailed = true;
+            console.error('Failed to persist node batch', error);
+          }
+        }
+        return { failedKeys, batchFailed };
+      })
+      .then(({ failedKeys, batchFailed }) => {
+        inflightWrites = Math.max(0, inflightWrites - fileCount - batchWeight);
+        if (!batchFailed && nodePoolSnapshot && lastSavedSlices) {
+          lastSavedSlices.nodePool = nodePoolSnapshot;
+        }
+        if (failedKeys.length === 0 && !batchFailed) {
+          saveRetryCount = 0;
+          return;
+        }
+        for (const key of failedKeys) delete lastSavedSlices![key];
+        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
+        schedulePersistRetry();
+      })
+      .catch((error) => {
+        inflightWrites = Math.max(0, inflightWrites - fileCount - batchWeight);
+        console.error('Failed to persist application data files', error);
+        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
+        schedulePersistRetry();
+      });
+  };
+
   const flushPersist = () => {
     if (saveTimer !== null) {
       clearTimeout(saveTimer);
@@ -748,49 +824,35 @@ export const useGraphStore = create<GraphState>((set, get) => {
     // 只读部署（静态托管）：没有 PUT 处理器，排 PUT 只会拿到 404/405 并弹
     // 「保存失败，请检查磁盘」。这里直接不排写——内存编辑照常，落盘一律不试。
     if (READ_ONLY_DEPLOYMENT) return;
-    // 整池回写前的硬前置：首屏是「索引 + 少数按需正文」，不补齐就 PUT 会把其余几千张卡
-    // 写成索引条目（静默丢数据）。补齐是异步的，这里先补齐再落盘；补不齐就宁可不写
-    //（snapshotState 里的 assertFullPool 是最后一道类型门禁）。
-    // 判定直接看池里缺卡的节点数，不看 nodePoolFullyLoaded 标志 —— 标志一旦与数据不一致，
-    // snapshotState 就会在这里同步抛错（未捕获异常），把一次正常编辑变成页面报错。
-    if (nodesMissingCard(get().nodePool).length > 0) {
-      void get().ensureFullPool().then(() => {
-        if (nodesMissingCard(get().nodePool).length > 0) {
-          get().addNotification('正文尚未补齐，已暂缓落盘以避免丢卡', 'warning');
-          return;
-        }
-        flushPersist();
-      });
-      return;
-    }
-    const slices = pickPersistedSlices(snapshotState(get()));
+    // 不在这里补齐整池。首屏是「索引 + 少数按需正文」，为了保存去拉 node-pool.json
+    // 会把约两万张卡常驻在浏览器里。节点变动走 /api/pool-batch；其余切片按引用对比写自己的文件。
+    const state = get();
+    const slices = persistedView(state);
     const dirty = dirtyPersistedSlices(slices, lastSavedSlices)
       .filter((key) => !blockedSlices.has(key));
     if (dirty.length === 0) return;
-    if (!lastSavedSlices) lastSavedSlices = {};
-    const baseline = lastSavedSlices as Record<PersistedSliceKey, unknown>;
-    for (const key of dirty) baseline[key] = slices[key];
-    const scheduled = dirty;
-    inflightWrites += scheduled.length;
-    writeChain = writeChain
-      .then(() => savePersistedSlices(slices, scheduled))
-      .then((failedKeys) => {
-        inflightWrites = Math.max(0, inflightWrites - scheduled.length);
-        if (failedKeys.length === 0) {
-          saveRetryCount = 0;
-          return;
-        }
-        // 失败的切片回滚基线，下一次 persist 会自动重试
-        for (const key of failedKeys) delete lastSavedSlices![key];
-        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
-        schedulePersistRetry();
-      })
-      .catch((error) => {
-        inflightWrites = Math.max(0, inflightWrites - scheduled.length);
-        console.error('Failed to persist application data files', error);
-        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
-        schedulePersistRetry();
-      });
+
+    const fileKeys = dirty.filter((key) => key !== 'nodePool');
+    if (!dirty.includes('nodePool')) {
+      enqueuePersist(slices, fileKeys, null, null);
+      return;
+    }
+
+    const plan = planIncompletePoolPersist(
+      state.nodePool,
+      lastSavedSlices?.nodePool,
+      hydratedCards,
+    );
+    if (plan.blockedIds.length > 0) {
+      get().addNotification('有节点没有正文，未写入节点池，以避免用空卡覆盖正式内容', 'warning');
+    }
+    if (plan.kind === 'clean') {
+      if (!lastSavedSlices) lastSavedSlices = {};
+      lastSavedSlices.nodePool = state.nodePool;
+      enqueuePersist(slices, fileKeys, null, null);
+      return;
+    }
+    enqueuePersist(slices, fileKeys, plan, state.nodePool);
   };
 
   const persist = () => {
@@ -837,11 +899,14 @@ export const useGraphStore = create<GraphState>((set, get) => {
   const hasPendingLocalEdit = (): boolean => {
     if (saveTimer !== null || inflightWrites > 0) return true;
     if (!lastSavedSlices) return false;
-    // 池不完整时不能问"有没有未落盘改动"：snapshotState 里的 assertFullPool 会在
-    // 这里同步抛错（未捕获异常），把一次正常编辑变成整页报错。首屏索引化之后
-    // 池常态就是不完整的，所以这条分支必须先于 snapshotState 短路。
-    if (nodesMissingCard(get().nodePool).length > 0) return true;
-    return dirtyPersistedSlices(pickPersistedSlices(snapshotState(get())), lastSavedSlices).length > 0;
+    // 不调用 snapshotState：池不完整时 assertFullPool 会同步抛错。
+    // 缺正文本身也不是未落盘编辑，否则首屏之后每一次外部文件变化都会被当成冲突。
+    const state = get();
+    const dirty = dirtyPersistedSlices(persistedView(state), lastSavedSlices);
+    if (dirty.length === 0) return false;
+    if (dirty.some((key) => key !== 'nodePool')) return true;
+    const plan = planIncompletePoolPersist(state.nodePool, lastSavedSlices.nodePool, hydratedCards);
+    return plan.kind === 'write' || plan.blockedIds.length > 0;
   };
 
   /** 把外部修改的切片并入 store：只替换目标切片，不重置用户当前选中状态。 */
@@ -1016,6 +1081,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         try {
           if (READ_ONLY_DEPLOYMENT) {
             await hydrateFullPoolFromServer(set, get);
+            adoptNodePoolBaselineIfIdle();
           } else {
             const res = await fetch(`/api/node?id=${encodeURIComponent(nodeId)}`);
             if (res.status === 404) {
@@ -1024,6 +1090,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
             }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const node = (await res.json()) as KnowledgeNode;
+            hydratedCards.set(nodeId, node.card);
             set((state) => {
               const current = state.nodePool[nodeId];
               const { nodeContentStatus, [nodeId]: _drop, ...restStatus } = state.nodeContentStatus;
@@ -1043,6 +1110,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
                 nodeContentVersion: state.nodeContentVersion + 1,
               };
             });
+            adoptNodePoolBaselineIfIdle();
           }
         } catch (error) {
           set((state) => ({ nodeContentStatus: { ...state.nodeContentStatus, [nodeId]: 'error' } }));
@@ -1071,6 +1139,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         await Promise.all(missing.map((id) => get().ensureNodeContent(id)));
       } else {
         await hydrateFullPoolFromServer(set, get);
+        adoptNodePoolBaselineIfIdle();
       }
       const stillMissing = nodesMissingCard(get().nodePool);
       set({ nodePoolFullyLoaded: stillMissing.length === 0 });
@@ -1815,9 +1884,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
         },
       };
       set({ nodePool });
-      // 单节点写路径：先把这一张卡按字段 PUT 上去（节点级 ETag）。
-      // 整池回写仍由 persist() 负责 —— 那里有 ensureFullPool + assertFullPool 两道门禁。
-      void persistNode(knowledgeId, { card: { ...card, title: label } });
+      // 防抖后由 flushPersist 走 /api/pool-batch，只提交这张卡的字段。
+      // 不在这里再打一次单节点 PUT，避免同一次编辑把节点池文件重写两遍。
       persist();
     },
 
@@ -2332,14 +2400,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const nodePool = { ...state.nodePool };
       if (treeNode.nodeRef && nodePool[treeNode.nodeRef]) {
         const kNode = nodePool[treeNode.nodeRef];
-        nodePool[treeNode.nodeRef] = {
-          ...kNode,
-          label: trimmed,
-          card: {
-            ...cardOrEmpty(kNode),
-            title: trimmed,
-          },
-        };
+        // 正文还没加载时不要造一张空卡。空卡写回会盖掉真源里的正文。
+        const nextNode: NodeIndexEntry = { ...kNode, label: trimmed };
+        if (kNode.card) nextNode.card = { ...kNode.card, title: trimmed };
+        nodePool[treeNode.nodeRef] = nextNode;
       }
       set({ treeData, nodePool });
       persist();

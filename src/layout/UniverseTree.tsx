@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect, useRef, memo, CSSProperties, ReactNode } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef, memo, useSyncExternalStore, CSSProperties, ReactNode } from 'react';
 import { useGraphStore } from '../store/useGraph';
 import { useDebouncedValue } from '../components/useProgressiveRender';
 import { QUESTION_DRAG_TYPE } from '../knowledge/questionLink';
@@ -97,11 +97,56 @@ function ContextMenu({
   );
 }
 
+/* ── 选中状态的细粒度订阅 ─────────────────────────────────────────────
+ *
+ * `selectedTreeIds` 每次选择都会变成一个新 Set。直接把它当 prop 传给每个
+ * `TreeItem` 会让 6,000 行全部重渲染（实测选中一次 449ms）。但也不能简单让
+ * memo 忽略它 —— 父节点一旦跳过渲染，就不会把新 Set 传给子树，深层节点永远
+ * 收不到更新。
+ *
+ * 折中方案：把「是否选中」做成外部 store，每个节点自己订阅自己那一位。
+ * 选择变化时只有选中态真的变了的节点重渲染，层级传播不再需要。
+ */
+interface TreeSelectionStore {
+  isSelected: (treeId: string) => boolean;
+  subscribe: (listener: () => void) => () => void;
+  setSelected: (treeIds: Iterable<string>) => void;
+}
+
+function createTreeSelectionStore(initial: Iterable<string>): TreeSelectionStore {
+  let selected = new Set(initial);
+  const listeners = new Set<() => void>();
+  return {
+    isSelected: (treeId) => selected.has(treeId),
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    setSelected: (treeIds) => {
+      const next = new Set(treeIds);
+      if (next.size === selected.size) {
+        let identical = true;
+        for (const id of next) {
+          if (!selected.has(id)) {
+            identical = false;
+            break;
+          }
+        }
+        if (identical) return;
+      }
+      selected = next;
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
 /* ---- Recursive Tree Item ---- */
 const TreeItem = memo(({
   node,
   level = 0,
-  selectedTreeIds,
+  selectionStore,
   cursorId,
   onRegisterToggle,
   onSelect,
@@ -124,7 +169,7 @@ const TreeItem = memo(({
 }: {
   node: TreeNode;
   level?: number;
-  selectedTreeIds: ReadonlySet<string>;
+  selectionStore: TreeSelectionStore;
   /** 键盘光标行 id（↑↓ 移动的高亮，与「已选中」是两回事：不改数据、不切视图）；
    *  不在本子树的节点收到 null，因此 memo 不会整树重渲染 */
   cursorId: string | null;
@@ -168,7 +213,10 @@ const TreeItem = memo(({
   // 拖问题卡到本目录项：直接改问题归属（树节点 memo 内自订阅，避免整树感知问题数据）
   const moveQuestionToNode = useGraphStore((s) => s.moveQuestionToNode);
   const addNotification = useGraphStore((s) => s.addNotification);
-  const isBulkSelected = selectedTreeIds.has(node.id);
+  const isBulkSelected = useSyncExternalStore(
+    selectionStore.subscribe,
+    () => selectionStore.isSelected(node.id),
+  );
   const isSearchMatch = !!(searchQuery && node.name.toLowerCase().includes(searchQuery.toLowerCase()));
   // ★ 搜索激活时，命中项的**祖先路径**强制展开（派生，不是 setState）：
   //   折叠态不挂载子树，祖先不展开则命中项在 DOM 里根本不存在 ⇒ 搜索「什么都看不到」。
@@ -362,7 +410,7 @@ const TreeItem = memo(({
 
   const renderChild = (child: TreeNode) => (
     <TreeItem key={child.id} node={child} level={level + 1}
-      selectedTreeIds={selectedTreeIds}
+      selectionStore={selectionStore}
       cursorId={childCursorId}
       onRegisterToggle={onRegisterToggle}
       onSelect={onSelect}
@@ -729,7 +777,11 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
     () => normalizeSelectedTreeIds(treeData, [...selectedTreeNodeIds]),
     [selectedTreeNodeIds, treeData],
   );
-  const selectedTreeIdSet = useMemo(() => new Set(selectedTreeIds), [selectedTreeIds]);
+  // 选中态走外部 store 细粒度订阅（见文件上方 TreeSelectionStore 的说明）。
+  const selectionStore = useMemo(() => createTreeSelectionStore(selectedTreeIds), []);
+  useEffect(() => {
+    selectionStore.setSelected(selectedTreeIds);
+  }, [selectionStore, selectedTreeIds]);
   const selectedTreeCount = selectedTreeIds.length;
 
   useEffect(() => {
@@ -1328,7 +1380,7 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
         onPointerDown={handleTreePointerDown}
       >
         <TreeItem node={filteredTree} level={0}
-          selectedTreeIds={selectedTreeIdSet}
+          selectionStore={selectionStore}
           cursorId={cursorTreeNodeId}
           onRegisterToggle={registerTreeToggle}
           onSelect={handleSelect}

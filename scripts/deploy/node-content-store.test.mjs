@@ -120,3 +120,68 @@ test('节点总数在多次 PUT 后不变（绝不因写路径丢卡）', async 
     assert.equal(Object.keys(onDisk).length, 2);
   });
 });
+
+test('applyBatch 只改传入字段，另一张卡保持原样', async () => {
+  await withStore(SEED, async ({ store, poolFile }) => {
+    const result = await store.applyBatch({
+      patches: [{ id: 'a', patch: { label: 'A2', tabCount: 9 } }],
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.skipped, false);
+    const onDisk = JSON.parse(await fs.readFile(poolFile, 'utf8'));
+    assert.equal(onDisk.a.label, 'A2');
+    assert.equal(onDisk.a.tabCount, undefined);
+    assert.deepEqual(onDisk.a.card, SEED.a.card);
+    assert.deepEqual(onDisk.b, SEED.b);
+  });
+});
+
+test('applyBatch 拒绝没有正文的新建，并且不写盘', async () => {
+  await withStore(SEED, async ({ store, poolFile }) => {
+    const before = await fs.readFile(poolFile, 'utf8');
+    const result = await store.applyBatch({ creates: [{ id: 'c', label: 'C' }] });
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'invalid_create');
+    assert.equal(await fs.readFile(poolFile, 'utf8'), before);
+  });
+});
+
+test('applyBatch 删除、新建、补丁合成一次写盘', async () => {
+  await withStore(SEED, async ({ store, poolFile }) => {
+    const created = { id: 'c', label: 'C', card: { nodeId: 'c', title: 'C', rootContent: 'c', tabs: [] } };
+    const result = await store.applyBatch({
+      deletes: ['b'],
+      creates: [created],
+      patches: [{ id: 'a', patch: { label: 'A2' } }],
+    });
+    assert.equal(result.ok, true);
+    const onDisk = JSON.parse(await fs.readFile(poolFile, 'utf8'));
+    assert.deepEqual(Object.keys(onDisk).sort(), ['a', 'c']);
+    assert.equal(onDisk.a.label, 'A2');
+    assert.equal(onDisk.a.card.rootContent, 'root-a');
+    assert.equal(onDisk.c.label, 'C');
+    const again = await store.get('a');
+    assert.equal(again.node.label, 'A2');
+  });
+});
+
+test('applyBatch 内容没变时不重写文件', async () => {
+  await withStore(SEED, async ({ store, poolFile }) => {
+    const before = await fs.stat(poolFile);
+    const result = await store.applyBatch({ patches: [{ id: 'a', patch: { label: 'A' } }] });
+    assert.equal(result.ok, true);
+    assert.equal(result.skipped, true);
+    const after = await fs.stat(poolFile);
+    assert.equal(after.mtimeMs, before.mtimeMs);
+  });
+});
+
+test('applyBatch 补丁指向不存在的节点时不写盘', async () => {
+  await withStore(SEED, async ({ store, poolFile }) => {
+    const before = await fs.readFile(poolFile, 'utf8');
+    const result = await store.applyBatch({ patches: [{ id: 'missing', patch: { label: 'x' } }] });
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'not_found');
+    assert.equal(await fs.readFile(poolFile, 'utf8'), before);
+  });
+});

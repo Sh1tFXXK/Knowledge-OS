@@ -112,9 +112,12 @@ CDN 侧最多可能滞后 5 分钟；提交后若发现线上数据陈旧，等�
 | 语言 | TypeScript |
 | 状态管理 | Zustand 5（单一 store，单向数据流） |
 | 构建工具 | Vite 8 |
+| 后端 | Rust（axum + tokio，`server/`；数据读写、节点正文、pool-batch、SSE、静态托管） |
 | 图形 | mermaid（机制图、关系图渲染） |
 | 文档解析 | mammoth、pdf-parse、turndown、jsdom、@mozilla/readability |
 | 图标 | lucide-react |
+
+后端有两套等价实现：`npm run dev` 仍用 Vite 中间件（Node）；`server/` 提供 Rust 版本，`npm run rust:build && npm run rust:start` 后由单一进程同时伺服 `dist/` 与 `/api/*`。开发时可用 `KNOWLEDGE_OS_BACKEND=http://127.0.0.1:8787 npm run dev` 把 `/api` 代理到 Rust 服务器并保留 Vite HMR。端点契约、配置项与迁移状态见 `server/README.md`。
 
 ## 6. 目录结构
 

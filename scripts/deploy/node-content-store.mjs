@@ -117,6 +117,73 @@ export function createNodeContentStore({ poolFile, writePool = createAtomicPoolW
       return { ok: true, etag: `"${etagOf(saved)}"`, node: saved };
     },
 
+    /**
+     * 把一批节点变更合成一次写盘。
+     *
+     * 客户端首屏只有索引。普通编辑若先把整池拉进浏览器再 PUT node-pool.json，
+     * 两万张卡会常驻在页面里。这里由已经预热的服务端池就地合并，浏览器只上传
+     * 变动的节点。空批次、以及重试时内容已经一致的批次，不重写文件。
+     *
+     * @param {{ creates?: any[], deletes?: string[], patches?: { id: string, patch: Record<string, unknown> }[] }} ops
+     */
+    async applyBatch(ops) {
+      const creates = Array.isArray(ops?.creates) ? ops.creates : [];
+      const deletes = Array.isArray(ops?.deletes) ? ops.deletes : [];
+      const patches = Array.isArray(ops?.patches) ? ops.patches : [];
+      if (creates.length === 0 && deletes.length === 0 && patches.length === 0) {
+        return { ok: true, skipped: true };
+      }
+      for (const node of creates) {
+        if (!node || typeof node.id !== 'string' || node.card == null) {
+          return { ok: false, reason: 'invalid_create', id: node?.id };
+        }
+      }
+      const current = await ensurePool();
+      const next = { ...current };
+      let changed = false;
+      for (const id of deletes) {
+        if (typeof id !== 'string' || next[id] === undefined) continue;
+        delete next[id];
+        changed = true;
+      }
+      for (const node of creates) {
+        const { tabCount: _tabCount, hasRoot: _hasRoot, ...rest } = node;
+        const prev = next[node.id];
+        if (prev && JSON.stringify(prev) === JSON.stringify(rest)) continue;
+        next[node.id] = rest;
+        changed = true;
+      }
+      for (const item of patches) {
+        if (!item || typeof item.id !== 'string') {
+          return { ok: false, reason: 'invalid_patch', id: item?.id };
+        }
+        const base = next[item.id];
+        if (!base) return { ok: false, reason: 'not_found', id: item.id };
+        const patch = { ...(item.patch ?? {}) };
+        delete patch.tabCount;
+        delete patch.hasRoot;
+        if (Object.prototype.hasOwnProperty.call(patch, 'card') && patch.card == null) {
+          delete patch.card;
+        }
+        const merged = { ...base, ...patch };
+        if (JSON.stringify(base) === JSON.stringify(merged)) continue;
+        next[item.id] = merged;
+        changed = true;
+      }
+      if (!changed) return { ok: true, skipped: true };
+      await writePool(next);
+      // 写完直接沿用这份对象，避免每次保存都把整池再 JSON.parse 一遍。
+      try {
+        const stat = await fs.stat(poolFile);
+        pool = next;
+        poolMtimeMs = stat.mtimeMs;
+      } catch {
+        pool = null;
+        poolMtimeMs = -1;
+      }
+      return { ok: true, skipped: false };
+    },
+
     /** 丢弃缓存（测试用；生产靠 mtime 自动失效 + put 后显式失效） */
     invalidate() {
       pool = null;

@@ -1,10 +1,11 @@
+import { memo, useMemo } from 'react';
 import {
   KnowledgeReferencePartKind,
   splitKnowledgeReferences,
   type KnowledgeReference,
 } from '../../knowledge/nodeReferences';
 
-export default function KnowledgeReferenceText({
+function KnowledgeReferenceText({
   text,
   references,
   onOpenReference,
@@ -13,9 +14,14 @@ export default function KnowledgeReferenceText({
   references: readonly KnowledgeReference[];
   onOpenReference?: (nodeId: string) => void;
 }) {
+  // 一张卡有几十个文本节点，每个都跑一遍整池词条匹配；没有缓存时任何重渲染
+  // 都会把 1 秒级的工作重付一遍。references 由 collectKnowledgeReferencesCached
+  // 保证同一引用，这里按 (文本, 引用表) 记忆即可。
+  const parts = useMemo(() => splitKnowledgeReferences(text, references), [text, references]);
+
   return (
     <>
-      {splitKnowledgeReferences(text, references).map((part, index) => {
+      {parts.map((part, index) => {
         if (part.kind === KnowledgeReferencePartKind.Text) {
           return <span key={`text-${index}`}>{part.text}</span>;
         }
@@ -43,3 +49,5 @@ export default function KnowledgeReferenceText({
     </>
   );
 }
+
+export default memo(KnowledgeReferenceText);

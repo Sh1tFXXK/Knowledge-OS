@@ -10,6 +10,10 @@
     "typecheck": "tsc --noEmit",
     "import:jdk-collections": "node scripts/import/lib/import-jdk-collections.mjs",
     "test": "node --experimental-transform-types --test",
+    "rust:check": "cargo fmt --manifest-path server/Cargo.toml -- --check && cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings",
+    "rust:test": "cargo test --manifest-path server/Cargo.toml",
+    "rust:build": "cargo build --release --manifest-path server/Cargo.toml",
+    "rust:start": "cargo run --release --manifest-path server/Cargo.toml",
     "smoke:data-api": "node scripts/smoke-data-api.mjs",
     "vercel-build": "node scripts/deploy/vercel-build.mjs",
     "deploy:data": "node scripts/copy-deploy-data.mjs"

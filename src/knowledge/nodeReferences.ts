@@ -1,5 +1,5 @@
 ﻿import type { NodeIndexEntry } from '../types';
-import { nodeMetaSignature } from './poolMeta';
+import { nodeMetaSignature, nodePoolSortedByLabel } from './poolMeta';
 
 export interface KnowledgeReference {
   nodeId: string;
@@ -31,62 +31,194 @@ export type KnowledgeReferencePart =
   | KnowledgeReferenceTextPart
   | KnowledgeReferenceNodePart;
 
+// 预编译的正则：这些判断在匹配内层循环里会执行几十万次。
+const ASCII_WORD_CHARACTER = /^[A-Za-z0-9_]$/;
+
 function isAsciiWordCharacter(value: string | undefined): boolean {
-  return value !== undefined && /[A-Za-z0-9_]/.test(value);
+  return value !== undefined && ASCII_WORD_CHARACTER.test(value);
 }
 
-function containsHanCharacter(value: string): boolean {
-  return /[\u3400-\u9fff]/.test(value);
-}
+const HAN_CHARACTER = /^[\u3400-\u9fff]$/;
+const HAN_CHARACTER_ANY = /[\u3400-\u9fff]/;
+const COMPOUND_JOINER = /^[级式型类层端侧间内外前后上下中性化态域]+$/;
 
 function isHanCharacter(value: string | undefined): boolean {
-  return value !== undefined && /[\u3400-\u9fff]/.test(value);
+  return value !== undefined && HAN_CHARACTER.test(value);
 }
 
 function isCompoundJoiner(value: string): boolean {
-  return /^[级式型类层端侧间内外前后上下中性化态域]+$/.test(value);
+  return COMPOUND_JOINER.test(value);
 }
+
+/** 单个 Intl.Segmenter 可复用（无状态），避免每个文本块都重新构造。 */
+const WORD_SEGMENTER = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 
 function collectWordBoundaries(text: string): ReadonlySet<number> {
   const boundaries = new Set<number>([0, text.length]);
-  const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
-  for (const segment of segmenter.segment(text)) {
+  for (const segment of WORD_SEGMENTER.segment(text)) {
     boundaries.add(segment.index);
     boundaries.add(segment.index + segment.segment.length);
   }
   return boundaries;
 }
 
+/**
+ * 引用词条的预计算字段。
+ *
+ * 之前每个候选都在内层循环里重新 `toLocaleLowerCase()` / `Array.from(label)` /
+ * 跑汉字正则；一张卡会走到几十万次。这些值只与 label 有关，建索引时算一次。
+ */
+interface ReferenceIndexEntry {
+  reference: KnowledgeReference;
+  normalizedLabel: string;
+  firstCharacter: string | undefined;
+  lastCharacter: string | undefined;
+  /** 按 code point 计的长度（与 `Array.from(label).length` 一致） */
+  codePointLength: number;
+  containsHan: boolean;
+}
+
+function createReferenceIndexEntry(reference: KnowledgeReference): ReferenceIndexEntry {
+  const label = reference.label;
+  return {
+    reference,
+    normalizedLabel: label.toLocaleLowerCase(),
+    firstCharacter: label[0],
+    lastCharacter: label[label.length - 1],
+    codePointLength: Array.from(label).length,
+    containsHan: HAN_CHARACTER_ANY.test(label),
+  };
+}
+
 function hasValidBoundaries(
   text: string,
   start: number,
-  label: string,
-  wordBoundaries: ReadonlySet<number>,
+  entry: ReferenceIndexEntry,
+  getWordBoundaries: () => ReadonlySet<number>,
 ): boolean {
-  const first = label[0];
-  const last = label[label.length - 1];
+  const labelLength = entry.reference.label.length;
   const before = start > 0 ? text[start - 1] : undefined;
-  const after = text[start + label.length];
+  const after = text[start + labelLength];
 
-  if (isAsciiWordCharacter(first) && isAsciiWordCharacter(before)) return false;
-  if (isAsciiWordCharacter(last) && isAsciiWordCharacter(after)) return false;
+  if (isAsciiWordCharacter(entry.firstCharacter) && isAsciiWordCharacter(before)) return false;
+  if (isAsciiWordCharacter(entry.lastCharacter) && isAsciiWordCharacter(after)) return false;
   if (
-    Array.from(label).length === 1
-    && containsHanCharacter(label)
+    entry.codePointLength === 1
+    && entry.containsHan
     && (isHanCharacter(before) || isHanCharacter(after))
   ) {
     return false;
   }
-  if (
-    containsHanCharacter(label)
-    && (!wordBoundaries.has(start) || !wordBoundaries.has(start + label.length))
-  ) {
-    return false;
+  if (entry.containsHan) {
+    const wordBoundaries = getWordBoundaries();
+    if (!wordBoundaries.has(start) || !wordBoundaries.has(start + labelLength)) {
+      return false;
+    }
   }
   return true;
 }
 
-function knowledgeReferenceTerms(label: string): string[] {
+/**
+ * 「首字符/前两字符 → 引用」索引。挂在 `references` 数组的**引用身份**上缓存：
+ * 上游 `collectKnowledgeReferencesCached` 在 id/label 不变时返回同一个数组，
+ * 因此整池 1.9 万条引用只需要建一次索引。
+ *
+ * 为什么按前两个字分组：19,036 条引用里单首字母桶最大 1,915 条（`r`/`i`），
+ * 原实现每个不匹配的位置都要扫完整个桶；两字符前缀把典型桶压到几十条。
+ */
+interface ReferenceIndex {
+  /** 单字词条（长度 1），按该字索引 */
+  bySingleCharacter: Map<string, ReferenceIndexEntry[]>;
+  /** 多字词条（长度 >= 2），按前两个字索引 */
+  byTwoCharacterPrefix: Map<string, ReferenceIndexEntry[]>;
+}
+
+const EMPTY_REFERENCE_INDEX: ReferenceIndex = {
+  bySingleCharacter: new Map(),
+  byTwoCharacterPrefix: new Map(),
+};
+
+const referenceIndexCache = new WeakMap<readonly KnowledgeReference[], ReferenceIndex>();
+
+function buildReferenceIndex(references: readonly KnowledgeReference[]): ReferenceIndex {
+  const index: ReferenceIndex = {
+    bySingleCharacter: new Map(),
+    byTwoCharacterPrefix: new Map(),
+  };
+  for (const reference of references) {
+    const entry = createReferenceIndexEntry(reference);
+    if (!entry.normalizedLabel) continue;
+    const isSingleCharacter = entry.normalizedLabel.length === 1;
+    const buckets = isSingleCharacter ? index.bySingleCharacter : index.byTwoCharacterPrefix;
+    const key = isSingleCharacter
+      ? entry.normalizedLabel
+      : entry.normalizedLabel.slice(0, 2);
+    // push 而不是 `[...bucket, entry]`：后者在同一个首字母桶上是 O(k^2) 拷贝，
+    // 19k 引用里最大的桶近 2000 条，单次建索引就要几百毫秒。
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(entry);
+    else buckets.set(key, [entry]);
+  }
+  return index;
+}
+
+function referenceIndexFor(references: readonly KnowledgeReference[]): ReferenceIndex {
+  if (references.length === 0) return EMPTY_REFERENCE_INDEX;
+  const cached = referenceIndexCache.get(references);
+  if (cached) return cached;
+  const built = buildReferenceIndex(references);
+  referenceIndexCache.set(references, built);
+  return built;
+}
+
+function findReferenceAt(
+  normalizedText: string,
+  text: string,
+  cursor: number,
+  index: ReferenceIndex,
+  getWordBoundaries: () => ReadonlySet<number>,
+): ReferenceIndexEntry | null {
+  // 多字词条优先：它们一定比单字词条长，与原实现「按长度降序取首个命中」等价。
+  const prefixBucket = index.byTwoCharacterPrefix.get(
+    normalizedText.slice(cursor, cursor + 2),
+  );
+  if (prefixBucket) {
+    for (const entry of prefixBucket) {
+      if (
+        normalizedText.startsWith(entry.normalizedLabel, cursor)
+        && hasValidBoundaries(text, cursor, entry, getWordBoundaries)
+      ) {
+        return entry;
+      }
+    }
+  }
+  const singleBucket = index.bySingleCharacter.get(normalizedText[cursor]);
+  if (singleBucket) {
+    for (const entry of singleBucket) {
+      if (
+        normalizedText.startsWith(entry.normalizedLabel, cursor)
+        && hasValidBoundaries(text, cursor, entry, getWordBoundaries)
+      ) {
+        return entry;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 词条拆分的缓存：`knowledgeReferenceTerms` 只依赖 label 字符串本身。
+ *
+ * 选中节点会改变 `excludedNodeIds`，`collectKnowledgeReferencesCached` 因此必须
+ * 重建整张引用表（不能复用上次结果）；重建里「两万节点的词条拆分 + 中文排序」
+ * 是纯重复劳动 —— 同一个 label 每次拆出同样的词条。实测这一步占重建的一半以上。
+ */
+const REFERENCE_TERMS_CACHE = new Map<string, readonly string[]>();
+
+function knowledgeReferenceTerms(label: string): readonly string[] {
+  const cached = REFERENCE_TERMS_CACHE.get(label);
+  if (cached) return cached;
+
   const terms = new Set<string>();
   const addTerm = (value: string) => {
     const term = value.trim();
@@ -103,9 +235,11 @@ function knowledgeReferenceTerms(label: string): string[] {
     }
   }
 
-  return Array.from(terms).sort((left, right) =>
+  const sorted = Array.from(terms).sort((left, right) =>
     right.length - left.length || left.localeCompare(right, 'zh-CN'),
   );
+  REFERENCE_TERMS_CACHE.set(label, sorted);
+  return sorted;
 }
 
 export function collectKnowledgeReferences(
@@ -114,10 +248,9 @@ export function collectKnowledgeReferences(
 ): KnowledgeReference[] {
   const referencesByLabel = new Map<string, KnowledgeReference>();
 
-  const nodes = Object.values(nodePool).sort((left, right) =>
-    left.label.localeCompare(right.label, 'zh-CN') || left.id.localeCompare(right.id),
-  );
-  for (const node of nodes) {
+  // 全池按 label 排序的结果按签名缓存（./poolMeta）：选中节点时池引用与签名都不变，
+  // 两万节点的中文 localeCompare 排序不必每次重付。
+  for (const node of nodePoolSortedByLabel(nodePool)) {
     const protectedTitle = excludedNodeIds.has(node.id);
     for (const label of knowledgeReferenceTerms(node.label)) {
       const normalizedLabel = label.toLocaleLowerCase();
@@ -156,7 +289,7 @@ export function collectKnowledgeReferences(
  * 于是所有以 nodePool 为依赖的 useMemo 全部失效重算：每点开一张卡就把这几十毫秒
  * 重付一次，表现为「正文已经取回来了，界面却还卡着」。
  *
- * 这里用 nodeMetaSignature（id + label 的纯字符串拼接，见 ./poolMeta）做短路：
+ * 这里用 nodeMetaSignature（id + label 的哈希，见 ./poolMeta）做短路：
  * 签名不变即返回**同一个数组引用**，下游 memo 与渲染也一并免于失效。
  *
  * 注意：改变 id / label 的操作会改变签名，缓存自动失效；改 tags 或正文不影响本函数
@@ -191,33 +324,23 @@ export function splitKnowledgeReferences(
   }
 
   const normalizedText = text.toLocaleLowerCase();
-  const wordBoundaries = collectWordBoundaries(text);
-  const referencesByFirstCharacter = new Map<string, KnowledgeReference[]>();
-  for (const reference of references) {
-    const firstCharacter = reference.label[0]?.toLocaleLowerCase();
-    if (!firstCharacter) continue;
-    referencesByFirstCharacter.set(firstCharacter, [
-      ...(referencesByFirstCharacter.get(firstCharacter) ?? []),
-      reference,
-    ]);
-  }
+  const index = referenceIndexFor(references);
+  // 词边界只在真的遇到汉字词条时才切：英文/代码块不再为 Intl.Segmenter 付代价。
+  let wordBoundaries: ReadonlySet<number> | null = null;
+  const getWordBoundaries = () => (wordBoundaries ??= collectWordBoundaries(text));
+
   const parts: KnowledgeReferencePart[] = [];
   let textStart = 0;
   let cursor = 0;
 
   while (cursor < text.length) {
-    const candidates = referencesByFirstCharacter.get(normalizedText[cursor]) ?? [];
-    const reference = candidates.find(({ label }) => {
-      const normalizedLabel = label.toLocaleLowerCase();
-      return normalizedText.startsWith(normalizedLabel, cursor)
-        && hasValidBoundaries(text, cursor, label, wordBoundaries);
-    });
-
-    if (!reference) {
+    const match = findReferenceAt(normalizedText, text, cursor, index, getWordBoundaries);
+    if (!match) {
       cursor += 1;
       continue;
     }
 
+    const reference = match.reference;
     if (cursor > textStart) {
       parts.push({
         kind: KnowledgeReferencePartKind.Text,
