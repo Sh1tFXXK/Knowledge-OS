@@ -26,107 +26,32 @@ import {
   Pencil,
 } from 'lucide-react';
 import { useGraphStore } from '../store/useGraph';
-
-export interface BlockItem {
-  id: string;
-  nodeId?: string;
-  label: string;
-  desc?: string;
-  kind?: string;
-  color: string;
-  x: number;
-  y: number;
-  isContainer?: boolean;
-  parentId?: string | null;
-  childrenIds?: string[];
-}
-
-export interface BlockConnection {
-  id: string;
-  sourceBlockId: string;
-  targetBlockId: string;
-  label: string;
-  color?: string;
-}
+import {
+  buildConceptBlocksSave,
+  CONCEPT_BLOCKS_DEFAULTS_VERSION,
+  CONCEPT_BLOCKS_STORAGE_KEY,
+  estimateBlockWidth,
+  isDescendantOrSelf,
+  loadConceptBlocksSaveFromStorage,
+  type BlockConnection,
+  type BlockItem,
+} from '../knowledge/conceptBlocks';
 
 import {
   PYTHON_CORE_ONTOLOGY_BLOCKS,
   PYTHON_CORE_ONTOLOGY_CONNECTIONS,
 } from './pythonOntologyData';
 
-const STORAGE_KEY = 'knowledge_os_concept_blocks_v27';
-// 默认积木版本：老存档缺的新默认块，在首次加载时补进来
-const DEFAULTS_VERSION = 15;
-const DEPRECATED_BLOCK_IDS = new Set([
-  'lex_token_tuple',
-  'dim_lexeme_props',
-  'lex_fixed',
-  'lex_dynamic',
-  'lex_significant',
-  'domain_oop',
-  'lex_trivia',
-]);
-const DEPRECATED_CONN_IDS = new Set([
-  'conn_lex_lexeme_to_tuple',
-  'conn_lex_tokens_to_tuple',
-  'conn_lex_tuple_to_symbol_table',
-  'conn_lex_cat_to_tokens',
-  'conn_token_to_type_int',
-  'conn_token_to_type_float',
-  'conn_token_to_type_str',
-  'conn_token_to_type_bool',
-  'conn_cat_token_op_add',
-  'conn_cat_token_op_dot',
-  'conn_cat_token_name',
-  'conn_token_to_keywords',
-  'conn_lex_tokens_to_literal',
-  'conn_lex_tokens_to_operator',
-  'conn_lex_tokens_to_delimiter',
-  'conn_lex_lexeme_to_dim_props',
-  'conn_tok_cat_to_name',
-  'conn_tok_cat_to_number',
-  'conn_tok_cat_to_string',
-  'conn_tok_cat_to_op',
-  'conn_tok_cat_to_newline',
-  'conn_tok_cat_to_indent',
-  'conn_tok_cat_to_dedent',
-  'conn_tok_cat_to_endmarker',
-  'conn_domain_oop_datamodel',
-  'conn_domain_oop_builtins',
-  'conn_lex_lexeme_to_trivia',
-  'conn_oop_inheritance_mro',
-]);
-
-// 递归检查 targetId 是否为 parentId 的自身或后代（防止嵌套闭环）
-function isDescendantOrSelf(blocks: BlockItem[], parentId: string, targetId: string): boolean {
-  if (parentId === targetId) return true;
-  const parent = blocks.find((b) => b.id === parentId);
-  if (!parent || !parent.childrenIds) return false;
-  for (const childId of parent.childrenIds) {
-    if (isDescendantOrSelf(blocks, childId, targetId)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-// 动态获取积木卡片宽度（优先读取已挂载 DOM 的真实宽度，使端口严丝合缝贴合文字长度）
-export function getBlockWidth(block: BlockItem, isContainer: boolean = false): number {
+// 动态获取积木卡片宽度（优先读取已挂载 DOM 的真实宽度，使端口严丝合缝贴合文字长度；
+// 无 DOM 时回落到纯估算，实现与迁移语义都在 knowledge/conceptBlocks.ts）
+function getBlockWidth(block: BlockItem, isContainer: boolean = false): number {
   if (typeof document !== 'undefined') {
     const el = document.getElementById(`block-${block.id}`);
     if (el && el.offsetWidth > 0) {
       return el.offsetWidth;
     }
   }
-  if (isContainer || block.isContainer || (block.childrenIds && block.childrenIds.length > 0)) {
-    return 220;
-  }
-  let textW = 0;
-  for (const ch of block.label || '') {
-    textW += ch.charCodeAt(0) <= 127 ? 6.2 : 10.5;
-  }
-  const pad = block.id.startsWith('cat_') || block.id.startsWith('domain_') ? 20 : 16;
-  return Math.max(28, Math.min(260, Math.round(textW + pad)));
+  return estimateBlockWidth(block, isContainer);
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -529,83 +454,16 @@ export default function ConceptBlocksWorkspace() {
   const openCard = useGraphStore((s) => s.openCard);
   const addNotification = useGraphStore((s) => s.addNotification);
 
-  // 积木与连线状态
-  const [blocks, setBlocks] = useState<BlockItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.blocks)) {
-          // 旧存档里的默认积木没有 nodeId，按 id 从默认数据回填，保留用户布局
-          const defaultsById = new Map(DEFAULT_PYTHON_BLOCKS.map((b) => [b.id, b]));
-          const savedIds = new Set(parsed.blocks.map((b: BlockItem) => b.id));
-          const withNodeIds = parsed.blocks.map((b: BlockItem) => {
-            if (b.nodeId) return b;
-            const def = defaultsById.get(b.id);
-            return def?.nodeId ? { ...b, nodeId: def.nodeId } : b;
-          });
-          if (parsed.defaultsVersion !== DEFAULTS_VERSION) {
-            const cleaned = withNodeIds
-              .filter((b: BlockItem) => !DEPRECATED_BLOCK_IDS.has(b.id))
-              .map((b: BlockItem) => {
-                const def = defaultsById.get(b.id);
-                if (!def) return b;
-                return {
-                  ...b,
-                  label: def.label,
-                  desc: def.desc,
-                  x: def.x,
-                  y: def.y,
-                  isContainer: def.isContainer,
-                  parentId: def.parentId ?? null,
-                  childrenIds: def.childrenIds,
-                };
-              });
-            const missing = DEFAULT_PYTHON_BLOCKS.filter((b) => !savedIds.has(b.id));
-            return [...cleaned, ...missing];
-          }
-          return withNodeIds;
-        }
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_PYTHON_BLOCKS;
-  });
-
-  const [connections, setConnections] = useState<BlockConnection[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.connections)) {
-          if (parsed.defaultsVersion !== DEFAULTS_VERSION) {
-            const defaultConnsById = new Map(DEFAULT_PYTHON_CONNECTIONS.map((c) => [c.id, c]));
-            const cleanedConns = parsed.connections
-              .filter(
-                (c: BlockConnection) =>
-                  !DEPRECATED_CONN_IDS.has(c.id) &&
-                  !DEPRECATED_BLOCK_IDS.has(c.sourceBlockId) &&
-                  !DEPRECATED_BLOCK_IDS.has(c.targetBlockId),
-              )
-              .map((c: BlockConnection) => {
-                const def = defaultConnsById.get(c.id);
-                return def && (c.id.startsWith('conn_lex_') || c.id === 'conn_cat_token_name' || c.id === 'conn_token_to_keywords')
-                  ? { ...c, label: def.label }
-                  : c;
-              });
-            const savedConnIds = new Set(cleanedConns.map((c: BlockConnection) => c.id));
-            const missingConns = DEFAULT_PYTHON_CONNECTIONS.filter((c) => !savedConnIds.has(c.id));
-            return [...cleanedConns, ...missingConns];
-          }
-          return parsed.connections;
-        }
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_PYTHON_CONNECTIONS;
-  });
+  // 积木与连线状态。存档解析与旧档迁移在 knowledge/conceptBlocks.ts，
+  // 这里只读一次（原来四个 useState 各自 JSON.parse 一遍同一份存档）。
+  const [initialSave] = useState(() =>
+    loadConceptBlocksSaveFromStorage(window.localStorage, {
+      blocks: DEFAULT_PYTHON_BLOCKS,
+      connections: DEFAULT_PYTHON_CONNECTIONS,
+    }),
+  );
+  const [blocks, setBlocks] = useState<BlockItem[]>(initialSave.blocks);
+  const [connections, setConnections] = useState<BlockConnection[]>(initialSave.connections);
   const blocksRef = useRef(blocks);
   blocksRef.current = blocks;
   const blockById = useMemo(() => {
@@ -615,31 +473,8 @@ export default function ConceptBlocksWorkspace() {
   }, [blocks]);
 
   // 视口平移与缩放状态
-  const [pan, setPan] = useState<{ x: number; y: number }>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.pan && typeof parsed.pan.x === "number" && typeof parsed.pan.y === "number") {
-          return parsed.pan;
-        }
-      }
-    } catch {}
-    return { x: 24, y: 64 };
-  });
-
-  const [zoom, setZoom] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.zoom === "number" && parsed.zoom >= 0.25 && parsed.zoom <= 2.5) {
-          return parsed.zoom;
-        }
-      }
-    } catch {}
-    return 0.72;
-  });
+  const [pan, setPan] = useState<{ x: number; y: number }>(initialSave.pan);
+  const [zoom, setZoom] = useState<number>(initialSave.zoom);
 
   const panRef = useRef(pan);
   const zoomRef = useRef(zoom);
@@ -686,16 +521,17 @@ export default function ConceptBlocksWorkspace() {
   });
 
   // 持久化保存。平移/缩放在手势结束才写入 state，这里再防抖，避免每一帧序列化整张积木图。
+  // 载荷统一经 buildConceptBlocksSave 构造（始终带 defaultsVersion）。
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        const save = buildConceptBlocksSave({
           blocks,
           connections,
           pan: panRef.current,
           zoom: zoomRef.current,
-          defaultsVersion: DEFAULTS_VERSION,
-        }));
+        });
+        localStorage.setItem(CONCEPT_BLOCKS_STORAGE_KEY, JSON.stringify(save));
       } catch {
         // ignore
       }
@@ -1812,13 +1648,15 @@ export default function ConceptBlocksWorkspace() {
     commitViewport({ x: 40, y: 30 }, 0.75);
     try {
       localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          blocks: DEFAULT_PYTHON_BLOCKS,
-          connections: DEFAULT_PYTHON_CONNECTIONS,
-          pan: { x: 40, y: 30 },
-          zoom: 0.75,
-        }),
+        CONCEPT_BLOCKS_STORAGE_KEY,
+        JSON.stringify(
+          buildConceptBlocksSave({
+            blocks: DEFAULT_PYTHON_BLOCKS,
+            connections: DEFAULT_PYTHON_CONNECTIONS,
+            pan: { x: 40, y: 30 },
+            zoom: 0.75,
+          }),
+        ),
       );
     } catch {}
     addNotification('已重置为元概念，没有连线', 'success');

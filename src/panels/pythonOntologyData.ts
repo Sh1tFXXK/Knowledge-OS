@@ -2,28 +2,10 @@
 // 面向对象板块落地类 (Class)、属性 (Attribute)、实例对象 (Instance)、方法 (Method) 结构；
 // 函数板块落地函数 (Function)、形参 (Parameters)、返回值 (Return Value)、实参 (Arguments)、作用域闭包结构；
 // 配合方案 B 跨板块词法溯源与关键字/运算符语义协同。
+//
+// 类型单一真源在 knowledge/conceptBlocks.ts，这里只定义数据。
 
-export interface BlockItem {
-  id: string;
-  nodeId?: string;
-  label: string;
-  desc?: string;
-  kind?: string;
-  color: string;
-  x: number;
-  y: number;
-  isContainer?: boolean;
-  parentId?: string | null;
-  childrenIds?: string[];
-}
-
-export interface BlockConnection {
-  id: string;
-  sourceBlockId: string;
-  targetBlockId: string;
-  label: string;
-  color?: string;
-}
+import type { BlockConnection, BlockItem } from '../knowledge/conceptBlocks';
 
 export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   {

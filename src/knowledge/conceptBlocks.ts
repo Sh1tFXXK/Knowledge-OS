@@ -1,0 +1,292 @@
+/**
+ * 积木视图（ConceptBlocksWorkspace）的纯逻辑层。
+ *
+ * 类型、默认画布版本号、过期积木清单、存档解析与旧档迁移都收敛在这里，
+ * UI 层只做渲染与手势。落盘载荷统一经 buildConceptBlocksSave 构造，
+ * 读取统一经 parseConceptBlocksSave + migrateConceptBlocksSave，
+ * 两端形状一致，node --test 可直接覆盖迁移语义。
+ */
+
+export interface BlockItem {
+  id: string;
+  nodeId?: string;
+  label: string;
+  desc?: string;
+  kind?: string;
+  color: string;
+  x: number;
+  y: number;
+  isContainer?: boolean;
+  parentId?: string | null;
+  childrenIds?: string[];
+}
+
+export interface BlockConnection {
+  id: string;
+  sourceBlockId: string;
+  targetBlockId: string;
+  label: string;
+  color?: string;
+}
+
+/** localStorage 存档键（历史档沿用 v27 命名，换键等于丢档，不许随意改）。 */
+export const CONCEPT_BLOCKS_STORAGE_KEY = 'knowledge_os_concept_blocks_v27';
+
+/** 默认积木版本：老存档缺的新默认块，在加载迁移时补进来。 */
+export const CONCEPT_BLOCKS_DEFAULTS_VERSION = 15;
+
+/** 已废弃的默认积木：迁移时从存档里剥掉，缺省补齐不会把它们带回来。 */
+export const DEPRECATED_BLOCK_IDS: ReadonlySet<string> = new Set([
+  'lex_token_tuple',
+  'dim_lexeme_props',
+  'lex_fixed',
+  'lex_dynamic',
+  'lex_significant',
+  'domain_oop',
+  'lex_trivia',
+]);
+
+/** 已废弃的默认连线：迁移时随连线本体或其端点积木一起剥掉。 */
+export const DEPRECATED_CONN_IDS: ReadonlySet<string> = new Set([
+  'conn_lex_lexeme_to_tuple',
+  'conn_lex_tokens_to_tuple',
+  'conn_lex_tuple_to_symbol_table',
+  'conn_lex_cat_to_tokens',
+  'conn_token_to_type_int',
+  'conn_token_to_type_float',
+  'conn_token_to_type_str',
+  'conn_token_to_type_bool',
+  'conn_cat_token_op_add',
+  'conn_cat_token_op_dot',
+  'conn_cat_token_name',
+  'conn_token_to_keywords',
+  'conn_lex_tokens_to_literal',
+  'conn_lex_tokens_to_operator',
+  'conn_lex_tokens_to_delimiter',
+  'conn_lex_lexeme_to_dim_props',
+  'conn_tok_cat_to_name',
+  'conn_tok_cat_to_number',
+  'conn_tok_cat_to_string',
+  'conn_tok_cat_to_op',
+  'conn_tok_cat_to_newline',
+  'conn_tok_cat_to_indent',
+  'conn_tok_cat_to_dedent',
+  'conn_tok_cat_to_endmarker',
+  'conn_domain_oop_datamodel',
+  'conn_domain_oop_builtins',
+  'conn_lex_lexeme_to_trivia',
+  'conn_oop_inheritance_mro',
+]);
+
+/** 这些连线在迁移时用默认数据的标签刷新文案。 */
+const CONN_LABEL_REFRESH_IDS: ReadonlySet<string> = new Set(['conn_cat_token_name', 'conn_token_to_keywords']);
+const CONN_LABEL_REFRESH_PREFIX = 'conn_lex_';
+
+export const DEFAULT_VIEWPORT: { x: number; y: number } = { x: 24, y: 64 };
+export const DEFAULT_ZOOM = 0.72;
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 2.5;
+
+export interface ConceptBlocksViewport {
+  x: number;
+  y: number;
+}
+
+/** 积木画布存档形状（localStorage 历史档与 data/concept-blocks.json 共用）。 */
+export interface ConceptBlocksSave {
+  blocks: BlockItem[];
+  connections: BlockConnection[];
+  pan: ConceptBlocksViewport;
+  zoom: number;
+  defaultsVersion: number;
+}
+
+export interface ConceptBlocksSaveInput {
+  blocks: BlockItem[];
+  connections: BlockConnection[];
+  pan: ConceptBlocksViewport;
+  zoom: number;
+}
+
+export interface ConceptBlocksDefaults {
+  blocks: readonly BlockItem[];
+  connections: readonly BlockConnection[];
+}
+
+/** 保存载荷统一构造：始终盖上当前 defaultsVersion，别处不许手拼。 */
+export function buildConceptBlocksSave(input: ConceptBlocksSaveInput): ConceptBlocksSave {
+  return {
+    blocks: input.blocks,
+    connections: input.connections,
+    pan: input.pan,
+    zoom: input.zoom,
+    defaultsVersion: CONCEPT_BLOCKS_DEFAULTS_VERSION,
+  };
+}
+
+/** 存档形状校验：字段各自独立判定，坏字段回落默认而不是整档作废。 */
+export function parseConceptBlocksSave(raw: unknown): Partial<ConceptBlocksSave> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const parsed = raw as Record<string, unknown>;
+  const out: Partial<ConceptBlocksSave> = {};
+
+  if (Array.isArray(parsed.blocks)) {
+    out.blocks = parsed.blocks as BlockItem[];
+  }
+  if (Array.isArray(parsed.connections)) {
+    out.connections = parsed.connections as BlockConnection[];
+  }
+  const pan = parsed.pan;
+  if (
+    pan &&
+    typeof pan === 'object' &&
+    !Array.isArray(pan) &&
+    typeof (pan as Record<string, unknown>).x === 'number' &&
+    typeof (pan as Record<string, unknown>).y === 'number'
+  ) {
+    out.pan = pan as ConceptBlocksViewport;
+  }
+  if (
+    typeof parsed.zoom === 'number' &&
+    Number.isFinite(parsed.zoom) &&
+    parsed.zoom >= ZOOM_MIN &&
+    parsed.zoom <= ZOOM_MAX
+  ) {
+    out.zoom = parsed.zoom;
+  }
+  if (typeof parsed.defaultsVersion === 'number') {
+    out.defaultsVersion = parsed.defaultsVersion;
+  }
+  return out;
+}
+
+/**
+ * 旧档迁移（保持迁移前 UI 内联实现的语义逐条不变）：
+ * 1. 旧默认积木缺 nodeId 时按 id 从默认数据回填，用户布局保留；
+ * 2. defaultsVersion 落后时剥掉废弃块/连线、刷新默认块的文案与位置、补齐缺失默认项；
+ * 3. 版本一致时只做 nodeId 回填。
+ */
+export function migrateConceptBlocksSave(
+  parsed: Partial<ConceptBlocksSave>,
+  defaults: ConceptBlocksDefaults,
+): ConceptBlocksSave {
+  const blocks = Array.isArray(parsed.blocks) ? parsed.blocks : [...defaults.blocks];
+  const connections = Array.isArray(parsed.connections) ? parsed.connections : [...defaults.connections];
+  const stale = parsed.defaultsVersion !== CONCEPT_BLOCKS_DEFAULTS_VERSION;
+
+  const defaultsById = new Map(defaults.blocks.map((b) => [b.id, b]));
+  let migratedBlocks = blocks.map((b) => {
+    if (b?.nodeId) return b;
+    const def = defaultsById.get(b?.id);
+    return def?.nodeId ? { ...b, nodeId: def.nodeId } : b;
+  });
+
+  let migratedConnections = connections;
+  if (stale) {
+    const savedIds = new Set(migratedBlocks.map((b) => b.id));
+    migratedBlocks = migratedBlocks
+      .filter((b) => !DEPRECATED_BLOCK_IDS.has(b.id))
+      .map((b) => {
+        const def = defaultsById.get(b.id);
+        if (!def) return b;
+        return {
+          ...b,
+          label: def.label,
+          desc: def.desc,
+          x: def.x,
+          y: def.y,
+          isContainer: def.isContainer,
+          parentId: def.parentId ?? null,
+          childrenIds: def.childrenIds,
+        };
+      });
+    const missing = defaults.blocks.filter((b) => !savedIds.has(b.id));
+    migratedBlocks = [...migratedBlocks, ...missing];
+
+    const defaultConnsById = new Map(defaults.connections.map((c) => [c.id, c]));
+    const cleanedConns = migratedConnections.filter(
+      (c) =>
+        !DEPRECATED_CONN_IDS.has(c.id) &&
+        !DEPRECATED_BLOCK_IDS.has(c.sourceBlockId) &&
+        !DEPRECATED_BLOCK_IDS.has(c.targetBlockId),
+    );
+    const refreshed = cleanedConns.map((c) => {
+      const def = defaultConnsById.get(c.id);
+      return def && (c.id.startsWith(CONN_LABEL_REFRESH_PREFIX) || CONN_LABEL_REFRESH_IDS.has(c.id))
+        ? { ...c, label: def.label }
+        : c;
+    });
+    const cleanedIds = new Set(refreshed.map((c) => c.id));
+    const missingConns = defaults.connections.filter((c) => !cleanedIds.has(c.id));
+    migratedConnections = [...refreshed, ...missingConns];
+  }
+
+  return {
+    blocks: migratedBlocks,
+    connections: migratedConnections,
+    pan: parsed.pan ?? { ...DEFAULT_VIEWPORT },
+    zoom: parsed.zoom ?? DEFAULT_ZOOM,
+    defaultsVersion: CONCEPT_BLOCKS_DEFAULTS_VERSION,
+  };
+}
+
+/**
+ * 从 Web Storage 读存档并迁移。任何解析失败都整档回落默认画布，
+ * 与迁移前 `try { JSON.parse } catch { ignore }` 的行为一致。
+ */
+export function loadConceptBlocksSaveFromStorage(
+  storage: Pick<Storage, 'getItem'> | null,
+  defaults: ConceptBlocksDefaults,
+): ConceptBlocksSave {
+  try {
+    const saved = storage?.getItem(CONCEPT_BLOCKS_STORAGE_KEY) ?? null;
+    if (!saved) return migrateConceptBlocksSave({}, defaults);
+    return migrateConceptBlocksSave(parseConceptBlocksSave(JSON.parse(saved)) ?? {}, defaults);
+  } catch {
+    return migrateConceptBlocksSave({}, defaults);
+  }
+}
+
+/**
+ * 递归检查 targetId 是否为 parentId 的自身或后代（防止嵌套闭环）。
+ * 带 visited 集合：手拼数据出现 childrenIds 环时不再栈溢出。
+ */
+export function isDescendantOrSelf(
+  blocks: readonly BlockItem[],
+  parentId: string,
+  targetId: string,
+  visited: ReadonlySet<string> = new Set(),
+): boolean {
+  if (parentId === targetId) return true;
+  if (visited.has(parentId)) return false;
+  const nextVisited = new Set(visited);
+  nextVisited.add(parentId);
+  const parent = blocks.find((b) => b.id === parentId);
+  if (!parent || !parent.childrenIds) return false;
+  for (const childId of parent.childrenIds) {
+    if (isDescendantOrSelf(blocks, childId, targetId, nextVisited)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 积木卡片宽度的兜底估算（无已挂载 DOM 时使用）。
+ * 与迁移前 UI 内联实现一致：容器（显式标记或带子块）一律 220；
+ * ASCII 按 6.2px、其余按 10.5px；cat_/domain_ 前缀留 20px 内边距，其余 16px；夹在 [28, 260]。
+ */
+export function estimateBlockWidth(
+  block: Pick<BlockItem, 'id' | 'label' | 'isContainer' | 'childrenIds'>,
+  isContainer = false,
+): number {
+  if (isContainer || block.isContainer || (block.childrenIds && block.childrenIds.length > 0)) {
+    return 220;
+  }
+  let textW = 0;
+  for (const ch of block.label || '') {
+    textW += ch.charCodeAt(0) <= 127 ? 6.2 : 10.5;
+  }
+  const pad = block.id.startsWith('cat_') || block.id.startsWith('domain_') ? 20 : 16;
+  return Math.max(28, Math.min(260, Math.round(textW + pad)));
+}
