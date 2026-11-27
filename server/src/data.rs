@@ -204,9 +204,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn registry_matches_the_seven_whitelisted_files() {
-        assert_eq!(DATA_FILES.len(), 7);
+    fn registry_matches_the_whitelisted_files() {
+        assert_eq!(DATA_FILES.len(), 8);
         assert!(is_data_file(NODE_POOL));
+        assert!(is_data_file(CONCEPT_BLOCKS));
         assert!(!is_data_file("../package.json"));
         assert!(!is_data_file("node-pool.json.bak"));
     }
