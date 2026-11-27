@@ -27,8 +27,9 @@ pub const KNOWLEDGE_EDGES: &str = "knowledge-edges.json";
 pub const QUESTIONS: &str = "questions.json";
 pub const EVOLUTION_EVENTS: &str = "evolution-events.json";
 pub const VERSION_CHAINS: &str = "version-chains.json";
+pub const CONCEPT_BLOCKS: &str = "concept-blocks.json";
 
-pub const DATA_FILES: [&str; 7] = [
+pub const DATA_FILES: [&str; 8] = [
     TREE_DATA,
     NODE_POOL,
     NODE_INDEX,
@@ -36,11 +37,12 @@ pub const DATA_FILES: [&str; 7] = [
     QUESTIONS,
     EVOLUTION_EVENTS,
     VERSION_CHAINS,
+    CONCEPT_BLOCKS,
 ];
 
 pub fn payload_kind(filename: &str) -> Option<PayloadKind> {
     match filename {
-        TREE_DATA | NODE_POOL | NODE_INDEX => Some(PayloadKind::Object),
+        TREE_DATA | NODE_POOL | NODE_INDEX | CONCEPT_BLOCKS => Some(PayloadKind::Object),
         KNOWLEDGE_EDGES | QUESTIONS | EVOLUTION_EVENTS | VERSION_CHAINS => Some(PayloadKind::Array),
         _ => None,
     }

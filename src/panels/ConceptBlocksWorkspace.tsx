@@ -28,14 +28,16 @@ import {
 import { useGraphStore } from '../store/useGraph';
 import {
   buildConceptBlocksSave,
-  CONCEPT_BLOCKS_DEFAULTS_VERSION,
-  CONCEPT_BLOCKS_STORAGE_KEY,
   estimateBlockWidth,
   isDescendantOrSelf,
   loadConceptBlocksSaveFromStorage,
   type BlockConnection,
   type BlockItem,
 } from '../knowledge/conceptBlocks';
+import {
+  loadConceptBlocks,
+  saveConceptBlocks,
+} from '../knowledge/conceptBlocksPersistence';
 
 import {
   PYTHON_CORE_ONTOLOGY_BLOCKS,
@@ -466,6 +468,8 @@ export default function ConceptBlocksWorkspace() {
   const [connections, setConnections] = useState<BlockConnection[]>(initialSave.connections);
   const blocksRef = useRef(blocks);
   blocksRef.current = blocks;
+  const connectionsRef = useRef(connections);
+  connectionsRef.current = connections;
   const blockById = useMemo(() => {
     const map = new Map<string, BlockItem>();
     for (const block of blocks) map.set(block.id, block);
@@ -521,23 +525,80 @@ export default function ConceptBlocksWorkspace() {
   });
 
   // 持久化保存。平移/缩放在手势结束才写入 state，这里再防抖，避免每一帧序列化整张积木图。
+  // 真源是 data/concept-blocks.json（经 /api/data 原子写）；写失败或外部修改冲突时
+  // saveConceptBlocks 会把载荷落到 localStorage 应急。只读部署 / 服务端文件形状坏时退回纯 localStorage。
   // 载荷统一经 buildConceptBlocksSave 构造（始终带 defaultsVersion）。
+  const serverWritableRef = useRef(true);
+  const serverLoadDoneRef = useRef(false);
+  const saveFailureNotifiedRef = useRef(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      try {
-        const save = buildConceptBlocksSave({
-          blocks,
-          connections,
-          pan: panRef.current,
-          zoom: zoomRef.current,
-        });
-        localStorage.setItem(CONCEPT_BLOCKS_STORAGE_KEY, JSON.stringify(save));
-      } catch {
-        // ignore
-      }
+      // 装载未完成前不发首写：避免挂载瞬间的本地快照抢在服务端装载前面覆盖真源文件
+      if (!serverLoadDoneRef.current) return;
+      const save = buildConceptBlocksSave({
+        blocks,
+        connections,
+        pan: panRef.current,
+        zoom: zoomRef.current,
+      });
+      void saveConceptBlocks(save, serverWritableRef.current).then((result) => {
+        if (result === 'ok') {
+          saveFailureNotifiedRef.current = false;
+          return;
+        }
+        // 连续失败只报一次，别让每次防抖保存都弹通知
+        if (!saveFailureNotifiedRef.current) {
+          saveFailureNotifiedRef.current = true;
+          addNotification(
+            result === 'conflict'
+              ? '积木画布文件刚被外部修改，本次改动已暂存到浏览器本地；请刷新页面载入最新文件后再继续编辑'
+              : '积木画布写入 data/concept-blocks.json 失败，本次改动已暂存到浏览器本地',
+            'warning',
+          );
+        }
+      });
     }, 400);
     return () => window.clearTimeout(timer);
   }, [blocks, connections, pan, zoom]);
+
+  // 服务端装载：data/concept-blocks.json 是真源。挂载时先用 localStorage 快照即时渲染
+  // （避免默认画布闪屏），服务端结果回来后再对齐：
+  //   200 → 用服务端存档（迁移语义同 P2 抽取的 migrateConceptBlocksSave）；
+  //   404 → 把本地存档（或默认画布）一次性上传立为真源；
+  //   失败/形状坏 → 保持本地行为并禁止回写（serverWritableRef）。
+  // 加载期间用户已拖动积木（引用变了）就不覆盖，避免吃掉编辑。
+  useEffect(() => {
+    let cancelled = false;
+    const snapshotBlocks = blocksRef.current;
+    const snapshotConnections = connectionsRef.current;
+    void loadConceptBlocks({
+      blocks: DEFAULT_PYTHON_BLOCKS,
+      connections: DEFAULT_PYTHON_CONNECTIONS,
+    }).then((result) => {
+      if (cancelled) return;
+      serverWritableRef.current = result.serverWritable;
+      serverLoadDoneRef.current = true;
+      if (result.warning) console.warn('[concept-blocks]', result.warning);
+      if (result.importPayload) {
+        void saveConceptBlocks(result.importPayload, true).then((saved) => {
+          if (saved !== 'ok') {
+            console.warn('[concept-blocks] 一次性导入存档失败，画布继续用浏览器本地数据');
+          }
+        });
+        return;
+      }
+      if (result.source !== 'server') return;
+      if (blocksRef.current !== snapshotBlocks || connectionsRef.current !== snapshotConnections) return;
+      setBlocks(result.save.blocks);
+      setConnections(result.save.connections);
+      commitViewport(result.save.pan, result.save.zoom);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // commitViewport 是稳定 useCallback；装载只发生一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 画布与拖拽交互状态
   const workspaceRef = useRef<HTMLDivElement>(null);
@@ -1646,19 +1707,16 @@ export default function ConceptBlocksWorkspace() {
     setBlocks(DEFAULT_PYTHON_BLOCKS);
     setConnections(DEFAULT_PYTHON_CONNECTIONS);
     commitViewport({ x: 40, y: 30 }, 0.75);
-    try {
-      localStorage.setItem(
-        CONCEPT_BLOCKS_STORAGE_KEY,
-        JSON.stringify(
-          buildConceptBlocksSave({
-            blocks: DEFAULT_PYTHON_BLOCKS,
-            connections: DEFAULT_PYTHON_CONNECTIONS,
-            pan: { x: 40, y: 30 },
-            zoom: 0.75,
-          }),
-        ),
-      );
-    } catch {}
+    // 立即落盘一次（不等防抖）：重置是明确动作，马上把默认画布立为真源
+    void saveConceptBlocks(
+      buildConceptBlocksSave({
+        blocks: DEFAULT_PYTHON_BLOCKS,
+        connections: DEFAULT_PYTHON_CONNECTIONS,
+        pan: { x: 40, y: 30 },
+        zoom: 0.75,
+      }),
+      serverWritableRef.current,
+    );
     addNotification('已重置为元概念，没有连线', 'success');
   };
 
