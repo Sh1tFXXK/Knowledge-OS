@@ -7,6 +7,7 @@ import './styles/layout.css'
 import './styles/components.css'
 import './styles/mechanism-diagrams.css'
 import './styles/index-diagram.css'
+import './styles/concept-blocks.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

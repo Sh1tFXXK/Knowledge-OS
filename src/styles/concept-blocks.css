@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   Concept Blocks (概念积木视图) Styles
+   ========================================================================== */
+
+.concept-blocks-workspace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b0f19;
+  user-select: none;
+}
+
+/* 占领全屏沉浸模式 */
+.concept-blocks-workspace.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 99999 !important;
+  background-color: #0b0f19 !important;
+  border-radius: 0 !important;
+}
+
+/* ── 顶部工具栏 ── */
+.blocks-toolbar {
+  height: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 20;
+}
+
+.blocks-toolbar-left,
+.blocks-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.blocks-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.blocks-title-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.blocks-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.blocks-search-input {
+  width: 200px;
+  height: 30px;
+  padding: 0 10px 0 28px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 12px;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.blocks-search-input:focus {
+  width: 240px;
+  border-color: #3b82f6;
+  background: rgba(30, 41, 59, 0.95);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.blocks-search-icon {
+  position: absolute;
+  left: 8px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.blocks-search-dropdown {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  width: 280px;
+  max-height: 280px;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  z-index: 50;
+  padding: 4px;
+}
+
+.blocks-search-item {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #e2e8f0;
+  transition: background 0.15s;
+}
+
+.blocks-search-item:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.blocks-search-item-badge {
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+}
+
+/* ── 顶部常用运算符快捷组 ── */
+.blocks-op-quick-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.blocks-op-group-title {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-right: 2px;
+  user-select: none;
+}
+
+.blocks-op-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  background: rgba(6, 182, 212, 0.12);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 4px;
+  color: #22d3ee;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.blocks-op-quick-btn:hover {
+  background: rgba(6, 182, 212, 0.28);
+  border-color: #22d3ee;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+}
+
+.blocks-op-quick-btn:active {
+  transform: translateY(0);
+}
+
+/* ── 画布区域 ── */
+.blocks-canvas-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: calc(100% - 48px);
+  overflow: hidden;
+  cursor: grab;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0);
+  background-repeat: repeat;
+}
+
+.blocks-canvas-viewport.is-panning {
+  cursor: grabbing;
+}
+
+.blocks-canvas-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* ── SVG 连线层 ── */
+.blocks-svg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10000px;
+  height: 10000px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.blocks-wire-group {
+  cursor: pointer;
+  opacity: 0.28;
+}
+
+.blocks-canvas-content.is-wire-focus .blocks-wire-group {
+  opacity: 0.08;
+}
+
+.blocks-canvas-content.is-wire-focus .blocks-wire-group.is-hover-hot,
+.blocks-canvas-content.is-wire-focus .blocks-wire-group.is-highlighted,
+.blocks-canvas-content.is-wire-focus .blocks-wire-group:hover {
+  opacity: 1;
+}
+
+.blocks-canvas-content.is-wire-focus .blocks-wire-group.is-hover-dim,
+.blocks-canvas-content.is-wire-focus .blocks-wire-group.is-dimmed {
+  opacity: 0.03;
+}
+
+/* ── 画布分区底板 (Zone Backdrops) ── */
+.blocks-zones-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.blocks-zone-box {
+  position: absolute;
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--zone-color, #64748b) 24%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--zone-color, #64748b) 5%, transparent) 0%,
+    rgba(15, 23, 42, 0.12) 100%
+  );
+}
+
+.blocks-zone-label {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: color-mix(in srgb, var(--zone-color, #94a3b8) 65%, #e2e8f0);
+  opacity: 0.72;
+  user-select: none;
+}
+
+.blocks-wire-group.is-dimmed,
+.blocks-wire-group.is-hover-dim {
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.blocks-wire-group.is-highlighted,
+.blocks-wire-group.is-hover-hot,
+.blocks-wire-group:hover {
+  opacity: 1;
+}
+
+.blocks-wire-halo {
+  fill: none;
+  stroke: #020617;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.blocks-wire {
+  fill: none;
+  stroke-linecap: round;
+  cursor: pointer;
+  pointer-events: stroke;
+  transition: stroke-width 0.15s ease;
+}
+
+.blocks-wire-group:hover .blocks-wire,
+.blocks-wire-group.is-highlighted .blocks-wire,
+.blocks-wire-group.is-hover-hot .blocks-wire {
+  stroke-width: 3.2px;
+}
+
+.blocks-wire-group:hover .blocks-wire {
+  stroke-dasharray: 8 4;
+  animation: wire-flow 1.0s linear infinite;
+}
+
+@keyframes wire-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.blocks-wire-dragging {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 8 5;
+  pointer-events: none !important;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+  animation: wire-dash 0.8s linear infinite;
+}
+
+@keyframes wire-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+/* ── 微胶囊连线标签 (Micro-Capsule Relation Tag) ── */
+.blocks-wire-label-group {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+
+.blocks-wire-label-group:hover {
+  transform: scale(1.08);
+}
+
+.blocks-wire-label-rect {
+  fill: rgba(15, 23, 42, 0.94);
+  stroke: rgba(56, 189, 248, 0.35);
+  stroke-width: 1px;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.blocks-wire-label-group:hover .blocks-wire-label-rect,
+.blocks-wire-label-group.is-active .blocks-wire-label-rect {
+  fill: rgba(15, 23, 42, 0.96);
+  stroke: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.blocks-wire-label-text {
+  fill: #cbd5e1;
+  font-size: 10px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  letter-spacing: 0.3px;
+}
+
+.blocks-wire-label-group:hover .blocks-wire-label-text {
+  fill: #f0f9ff;
+  font-weight: 600;
+}
+
+.blocks-wire-del-btn {
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.blocks-wire-del-btn:hover {
+  transform: scale(1.2);
+}
+
+/* 积木卡片与连线联动高亮 */
+.concept-block-card.is-connected-to-hover {
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  transform: translateY(-2px);
+}
+
+.canvas-ctrl-btn.is-active {
+  background: rgba(56, 189, 248, 0.2) !important;
+  color: #38bdf8 !important;
+}
+
+/* ── 积木元素样式 (Block Card) ── */
+.concept-block-card {
+  position: absolute;
+  min-width: 28px;
+  width: max-content;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--block-accent, #38bdf8) 28%, rgba(148, 163, 184, 0.16));
+  border-left: 2.5px solid var(--block-accent, #38bdf8);
+  box-shadow: 0 2px 8px -2px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+  transition: box-shadow 0.2s, transform 0.12s, border-color 0.2s, background 0.2s;
+  cursor: grab;
+}
+
+.concept-block-card:hover {
+  border-color: color-mix(in srgb, var(--block-accent, #38bdf8) 65%, rgba(255, 255, 255, 0.25));
+  background: rgba(20, 30, 52, 0.96);
+  box-shadow: 0 6px 18px -4px rgba(2, 6, 23, 0.7), 0 0 12px -2px color-mix(in srgb, var(--block-accent, #38bdf8) 32%, transparent);
+}
+
+.concept-block-card:not(.is-container) {
+  width: max-content;
+  max-width: 260px;
+  border-radius: 5px;
+  overflow: visible;
+}
+
+.concept-block-card.is-category-card:not(.is-container) {
+  width: max-content;
+  max-width: 280px;
+  border-width: 1px;
+  border-left-width: 3px;
+  border-color: color-mix(in srgb, var(--block-accent, #38bdf8) 48%, rgba(255, 255, 255, 0.14));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--block-accent, #38bdf8) 20%, rgba(15, 23, 42, 0.95)) 0%,
+    rgba(15, 23, 42, 0.95) 100%
+  );
+}
+
+.concept-block-card:not(.is-container) .block-header {
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1.3;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--block-accent, #38bdf8) 14%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+.concept-block-card.is-category-card:not(.is-container) .block-header {
+  padding: 4px 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.15px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--block-accent, #38bdf8) 24%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+.concept-block-card.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.65), 0 0 0 2px #38bdf8;
+  transform: scale(1.02);
+}
+
+.concept-block-card.is-container {
+  width: 220px;
+  min-width: 200px;
+  border-style: solid;
+  border-width: 1px;
+  border-left-width: 3px;
+  border-color: color-mix(in srgb, var(--block-accent, #38bdf8) 45%, rgba(148, 163, 184, 0.2));
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.concept-block-card.is-container .block-header {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--block-accent, #38bdf8) 26%, rgba(15, 23, 42, 0.9)) 0%,
+    color-mix(in srgb, var(--block-accent, #38bdf8) 8%, rgba(15, 23, 42, 0.9)) 100%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--block-accent, #38bdf8) 25%, transparent);
+}
+
+.concept-block-card.is-container .block-port {
+  top: 13px;
+  transform: translateY(-50%);
+}
+
+/* 积木顶部卡榫 (Lego puzzle tab - 极简微缩) */
+.block-puzzle-tab {
+  position: absolute;
+  top: -2.5px;
+  left: 12px;
+  width: 12px;
+  height: 2.5px;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+  background: color-mix(in srgb, var(--block-accent, #38bdf8) 45%, #1e293b) !important;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.concept-block-card:hover .block-puzzle-tab {
+  opacity: 0.95;
+}
+
+/* 积木底部凹槽 (Lego puzzle socket) */
+.block-puzzle-socket {
+  position: absolute;
+  bottom: -2px;
+  left: 12px;
+  width: 12px;
+  height: 2px;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+  background: #0b0f19;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  opacity: 0.3;
+}
+
+/* 积木头部（名字完全展示，操作项悬停浮动） */
+.block-header {
+  position: relative;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  overflow: visible;
+}
+
+.block-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.block-label {
+  white-space: nowrap;
+  line-height: 1.3;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.concept-block-card.is-container .block-label {
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* 双击积木名后的行内输入框 */
+.block-label-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 1px 5px;
+  margin: -2px 0;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.4);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.1px;
+  outline: none;
+}
+
+.block-label-input:focus {
+  border-color: #fff;
+  background: rgba(15, 23, 42, 0.6);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+}
+
+.block-kind-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 400;
+}
+
+.block-header-actions {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.94);
+  /* 这里刻意不用 backdrop-filter：一张卡一个，151 张卡就是 151 个模糊图层，
+     平移/缩放时合成器要为它们反复取样。背景已经 94% 不透明，模糊肉眼不可见。 */
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 25;
+}
+
+.concept-block-card:hover .block-header-actions,
+.concept-block-card.is-card-hovered .block-header-actions,
+.concept-block-card.is-connect-source .block-header-actions,
+.concept-block-card.is-isolated-focus .block-header-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.block-btn-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.block-btn-icon:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.block-btn-icon.is-active {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.25);
+}
+
+/* 积木内容 */
+.block-body {
+  padding: 4px 6px 6px;
+  font-size: 10px;
+  color: #cbd5e1;
+  background: transparent;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+.block-desc {
+  font-size: 9.5px;
+  color: #94a3b8;
+  line-height: 1.3;
+  margin-bottom: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── 积木端口 (Ports / Connection Handles) ── */
+.block-port {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 1px solid #0f172a;
+  opacity: 0.3;
+  cursor: crosshair;
+  z-index: 15;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.concept-block-card:hover .block-port {
+  opacity: 0.85;
+}
+
+.block-port::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.block-port:hover,
+.block-port.is-hovered {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.45);
+  background: #67e8f9;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.block-port-in {
+  left: -4px;
+}
+
+.block-port-out {
+  right: -4px;
+}
+
+/* 连线中状态高亮 */
+.concept-block-card.is-connect-source {
+  box-shadow: 0 0 0 2px #ec4899, 0 8px 24px rgba(236, 72, 153, 0.4) !important;
+}
+
+.concept-block-card.is-connect-target {
+  box-shadow: 0 0 0 3px #38bdf8, 0 10px 28px rgba(56, 189, 248, 0.45) !important;
+  border-color: #38bdf8 !important;
+  transform: scale(1.02);
+}
+
+/* ── 嵌套积木槽 (Nesting Chamber / Drop Slot) ── */
+.block-nest-chamber {
+  margin-top: 4px;
+  padding: 5px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1.5px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  min-height: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.2s;
+}
+
+.block-nest-chamber.is-drop-active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+/* 内部嵌套的积木项 */
+.block-nested-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, 0.95);
+  border-left: 2.5px solid #3b82f6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  font-size: 10px;
+  color: #f1f5f9;
+  cursor: move;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.block-nested-item:hover {
+  background: #334155;
+  transform: translateX(2px);
+}
+
+.block-nested-item-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  white-space: normal;
+  word-break: break-word;
+  overflow: visible;
+}
+
+.block-nested-detach-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+}
+
+.block-nested-detach-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+/* ── 底部提示信息条 ── */
+.blocks-statusbar {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  font-size: 11px;
+  color: #94a3b8;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.blocks-statusbar span b {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+/* ── 视口平移与缩放浮动控制器 ── */
+.blocks-canvas-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  z-index: 25;
+}
+
+.canvas-ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 11px;
+}
+
+.canvas-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+.canvas-ctrl-btn:active {
+  transform: scale(0.95);
+}
+
+.canvas-ctrl-label {
+  width: auto;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.canvas-ctrl-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+}
+
+/* ── 单独积木全屏视图 HUD ── */
+.blocks-isolated-banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 18px;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 30px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.2);
+  z-index: 50;
+  animation: slideDownFade 0.25s ease-out;
+}
+
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.blocks-isolated-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.blocks-isolated-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.blocks-isolated-name b {
+  color: #f8fafc;
+  font-weight: 700;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.blocks-isolated-count {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.blocks-isolated-count b {
+  color: #38bdf8;
+}
+
+.blocks-isolated-exit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 20px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.blocks-isolated-exit-btn:hover {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+/* 处于单独聚焦模式的核心积木卡片高亮 */
+.concept-block-card.is-isolated-focus {
+  box-shadow: 0 0 0 3px #06b6d4, 0 0 28px rgba(6, 182, 212, 0.6) !important;
+  z-index: 25 !important;
+  animation: pulseFocus 2s infinite ease-in-out;
+}
+
+@keyframes pulseFocus {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #06b6d4, 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 4px #38bdf8, 0 0 32px rgba(56, 189, 248, 0.8);
+  }
+}
+
+.block-btn-icon.block-btn-isolate:hover {
+  background: rgba(6, 182, 212, 0.25);
+  color: #22d3ee;
+}
+
+.block-btn-icon.block-btn-isolate.is-active {
+  background: #0891b2;
+  color: #ffffff;
+}
+
