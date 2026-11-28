@@ -32,6 +32,7 @@ import {
 import { useGraphStore } from '../store/useGraph';
 import {
   buildConceptBlocksSave,
+  compactFacetLayout,
   estimateBlockWidth,
   governanceSnapshot,
   governorIdsOf,
@@ -519,6 +520,37 @@ export default function ConceptBlocksWorkspace() {
     [blocks],
   );
   const govSnap = useMemo(() => governanceSnapshot(blocks, connections), [blocks, connections]);
+  // 运行时紧凑布局：首帧渲染后用实测 offsetWidth 重排（估宽模型只是首帧兜底）。
+  // 签名 = 块 id 列表：拖块改坐标不触发，增删块/改连线才触发一次。
+  const layoutSigRef = useRef('');
+  const blocksRef2 = useRef(blocks);
+  blocksRef2.current = blocks;
+  const connsRef2 = useRef(connections);
+  connsRef2.current = connections;
+  const runtimeCompact = useCallback(() => {
+    // 必须等服务端装载完成：否则会把首帧的默认画布保存出去，覆盖真源文件
+    if (!serverLoadDoneRef.current) return;
+    const bs = blocksRef2.current;
+    const cs = connsRef2.current;
+    const sig = bs.map((b) => b.id).join(',') + '|' + cs.map((c) => c.id).join(',');
+    if (layoutSigRef.current === sig) return;
+    layoutSigRef.current = sig;
+    const measured = new Map<string, number>();
+    for (const b of bs) {
+      const el = document.getElementById(`block-${b.id}`);
+      if (el && el.offsetWidth > 0) measured.set(b.id, el.offsetWidth);
+    }
+    const pos = compactFacetLayout(bs, cs, measured);
+    setBlocks((prev) => prev.map((b) => {
+      const p = pos.get(b.id);
+      return p ? { ...b, x: Math.round(p.x), y: Math.round(p.y) } : b;
+    }));
+  }, [setBlocks]);
+  useEffect(() => {
+    const timer = window.setTimeout(runtimeCompact, 80);
+    return () => window.clearTimeout(timer);
+  }, [blocks, connections, runtimeCompact]);
+
   const govFacetsByBlock = useMemo(() => {
     const labels = new Map(governorBlocks.map((b) => [b.id, b.label]));
     const out = new Map<string, Array<FacetIdentity & { name: string }>>();

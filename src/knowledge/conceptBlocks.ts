@@ -420,13 +420,13 @@ export function wireClassOf(label: string): WireClass {
 
 export interface PointXY { x: number; y: number }
 
-const COMPACT_SLOT_W = 140;
-const COMPACT_SLOT_H = 52;
-const COMPACT_SLOTS_PER_ROW = 5;
-const COMPACT_GAP = 10;
-const COMPACT_BAND_GAP = 14;
-const COMPACT_MARGIN = 12;
-const COMPACT_COL_GAP = 28;
+const COMPACT_ROW_W = 660;
+const COMPACT_GAP_X = 8;
+const COMPACT_ROW_PITCH = 48;
+const COMPACT_BAND_GAP = 10;
+const COMPACT_MARGIN = 10;
+const COMPACT_COL_GAP = 24;
+const COMPACT_BLOCK_H = 44;
 
 /** 带内 DFS 序：从管辖者出发沿带内连线前序遍历，子树成员相邻落位。 */
 export function bandDfsOrder(
@@ -467,6 +467,50 @@ export function bandDfsOrder(
   return order;
 }
 
+/** 块的 DOM 足迹估算：标签宽 + 管辖徽标宽 + 容器嵌套腔高。与渲染口径一致（宁宽勿窄）。 */
+export function blockDomFootprint(
+  block: BlockItem,
+  facetIdentities: readonly string[],
+  nestedCount: number,
+): { w: number; h: number } {
+  let w = estimateBlockWidth(block);
+  for (const identity of facetIdentities) {
+    w += estimateBlockWidth({ id: '', label: identity }) + 14; // 徽标胶囊：文字 + 内边距 + 间隙
+  }
+  const isContainerLike = Boolean(block.isContainer || (block.childrenIds && block.childrenIds.length > 0));
+  const h = isContainerLike ? Math.max(160, 50 + nestedCount * 44) : 42;
+  return { w: Math.max(w, isContainerLike ? 220 : 28), h: h + 6 };
+}
+
+interface FlowRow {
+  items: Array<{ b: BlockItem; w: number; h: number }>;
+  width: number;
+  height: number;
+}
+
+/** 流式分行：按实测/估算宽装箱，行高取整行最大足迹高（高块不压后续行）。 */
+function flowRows(
+  slots: readonly BlockItem[],
+  footprintOf: (b: BlockItem) => { w: number; h: number },
+  rowW: number,
+  gapX: number,
+): FlowRow[] {
+  const rows: FlowRow[] = [];
+  let current: FlowRow = { items: [], width: 0, height: 0 };
+  for (const b of slots) {
+    const { w, h } = footprintOf(b);
+    if (current.items.length > 0 && current.width + w > rowW) {
+      rows.push(current);
+      current = { items: [], width: 0, height: 0 };
+    }
+    current.items.push({ b, w, h });
+    current.width += w + (current.items.length > 1 ? gapX : 0);
+    current.height = Math.max(current.height, h);
+  }
+  if (current.items.length > 0) rows.push(current);
+  return rows;
+}
+
 /**
  * 紧凑布局：每个管辖面一个带（管辖者带头，成员按首次管辖归属），
  * 带内 4 列密排，带按规模降序装入两栏（masonry），整体足迹最小化。
@@ -476,6 +520,7 @@ export function bandDfsOrder(
 export function compactFacetLayout(
   blocks: readonly BlockItem[],
   connections: readonly BlockConnection[],
+  measured?: Map<string, number>,
 ): Map<string, PointXY> {
   const positions = new Map<string, PointXY>();
   const governors = governorIdsOf(blocks);
@@ -500,86 +545,112 @@ export function compactFacetLayout(
     bands.get(facet)!.push(b);
   }
 
-  // 带尺寸：4 列密排
-  const bandSize = new Map<string, { rows: number; height: number; width: number }>();
+  // 交叉块归属：被 ≥2 个面管辖的成员
+  const facetsOfBlock = new Map<string, string[]>();
+  for (const b of blocks) {
+    if (governors.has(b.id)) continue;
+    const facets: string[] = [];
+    for (const c of connections) {
+      if (c.targetBlockId !== b.id) continue;
+      if (governors.has(c.sourceBlockId) && !facets.includes(c.sourceBlockId)) facets.push(c.sourceBlockId);
+    }
+    if (facets.length >= 2) facetsOfBlock.set(b.id, facets);
+  }
+  // 每块的管辖身份标签（徽标文字）与嵌套子块数（足迹计算用）
+  const govLabelOf = new Map<string, string>();
+  for (const b of blocks) if (governors.has(b.id)) govLabelOf.set(b.id, b.label);
+  const facetIdentities = new Map<string, string[]>();
+  const nestedCount = new Map<string, number>();
+  for (const b of blocks) if (b.parentId) nestedCount.set(b.parentId, (nestedCount.get(b.parentId) ?? 0) + 1);
+  for (const c of connections) {
+    if (!governors.has(c.sourceBlockId) || !blockIds2(blocks).has(c.targetBlockId)) continue;
+    const list = facetIdentities.get(c.targetBlockId) ?? [];
+    if (!list.includes(c.label || govLabelOf.get(c.sourceBlockId) || '')) {
+      list.push(c.label || govLabelOf.get(c.sourceBlockId) || '');
+    }
+    facetIdentities.set(c.targetBlockId, list);
+  }
+  // 实测宽优先：浏览器量出来的 offsetWidth 永远比估算准；无实测时用保守模型
+  const widthOf = (b: BlockItem): number => {
+    const measuredW = measured?.get(b.id);
+    if (measuredW && measuredW > 0) return measuredW + 4; // +安全余量
+    const f = facetIdentities.get(b.id) ?? [];
+    const isMulti = facetsOfBlock.has(b.id);
+    return blockDomFootprint(b, isMulti ? f.slice(0, facetsOfBlock.get(b.id)!.length) : f, nestedCount.get(b.id) ?? 0).w;
+  };
+  const heightOf = (b: BlockItem): number => {
+    if (measured?.get(b.id) && (b.isContainer || (b.childrenIds && b.childrenIds.length > 0))) {
+      const childCount = (b.childrenIds ?? []).length;
+      return Math.max(160, 50 + childCount * 44) + 6;
+    }
+    return blockDomFootprint(b, [], nestedCount.get(b.id) ?? 0).h;
+  };
+  const footprintOf = (b: BlockItem): { w: number; h: number } => ({ w: widthOf(b), h: heightOf(b) });
+
+  // 带尺寸：实测宽度流式装箱预演（得到每带的宽高）
+  const bandMetrics = new Map<string, { width: number; height: number }>();
   for (const [facet, members] of bands) {
-    const rows = Math.max(1, Math.ceil(members.length / COMPACT_SLOTS_PER_ROW));
-    bandSize.set(facet, {
-      rows,
-      height: rows * COMPACT_SLOT_H,
-      width: COMPACT_SLOTS_PER_ROW * COMPACT_SLOT_W + (COMPACT_SLOTS_PER_ROW - 1) * COMPACT_GAP,
-    });
+    const governor = members[0];
+    const ordered = bandDfsOrder(governor, members.slice(1), connections);
+    const slots = [governor, ...ordered].filter((b) => !b.parentId && !facetsOfBlock.has(b.id));
+    const rows = flowRows(slots, footprintOf, COMPACT_ROW_W, COMPACT_GAP_X);
+    const width = Math.max(...rows.map((r) => r.width), 100);
+    const height = rows.reduce((acc, r) => acc + r.height + 4, 0);
+    bandMetrics.set(facet, { width, height });
   }
 
-  // 两栏 masonry：按规模降序装入较矮的一栏
+  // 两栏 masonry：按高度降序装入较矮的一栏
   const ordered = [...bands.keys()].sort(
-    (a, b) => (bandSize.get(b)!.height - bandSize.get(a)!.height) ||
+    (a, b) => (bandMetrics.get(b)!.height - bandMetrics.get(a)!.height) ||
       a.localeCompare(b),
   );
-  const colW = COMPACT_SLOTS_PER_ROW * COMPACT_SLOT_W + (COMPACT_SLOTS_PER_ROW - 1) * COMPACT_GAP;
+  const colMaxW = Math.max(...[...bandMetrics.values()].map((m) => m.width), 100);
   const columns = [
     { x: COMPACT_MARGIN, y: COMPACT_MARGIN },
-    { x: COMPACT_MARGIN + colW + COMPACT_COL_GAP, y: COMPACT_MARGIN },
+    { x: COMPACT_MARGIN + colMaxW + COMPACT_COL_GAP, y: COMPACT_MARGIN },
   ];
   const colCursor = [columns[0].y, columns[1].y];
   const bandPos = new Map<string, { x: number; y: number }>();
   for (const facet of ordered) {
     const col = colCursor[0] <= colCursor[1] ? 0 : 1;
     bandPos.set(facet, { x: columns[col].x, y: colCursor[col] });
-    colCursor[col] += bandSize.get(facet)!.height + COMPACT_BAND_GAP;
+    colCursor[col] += bandMetrics.get(facet)!.height + COMPACT_BAND_GAP;
   }
 
-  // 交叉块：被 ≥2 个面管辖 → 放到各管辖带重心的交汇处（而不是塞进第一个面）
-  const facetsOfBlock = new Map<string, string[]>();
-  for (const b of blocks) {
-    if (governors.has(b.id)) continue;
-    const facets: string[] = [];
-    for (const c of connections) {
-      if (c.sourceBlockId === b.id || c.targetBlockId !== b.id) continue;
-      if (governors.has(c.sourceBlockId) && !facets.includes(c.sourceBlockId)) facets.push(c.sourceBlockId);
-    }
-    if (facets.length >= 2) facetsOfBlock.set(b.id, facets);
-  }
-
-  // 带内密排（DFS 子树序；单面成员，交叉块在交汇处落位）
+  // 带内流式密排（DFS 子树序；单面成员，交叉块在交汇处落位）
   const occupied: Array<{ x: number; y: number; w: number; h: number }> = [];
   const overlaps = (x: number, y: number, w: number, h: number) =>
     occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
-  const placeFree = (id: string, px: number, py: number): { x: number; y: number } => {
+  const placeFree = (id: string, px: number, py: number, w: number): { x: number; y: number } => {
     let x = Math.max(COMPACT_MARGIN, Math.round(px));
     let y = Math.max(COMPACT_MARGIN, Math.round(py));
     let guard = 0;
-    while (overlaps(x, y, COMPACT_SLOT_W, 46) && guard < 64) {
-      x += COMPACT_SLOT_W / 2;
-      if ((guard + 1) % 4 === 0) { x = Math.max(COMPACT_MARGIN, Math.round(px)); y += 48; }
+    while (overlaps(x, y, w, 46) && guard < 64) {
+      x += COMPACT_GAP_X + 40;
+      if ((guard + 1) % 4 === 0) { x = Math.max(COMPACT_MARGIN, Math.round(px)); y += COMPACT_ROW_PITCH; }
       guard += 1;
     }
     positions.set(id, { x, y });
-    occupied.push({ x, y, w: COMPACT_SLOT_W, h: 46 });
+    occupied.push({ x, y, w: w + 2, h: 46 });
     return { x, y };
   };
   for (const [facet, members] of bands) {
     const governor = members[0];
     const origin = bandPos.get(facet)!;
-    const rest = members.slice(1);
-    const orderedMembers = bandDfsOrder(governor, rest, connections);
-    const slots = [governor, ...orderedMembers];
-    let index = 0;
+    const ordered = bandDfsOrder(governor, members.slice(1), connections);
+    const slots = [governor, ...ordered].filter((b) => !b.parentId && !facetsOfBlock.has(b.id));
+    let x = origin.x, y = origin.y;
     for (const b of slots) {
-      if (b.parentId) continue; // 嵌套子块：父块右侧统一定位（见下）
-      if (facetsOfBlock.has(b.id)) continue; // 交叉块：稍后在交汇处落位
-      const row = Math.floor(index / COMPACT_SLOTS_PER_ROW);
-      const slot = index % COMPACT_SLOTS_PER_ROW;
-      positions.set(b.id, {
-        x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP),
-        y: origin.y + row * COMPACT_SLOT_H,
-      });
-      occupied.push({ x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP), y: origin.y + row * COMPACT_SLOT_H, w: COMPACT_SLOT_W, h: 46 });
-      index += 1;
+      const w = footprintOf(b).w;
+      if (x + w > origin.x + COMPACT_ROW_W && x > origin.x) { x = origin.x; y += footprintOf(b).h + 6; }
+      positions.set(b.id, { x, y });
+      occupied.push({ x, y, w: w + 2, h: footprintOf(b).h });
+      x += w + COMPACT_GAP_X;
+      y = Math.max(y, y);
     }
   }
 
-  // 交叉块落位：管辖者位置的重心，碰撞时按半格螺旋避让
+  // 交叉块落位：各管辖者位置的重心，碰撞时避让
   const governorPos = new Map<string, PointXY>();
   for (const g of governorsList) {
     const p = positions.get(g.id);
@@ -589,15 +660,14 @@ export function compactFacetLayout(
     .filter((b) => facetsOfBlock.has(b.id))
     .sort((a, b) => a.id.localeCompare(b.id));
   for (const b of multiBlocks) {
-    const facets = facetsOfBlock.get(b.id)!;
-    const pts = facets.map((f) => governorPos.get(f)).filter((p): p is PointXY => Boolean(p));
+    const pts = facetsOfBlock.get(b.id)!
+      .map((f) => governorPos.get(f))
+      .filter((p): p is PointXY => Boolean(p));
     const cx = pts.length
-      ? pts.reduce((acc, p) => acc + p.x + COMPACT_SLOT_W / 2, 0) / pts.length - COMPACT_SLOT_W / 2
+      ? pts.reduce((acc, p) => acc + p.x + footprintOf(b).w / 2, 0) / pts.length - footprintOf(b).w / 2
       : COMPACT_MARGIN;
-    const cy = pts.length
-      ? pts.reduce((acc, p) => acc + p.y, 0) / pts.length
-      : COMPACT_MARGIN;
-    placeFree(b.id, cx, cy);
+    const cy = pts.length ? pts.reduce((acc, p) => acc + p.y, 0) / pts.length : COMPACT_MARGIN;
+    placeFree(b.id, cx, cy, footprintOf(b).w);
   }
 
   // 嵌套子块：父块右侧纵列（连线路由有据可指）
@@ -609,10 +679,12 @@ export function compactFacetLayout(
     childrenByParent.set(b.parentId, list);
   }
   for (const [parentId, children] of childrenByParent) {
+    const parent = blocks.find((b) => b.id === parentId);
     const parentPos = positions.get(parentId);
-    if (!parentPos) continue;
+    if (!parent || !parentPos) continue;
+    const fp = footprintOf(parent);
     children.forEach((child, i) => {
-      placeFree(child.id, parentPos.x + COMPACT_SLOT_W + 26, parentPos.y + i * 50);
+      placeFree(child.id, parentPos.x + fp.w + 16, parentPos.y + i * 48, footprintOf(child).w);
     });
   }
 
