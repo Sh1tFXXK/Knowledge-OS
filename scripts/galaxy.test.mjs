@@ -78,3 +78,37 @@ test('韦恩语义：多面块同时出现在两个面的成员表里（交集�
   assert.deepEqual(r.onlyA, []);
   assert.deepEqual(r.onlyB, []);
 });
+
+import { allVennLayout } from '../src/knowledge/galaxy.ts';
+
+test('全量韦恩：所有面成圆、所有概念落位、隶属线齐全', () => {
+  const blocks = [
+    blk('cat_kw', { label: '关键字' }),
+    blk('cat_fn', { label: '函数' }),
+    blk('cat_dt', { label: '数据类型' }),
+    blk('kw_def', { label: 'def' }),
+    blk('kw_if', { label: 'if' }),
+    blk('type_int', { label: 'int' }),
+  ];
+  const conns = [
+    conn('1', 'cat_kw', 'kw_def'),
+    conn('2', 'cat_fn', 'kw_def'),
+    conn('3', 'cat_kw', 'kw_if'),
+    conn('4', 'cat_dt', 'type_int'),
+  ];
+  const g = buildGalaxyGraph(blocks, conns);
+  const layout = allVennLayout(g, 1200);
+  assert.equal(layout.circles.length, 3);
+  assert.equal(layout.nodePositions.size, 6); // 全部概念含管辖者
+  // 隶属线 = Σ 每个概念的面数
+  const totalFacets = g.nodes.reduce((a, n) => a + n.facets.length, 0);
+  assert.equal(layout.lines.length, totalFacets);
+  // 交叉块 def 的落位介于两圆心之间（x 在两圆心之间）
+  const defP = layout.nodePositions.get('kw_def');
+  const kwC = layout.circles.find((c) => c.facetId === 'cat_kw');
+  const fnC = layout.circles.find((c) => c.facetId === 'cat_fn');
+  assert.ok(defP.x >= Math.min(kwC.x, fnC.x) - 80 && defP.x <= Math.max(kwC.x, fnC.x) + 80,
+    '交叉块应落在所属圆之间');
+  // 确定性
+  assert.deepEqual(JSON.stringify([...layout.nodePositions]), JSON.stringify([...allVennLayout(g, 1200).nodePositions]));
+});

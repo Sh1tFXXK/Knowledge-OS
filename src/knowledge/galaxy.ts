@@ -128,3 +128,112 @@ export function regionSpots(
   }
   return spots;
 }
+
+// ── 全量韦恩：所有面 + 所有概念一次呈现 ──────────────────────────────
+
+export interface VennCircle {
+  facetId: string;
+  label: string;
+  color: string;
+  x: number;
+  y: number;
+  r: number;
+  members: number;
+}
+
+export interface VennLine {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  color: string;
+}
+
+export interface AllVennLayout {
+  circles: VennCircle[];
+  nodePositions: Map<string, { x: number; y: number }>;
+  lines: VennLine[];
+  width: number;
+  height: number;
+}
+
+/**
+ * 全量韦恩布局：面圆按网格排布（半径 ∝ 成员数），概念落在其全部所属圆圆心的
+ * 重心（螺旋避让），细线连向每个所属面。所有面、所有概念，一个不漏。
+ */
+export function allVennLayout(
+  graph: GalaxyGraph,
+  width = 1560,
+): AllVennLayout {
+  const facetCount = graph.facets.length;
+  const cols = Math.ceil(Math.sqrt(facetCount));
+  const cellW = width / cols;
+  const cellH = Math.max(260, cellW * 0.8);
+
+  const circles: VennCircle[] = [];
+  const centerOf = new Map<string, { x: number; y: number }>();
+  graph.facets.forEach((f, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const r = vennRadius(f.members.length + 1);
+    const x = COMPACT_MARGIN_V + col * cellW + cellW / 2;
+    const y = COMPACT_MARGIN_V + row * cellH + cellH / 2;
+    centerOf.set(f.id, { x, y });
+    circles.push({ facetId: f.id, label: f.label, color: f.color, x, y, r, members: f.members.length });
+  });
+  const height = Math.ceil(facetCount / cols) * cellH + COMPACT_MARGIN_V * 2;
+
+  const occupied: Array<{ x: number; y: number; w: number; h: number }> = circles.map((c) => ({
+    x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2,
+  }));
+  const overlaps = (x: number, y: number, w: number, h: number) =>
+    occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+  const placeFree = (id: string, px: number, py: number, w: number, h: number): { x: number; y: number } => {
+    let x = Math.round(px);
+    let y = Math.round(py);
+    let guard = 0;
+    while (overlaps(x, y, w, h) && guard < 96) {
+      x += 34;
+      if ((guard + 1) % 6 === 0) { x = Math.round(px); y += 30; }
+      guard += 1;
+    }
+    occupied.push({ x, y, w, h });
+    return { x, y };
+  };
+
+  const nodePositions = new Map<string, { x: number; y: number }>();
+  const lines: VennLine[] = [];
+  const multiNodes = graph.nodes
+    .filter((n) => n.facets.length >= 2)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const singleNodes = graph.nodes
+    .filter((n) => n.facets.length === 1)
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  // 单面成员：所属圆内螺旋
+  for (const n of singleNodes) {
+    const c = centerOf.get(n.facets[0]);
+    if (!c) continue;
+    const { x, y } = placeFree(n.id, c.x, c.y, 110, 30);
+    nodePositions.set(n.id, { x, y });
+    lines.push({ from: { x, y }, to: centerOf.get(n.facets[0])!, color: govColor(graph, n.facets[0]) });
+  }
+  // 交叉成员：各所属圆重心，线连向每个所属面
+  for (const n of multiNodes) {
+    const pts = n.facets.map((f) => centerOf.get(f)).filter((p): p is { x: number; y: number } => Boolean(p));
+    const cx = pts.reduce((acc, p) => acc + p.x, 0) / Math.max(1, pts.length);
+    const cy = pts.reduce((acc, p) => acc + p.y, 0) / Math.max(1, pts.length);
+    const { x, y } = placeFree(n.id, cx, cy, 120, 30);
+    nodePositions.set(n.id, { x, y });
+    for (const f of n.facets) {
+      const to = centerOf.get(f);
+      if (to) lines.push({ from: { x, y }, to, color: govColor(graph, f) });
+    }
+  }
+
+  return { circles, nodePositions, lines, width, height };
+}
+
+function govColor(graph: GalaxyGraph, facetId: string): string {
+  return graph.facets.find((f) => f.id === facetId)?.color ?? '#64748b';
+}
+
+const COMPACT_MARGIN_V = 90;
