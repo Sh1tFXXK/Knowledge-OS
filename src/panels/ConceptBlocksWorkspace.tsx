@@ -37,8 +37,10 @@ import {
   isDescendantOrSelf,
   loadConceptBlocksSaveFromStorage,
   setGovernance,
+  setGovernanceIdentity,
   type BlockConnection,
   type BlockItem,
+  type FacetIdentity,
 } from '../knowledge/conceptBlocks';
 import {
   loadConceptBlocks,
@@ -75,7 +77,7 @@ function getBlockWidth(block: BlockItem, isContainer: boolean = false): number {
  * ──────────────────────────────────────────────────────────────────── */
 
 const EMPTY_NESTED_BLOCKS: BlockItem[] = [];
-const EMPTY_GOV_LABELS: string[] = [];
+const EMPTY_GOV_FACETS: Array<FacetIdentity & { name: string }> = [];
 
 interface BlockCardHandlers {
   startDrag: (event: React.MouseEvent, blockId: string) => void;
@@ -109,8 +111,8 @@ interface ConceptBlockCardProps {
   isIsolatedFocus: boolean;
   isEditing: boolean;
   editingLabel: string;
-  /** 管辖者标签列表（多对多，可同时被多个领域管辖）。 */
-  govLabels: string[];
+  /** 各领域下的身份（体征）：领域名 + 该面上的身份标签。 */
+  govFacets: Array<FacetIdentity & { name: string }>;
   isUngoverned: boolean;
   isGovPanelOpen: boolean;
   handlers: BlockCardHandlers;
@@ -133,7 +135,7 @@ function areBlockCardPropsEqual(
   if (prev.editingLabel !== next.editingLabel) return false;
   if (prev.isUngoverned !== next.isUngoverned) return false;
   if (prev.isGovPanelOpen !== next.isGovPanelOpen) return false;
-  if (prev.govLabels.join('\u0001') !== next.govLabels.join('\u0001')) return false;
+  if (prev.govFacets.map((f) => `${f.governorId}:${f.identity}`).join('\u0001') !== next.govFacets.map((f) => `${f.governorId}:${f.identity}`).join('\u0001')) return false;
   if (prev.handlers !== next.handlers) return false;
   const a = prev.nested;
   const b = next.nested;
@@ -159,7 +161,7 @@ const ConceptBlockCard = memo(function ConceptBlockCard({
   isIsolatedFocus,
   isEditing,
   editingLabel,
-  govLabels,
+  govFacets,
   isUngoverned,
   isGovPanelOpen,
   handlers,
@@ -246,10 +248,10 @@ const ConceptBlockCard = memo(function ConceptBlockCard({
               {block.label}
             </span>
           )}
-          {govLabels.length > 0 && (
-            <span className="block-gov-chips" title={`管辖领域：${govLabels.join('、')}`}>
-              {govLabels.map((g) => (
-                <i key={g} className="block-gov-chip">{g}</i>
+          {govFacets.length > 0 && (
+            <span className="block-gov-chips" title={`管辖：${govFacets.map((f) => `${f.name} · ${f.identity}`).join('  |  ')}`}>
+              {govFacets.map((f) => (
+                <i key={f.governorId} className="block-gov-chip" title={`${f.name} · ${f.identity}`}>{f.identity}</i>
               ))}
             </span>
           )}
@@ -512,14 +514,17 @@ export default function ConceptBlocksWorkspace() {
     [blocks],
   );
   const govSnap = useMemo(() => governanceSnapshot(blocks, connections), [blocks, connections]);
-  const govLabelsByBlock = useMemo(() => {
+  const govFacetsByBlock = useMemo(() => {
     const labels = new Map(governorBlocks.map((b) => [b.id, b.label]));
-    const out = new Map<string, string[]>();
-    for (const [blockId, gids] of govSnap.byBlock) {
-      out.set(blockId, gids.map((g) => labels.get(g) ?? g));
+    const out = new Map<string, Array<FacetIdentity & { name: string }>>();
+    for (const [blockId, facets] of govSnap.byBlock) {
+      out.set(blockId, facets.map((f) => ({ ...f, name: labels.get(f.governorId) ?? f.governorId })));
     }
     return out;
   }, [govSnap, governorBlocks]);
+  const setFacetIdentity = useCallback((governorId: string, blockId: string, identity: string) => {
+    setConnections((prev) => setGovernanceIdentity(prev, governorId, blockId, identity));
+  }, []);
   const [govPanelBlockId, setGovPanelBlockId] = useState<string | null>(null);
   const [isMatrixOpen, setIsMatrixOpen] = useState(false);
   const toggleGovernance = useCallback((governorId: string, blockId: string, on: boolean) => {
@@ -2507,7 +2512,7 @@ export default function ConceptBlocksWorkspace() {
                 isIsolatedFocus={isolatedBlockId === block.id}
                 isEditing={isEditing}
                 editingLabel={isEditing ? editingLabel : ''}
-                govLabels={govLabelsByBlock.get(block.id) ?? EMPTY_GOV_LABELS}
+                govFacets={govFacetsByBlock.get(block.id) ?? EMPTY_GOV_FACETS}
                 isUngoverned={govSnap.ungoverned.includes(block.id)}
                 isGovPanelOpen={govPanelBlockId === block.id}
                 handlers={cardHandlers}
@@ -2625,19 +2630,39 @@ export default function ConceptBlocksWorkspace() {
           </div>
           <div className="block-gov-panel-list">
             {governorBlocks.map((g) => {
-              const checked = (govSnap.byBlock.get(govPanelBlock.id) ?? []).includes(g.id);
+              const facet = (govSnap.byBlock.get(govPanelBlock.id) ?? []).find((f) => f.governorId === g.id);
+              const checked = facet != null;
               return (
-                <button
+                <div
                   key={g.id}
-                  type="button"
                   className={`block-gov-row${checked ? ' is-checked' : ''}`}
-                  onClick={() => toggleGovernance(g.id, govPanelBlock.id, !checked)}
-                  title={checked ? `摘除「${g.label}」的管辖` : `挂到「${g.label}」名下`}
                 >
-                  <i className="block-gov-dot" style={{ background: g.color }} />
-                  <span>{g.label}</span>
-                  {checked ? <Check size={13} /> : <Plus size={13} />}
-                </button>
+                  <button
+                    type="button"
+                    className="block-gov-row-toggle"
+                    onClick={() => toggleGovernance(g.id, govPanelBlock.id, !checked)}
+                    title={checked ? `摘除「${g.label}」的管辖` : `挂到「${g.label}」名下`}
+                  >
+                    <i className="block-gov-dot" style={{ background: g.color }} />
+                    <span>{g.label}</span>
+                    {checked ? <Check size={13} /> : <Plus size={13} />}
+                  </button>
+                  {checked && (
+                    <input
+                      className="block-gov-identity-input"
+                      defaultValue={facet!.identity}
+                      key={`${g.id}:${facet!.identity}`}
+                      title={`${g.label} 名下，这个东西是什么（体征）`}
+                      onClick={(e) => e.stopPropagation()}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      onBlur={(e) => {
+                        const next = e.currentTarget.value.trim();
+                        if (next && next !== facet!.identity) setFacetIdentity(g.id, govPanelBlock.id, next);
+                      }}
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
@@ -2679,14 +2704,16 @@ export default function ConceptBlocksWorkspace() {
                       <tr key={b.id} className={govs.length === 0 ? 'is-ungoverned' : ''}>
                         <td className="is-sticky-col">{b.label}</td>
                         {governorBlocks.map((g) => {
-                          const checked = govs.includes(g.id);
+                          const checked = govs.some((f) => f.governorId === g.id);
                           return (
                             <td key={g.id}>
                               <button
                                 type="button"
                                 className={`blocks-matrix-cell${checked ? ' is-checked' : ''}`}
                                 onClick={() => toggleGovernance(g.id, b.id, !checked)}
-                                title={checked ? `摘除「${g.label}」的管辖` : `挂到「${g.label}」名下`}
+                                title={checked
+                                  ? `${g.label} · ${govSnap.byBlock.get(b.id)?.find((f) => f.governorId === g.id)?.identity ?? ''}（点此摘除）`
+                                  : `挂到「${g.label}」名下`}
                               >
                                 {checked ? <Check size={12} /> : <Plus size={12} />}
                               </button>

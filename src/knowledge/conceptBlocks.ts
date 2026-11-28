@@ -297,9 +297,16 @@ export function estimateBlockWidth(
 // 是伸进来的管辖视角，同一个东西可被多个领域同时管辖、在每个领域里身份不同。
 // 管辖关系的真源就是画布连线：管辖者 → 成员的边。
 
+/** 单条管辖关系：在哪个领域名下 + 该面里的身份/体征（连线标签，如「动态数组实现」）。 */
+export interface FacetIdentity {
+  governorId: string;
+  /** 该领域下这个东西是什么。缺省等于领域名。 */
+  identity: string;
+}
+
 export interface GovernanceSnapshot {
-  /** 成员块 id → 管辖者 id 列表（按连线出现顺序，可含多个）。 */
-  byBlock: Map<string, string[]>;
+  /** 成员块 id → 各领域下的身份列表（按连线出现顺序，可含多个领域）。 */
+  byBlock: Map<string, FacetIdentity[]>;
   /** 无主成员块 id（非管辖者且没有任何管辖边）——分面覆盖的缺口清单。 */
   ungoverned: string[];
   /** 管辖者 id → 成员数（列密度）。 */
@@ -324,15 +331,17 @@ export function governanceSnapshot(
   connections: readonly BlockConnection[],
 ): GovernanceSnapshot {
   const governors = governorIdsOf(blocks);
-  const byBlock = new Map<string, string[]>();
+  const labelOf = new Map(blocks.map((b) => [b.id, b.label]));
+  const byBlock = new Map<string, FacetIdentity[]>();
   const perGovernor = new Map<string, number>();
   for (const g of governors) perGovernor.set(g, 0);
   for (const c of connections) {
     if (!governors.has(c.sourceBlockId)) continue;
     if (!blocks.some((b) => b.id === c.targetBlockId)) continue;
     const list = byBlock.get(c.targetBlockId) ?? [];
-    if (!list.includes(c.sourceBlockId)) {
-      list.push(c.sourceBlockId);
+    if (!list.some((f) => f.governorId === c.sourceBlockId)) {
+      const identity = c.label?.trim() || labelOf.get(c.sourceBlockId) || c.sourceBlockId;
+      list.push({ governorId: c.sourceBlockId, identity });
       byBlock.set(c.targetBlockId, list);
       perGovernor.set(c.sourceBlockId, (perGovernor.get(c.sourceBlockId) ?? 0) + 1);
     }
@@ -343,6 +352,20 @@ export function governanceSnapshot(
     if ((byBlock.get(b.id)?.length ?? 0) === 0) ungoverned.push(b.id);
   }
   return { byBlock, ungoverned, perGovernor };
+}
+
+/** 改写某个「领域 → 概念」管辖关系的体征（身份），只动这一对之间的连线。 */
+export function setGovernanceIdentity(
+  connections: readonly BlockConnection[],
+  governorId: string,
+  blockId: string,
+  identity: string,
+): BlockConnection[] {
+  return connections.map((c) =>
+    c.sourceBlockId === governorId && c.targetBlockId === blockId
+      ? { ...c, label: identity }
+      : c,
+  );
 }
 
 /**

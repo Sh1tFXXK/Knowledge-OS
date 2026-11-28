@@ -259,13 +259,16 @@ const GOV_BLOCKS = [
   block('model_x', { label: '无主块' }),
 ];
 const GOV_CONNS = [
-  conn('c1', 'cat_kw', 'def_kw', '关键字'),
-  conn('c2', 'cat_fn', 'def_kw', '函数与作用域'), // def_kw 双管辖
+  conn('c1', 'cat_kw', 'def_kw', { label: '关键字' }),
+  conn('c2', 'cat_fn', 'def_kw', { label: '函数与作用域' }), // def_kw 双管辖
 ];
 
 test('管辖快照：多管辖成列表、无主清单不含管辖者自身', () => {
   const snap = governanceSnapshot(GOV_BLOCKS, GOV_CONNS);
-  assert.deepEqual(snap.byBlock.get('def_kw'), ['cat_kw', 'cat_fn']);
+  assert.deepEqual(snap.byBlock.get('def_kw'), [
+    { governorId: 'cat_kw', identity: '关键字' },
+    { governorId: 'cat_fn', identity: '函数与作用域' },
+  ]);
   assert.deepEqual(snap.ungoverned, ['model_x']);
   assert.equal(snap.perGovernor.get('cat_kw'), 1);
   assert.equal(snap.perGovernor.get('cat_fn'), 1);
@@ -296,4 +299,43 @@ test('勾管辖：新增带管辖者名的连线，幂等；摘管辖：清空�
   assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'cat_kw', 'cat_kw', true).length, GOV_CONNS.length);
   assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'def_kw', 'model_x', true).length, GOV_CONNS.length);
   assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'cat_kw', 'ghost', true).length, GOV_CONNS.length);
+});
+
+// ── 体征（分面身份）──────────────────────────────────────────────────
+
+import { setGovernanceIdentity } from '../src/knowledge/conceptBlocks.ts';
+
+test('体征：快照按连线标签取身份，缺省回落领域名', () => {
+  const blocks = [
+    block('cat_dt', { label: '数据类型' }),
+    block('cat_ds', { label: '数据结构' }),
+    block('list_x', { label: 'list' }),
+  ];
+  const conns = [
+    conn('g1', 'cat_dt', 'list_x', { label: '数据类型' }),
+    conn('g2', 'cat_ds', 'list_x', { label: '动态数组实现' }),
+  ];
+  const snap = governanceSnapshot(blocks, conns);
+  const facets = snap.byBlock.get('list_x');
+  assert.deepEqual(facets, [
+    { governorId: 'cat_dt', identity: '数据类型' },
+    { governorId: 'cat_ds', identity: '动态数组实现' },
+  ]);
+  // 空白标签连线：回落领域名（'→' 这类非空标签是合法身份，不回落）
+  const snap2 = governanceSnapshot(blocks, [conn('g3', 'cat_dt', 'list_x', { label: '  ' })]);
+  assert.equal(snap2.byBlock.get('list_x')?.[0].identity, '数据类型');
+});
+
+test('体征改写：只动这一对之间的连线标签', () => {
+  const blocks = [block('cat_dt', { label: '数据类型' }), block('list_x', { label: 'list' }), block('other')];
+  const conns = [
+    conn('g1', 'cat_dt', 'list_x', { label: '数据类型' }),
+    conn('g2', 'cat_dt', 'other', { label: '数据类型' }),
+  ];
+  const next = setGovernanceIdentity(conns, 'cat_dt', 'list_x', '可变序列类型');
+  assert.equal(next.find((c) => c.id === 'g1')?.label, '可变序列类型');
+  assert.equal(next.find((c) => c.id === 'g2')?.label, '数据类型'); // 别的块不受影响
+  // 再走一遍快照，身份已更新
+  const snap = governanceSnapshot(blocks, next);
+  assert.equal(snap.byBlock.get('list_x')?.[0].identity, '可变序列类型');
 });
