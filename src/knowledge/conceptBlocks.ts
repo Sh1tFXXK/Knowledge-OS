@@ -290,3 +290,80 @@ export function estimateBlockWidth(
   const pad = block.id.startsWith('cat_') || block.id.startsWith('domain_') ? 20 : 16;
   return Math.max(28, Math.min(260, Math.round(textW + pad)));
 }
+
+// ── 管辖（分面）逻辑：东西 × 领域的多对多 ────────────────────────────
+//
+// 知识模型：一个域的东西有限可枚举；领域（cat_* 一级类别与 domain_* 理论域）
+// 是伸进来的管辖视角，同一个东西可被多个领域同时管辖、在每个领域里身份不同。
+// 管辖关系的真源就是画布连线：管辖者 → 成员的边。
+
+export interface GovernanceSnapshot {
+  /** 成员块 id → 管辖者 id 列表（按连线出现顺序，可含多个）。 */
+  byBlock: Map<string, string[]>;
+  /** 无主成员块 id（非管辖者且没有任何管辖边）——分面覆盖的缺口清单。 */
+  ungoverned: string[];
+  /** 管辖者 id → 成员数（列密度）。 */
+  perGovernor: Map<string, number>;
+}
+
+/** 管辖者块：一级类别（cat_）与理论域（domain_）。 */
+export function governorIdsOf(blocks: readonly BlockItem[]): Set<string> {
+  return new Set(
+    blocks.filter((b) => b.id.startsWith('cat_') || b.id.startsWith('domain_')).map((b) => b.id),
+  );
+}
+
+/** 管辖边（由管辖面板/矩阵勾选产生）的连线 id 约定。 */
+export function govConnId(governorId: string, blockId: string): string {
+  return `conn_gov_${governorId}_${blockId}`;
+}
+
+/** 快照：谁管辖谁、谁无主、每个管辖者管多宽。 */
+export function governanceSnapshot(
+  blocks: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+): GovernanceSnapshot {
+  const governors = governorIdsOf(blocks);
+  const byBlock = new Map<string, string[]>();
+  const perGovernor = new Map<string, number>();
+  for (const g of governors) perGovernor.set(g, 0);
+  for (const c of connections) {
+    if (!governors.has(c.sourceBlockId)) continue;
+    if (!blocks.some((b) => b.id === c.targetBlockId)) continue;
+    const list = byBlock.get(c.targetBlockId) ?? [];
+    if (!list.includes(c.sourceBlockId)) {
+      list.push(c.sourceBlockId);
+      byBlock.set(c.targetBlockId, list);
+      perGovernor.set(c.sourceBlockId, (perGovernor.get(c.sourceBlockId) ?? 0) + 1);
+    }
+  }
+  const ungoverned: string[] = [];
+  for (const b of blocks) {
+    if (governors.has(b.id)) continue;
+    if ((byBlock.get(b.id)?.length ?? 0) === 0) ungoverned.push(b.id);
+  }
+  return { byBlock, ungoverned, perGovernor };
+}
+
+/**
+ * 勾/摘管辖边。on=true：新增 governor→block 连线（label 用管辖者名，幂等）；
+ * on=false：摘掉该管辖者对该块的全部连线（含手画的，管辖语义不认 id）。
+ */
+export function setGovernance(
+  connections: readonly BlockConnection[],
+  blocks: readonly BlockItem[],
+  governorId: string,
+  blockId: string,
+  on: boolean,
+): BlockConnection[] {
+  if (governorId === blockId) return [...connections];
+  const governors = governorIdsOf(blocks);
+  if (!governors.has(governorId)) return [...connections];
+  if (!blocks.some((b) => b.id === blockId) || governors.has(blockId)) return [...connections];
+  const kept = connections.filter(
+    (c) => !(c.sourceBlockId === governorId && c.targetBlockId === blockId),
+  );
+  if (!on) return kept;
+  const governor = blocks.find((b) => b.id === governorId)!;
+  return [...kept, { id: govConnId(governorId, blockId), sourceBlockId: governorId, targetBlockId: blockId, label: governor.label }];
+}

@@ -1005,3 +1005,260 @@
   color: #ffffff;
 }
 
+
+
+/* ── 管辖（分面）：徽标 / 无主态 / 管辖面板 / 管辖矩阵 ── */
+
+.block-gov-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 5px;
+  flex: none;
+}
+
+.block-gov-chip {
+  font-size: 9px;
+  line-height: 1;
+  padding: 2.5px 5px;
+  border-radius: 999px;
+  font-style: normal;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.concept-block-card.is-ungoverned {
+  border-style: dashed;
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.concept-block-card.is-ungoverned .block-puzzle-tab {
+  opacity: 0.35;
+}
+
+.blocks-ungoverned-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+}
+
+.blocks-ungoverned-chip.has-gap {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+/* 管辖面板 */
+.block-gov-panel {
+  position: fixed;
+  top: 64px;
+  right: 18px;
+  width: 260px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  padding: 10px;
+}
+
+.block-gov-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e2e8f0;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.block-gov-panel-count {
+  font-size: 11px;
+  color: #7dd3fc;
+}
+
+.block-gov-panel-count.is-gap {
+  color: #fca5a5;
+}
+
+.block-gov-panel-head .block-btn-icon {
+  margin-left: auto;
+}
+
+.block-gov-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.block-gov-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.6);
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.block-gov-row span {
+  flex: 1;
+}
+
+.block-gov-row.is-checked {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+
+.block-gov-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: none;
+}
+
+.block-gov-panel-note {
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* 管辖矩阵 */
+.blocks-matrix-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.blocks-matrix {
+  width: min(1100px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.blocks-matrix-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.blocks-matrix-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+  flex: 1;
+}
+
+.blocks-matrix-head .block-btn-icon {
+  color: #cbd5e1;
+}
+
+.blocks-matrix-scroll {
+  overflow: auto;
+  max-height: 74vh;
+}
+
+.blocks-matrix-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12px;
+}
+
+.blocks-matrix-table th,
+.blocks-matrix-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  text-align: center;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.blocks-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  background: #0f172a;
+  z-index: 2;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.blocks-matrix-table thead th em {
+  font-style: normal;
+  margin-left: 4px;
+  color: #64748b;
+}
+
+.blocks-matrix-table .is-sticky-col {
+  position: sticky;
+  left: 0;
+  background: #0f172a;
+  z-index: 1;
+  text-align: left;
+  color: #e2e8f0;
+}
+
+.blocks-matrix-table thead .is-sticky-col {
+  z-index: 3;
+}
+
+.blocks-matrix-table tr.is-ungoverned td {
+  background: rgba(239, 68, 68, 0.07);
+}
+
+.blocks-matrix-table tr.is-ungoverned .is-sticky-col {
+  color: #fca5a5;
+  background: #1a1220;
+}
+
+.blocks-matrix-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+}
+
+.blocks-matrix-cell:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.blocks-matrix-cell.is-checked {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}

@@ -241,3 +241,59 @@ test('存储读取：旧档走迁移，混合坏字段逐项回落', () => {
   assert.deepEqual(loaded.pan, { x: 5, y: 6 });
   assert.equal(loaded.zoom, 2);
 });
+
+// ── 管辖（分面）逻辑 ──────────────────────────────────────────────────
+
+import {
+  governanceSnapshot,
+  governorIdsOf,
+  govConnId,
+  setGovernance,
+} from '../src/knowledge/conceptBlocks.ts';
+
+const GOV_BLOCKS = [
+  block('cat_kw', { label: '关键字' }),
+  block('cat_fn', { label: '函数与作用域' }),
+  block('domain_plt', { label: '编程语言理论' }),
+  block('def_kw', { label: 'def' }),
+  block('model_x', { label: '无主块' }),
+];
+const GOV_CONNS = [
+  conn('c1', 'cat_kw', 'def_kw', '关键字'),
+  conn('c2', 'cat_fn', 'def_kw', '函数与作用域'), // def_kw 双管辖
+];
+
+test('管辖快照：多管辖成列表、无主清单不含管辖者自身', () => {
+  const snap = governanceSnapshot(GOV_BLOCKS, GOV_CONNS);
+  assert.deepEqual(snap.byBlock.get('def_kw'), ['cat_kw', 'cat_fn']);
+  assert.deepEqual(snap.ungoverned, ['model_x']);
+  assert.equal(snap.perGovernor.get('cat_kw'), 1);
+  assert.equal(snap.perGovernor.get('cat_fn'), 1);
+  assert.equal(snap.perGovernor.get('domain_plt'), 0);
+});
+
+test('管辖者集合：cat_ 与 domain_ 都算，成员不算', () => {
+  const ids = governorIdsOf(GOV_BLOCKS);
+  assert.ok(ids.has('cat_kw') && ids.has('domain_plt'));
+  assert.ok(!ids.has('def_kw'));
+});
+
+test('勾管辖：新增带管辖者名的连线，幂等；摘管辖：清空该对全部连线（含手画 id）', () => {
+  // 勾：domain_plt → model_x
+  const added = setGovernance(GOV_CONNS, GOV_BLOCKS, 'domain_plt', 'model_x', true);
+  assert.deepEqual(
+    added.find((c) => c.sourceBlockId === 'domain_plt' && c.targetBlockId === 'model_x'),
+    { id: govConnId('domain_plt', 'model_x'), sourceBlockId: 'domain_plt', targetBlockId: 'model_x', label: '编程语言理论' },
+  );
+  // 幂等：再勾不加第二条
+  assert.equal(setGovernance(added, GOV_BLOCKS, 'domain_plt', 'model_x', true).length, added.length);
+  // 摘（手画 id 也清）：cat_fn → def_kw
+  const handDrawn = [...GOV_CONNS, conn('hand_999', 'cat_fn', 'def_kw', '手画')];
+  const removed = setGovernance(handDrawn, GOV_BLOCKS, 'cat_fn', 'def_kw', false);
+  assert.equal(removed.filter((c) => c.sourceBlockId === 'cat_fn' && c.targetBlockId === 'def_kw').length, 0);
+  assert.equal(removed.find((c) => c.id === 'c1')?.id, 'c1'); // 别的管辖不受影响
+  // 非法操作原样返回：管辖者勾自己、成员当管辖者、块不存在
+  assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'cat_kw', 'cat_kw', true).length, GOV_CONNS.length);
+  assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'def_kw', 'model_x', true).length, GOV_CONNS.length);
+  assert.equal(setGovernance(GOV_CONNS, GOV_BLOCKS, 'cat_kw', 'ghost', true).length, GOV_CONNS.length);
+});
