@@ -174,7 +174,10 @@ export default function GalaxyView() {
       for (const n of vennNodesRef.current) {
         const p = L.nodePositions.get(n.id);
         if (!p) continue;
-        drawStar(ctx, n, p.x, p.y, selectedId === n.id, hoverIdxRef.current === -1);
+        drawStar(
+          ctx, n, p.x, p.y, selectedId === n.id, false,
+          n.facets.map((f) => facetById.get(f)?.label ?? f),
+        );
       }
       drawVignette(ctx, WORLD_W, WORLD_H);
       ctx.textAlign = 'left';
@@ -204,16 +207,17 @@ export default function GalaxyView() {
       ctx.fillText(`${a.label} · ${a.members}`, a.x, a.y - 22 - 14 - Math.min(16, a.members * 0.28));
     }
 
-    // 引力场线：星体 → 所属面锚点（力的形状）
+    // 引力场线：星体 → 所属面锚点（力的形状；交叉块加亮以显多向拉扯）
     const world = worldPosRef.current;
-    ctx.lineWidth = 1;
     for (let i = 0; i < metas.length; i += 1) {
       const m = metas[i];
       if (i * 2 + 1 >= world.length) break;
+      const isCross = m.facets.length >= 2;
       for (const f of m.facets) {
         const a = anchorList.find((x) => x.label === (facetById.get(f)?.label ?? ''));
         if (!a) continue;
-        ctx.strokeStyle = hexA(a.color, 0.10);
+        ctx.strokeStyle = isCross ? hexA(a.color, 0.30) : hexA(a.color, 0.09);
+        ctx.lineWidth = isCross ? 1.6 : 1;
         ctx.beginPath();
         ctx.moveTo(world[i * 2], world[i * 2 + 1]);
         ctx.lineTo(a.x, a.y);
@@ -226,7 +230,10 @@ export default function GalaxyView() {
     for (let i = 0; i < metas.length; i += 1) {
       const m = metas[i];
       if (i * 2 + 1 >= world.length) break;
-      drawStar(ctx, m, world[i * 2], world[i * 2 + 1], selectedId === m.id, hover === i);
+      drawStar(
+        ctx, m, world[i * 2], world[i * 2 + 1], selectedId === m.id, hover === i,
+        m.facets.map((f) => facetById.get(f)?.label ?? f),
+      );
     }
     drawVignette(ctx, WORLD_W, WORLD_H);
     ctx.textAlign = 'left';
@@ -534,6 +541,7 @@ function drawStar(
   py: number,
   isSelected: boolean,
   isHover: boolean,
+  facetNames: readonly string[],
 ): void {
   const r = 7 + Math.min(10, n.degree * 0.7);
   const isCross = n.facets.length >= 2;
@@ -565,8 +573,14 @@ function drawStar(
     ctx.lineWidth = 1.4;
     ctx.stroke();
   }
-  ctx.fillStyle = isHover ? '#f1f5f9' : '#b8c4d6';
+  ctx.fillStyle = isHover ? '#f1f5f9' : isCross ? '#fbbf24' : '#b8c4d6';
   ctx.font = '10.5px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(n.label, px, py + r + 13);
+  if (isCross && facetNames.length > 0) {
+    // 交叉写进文案：概念名下方 amber 一行「面A×面B」
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+    ctx.font = '9px system-ui, sans-serif';
+    ctx.fillText(facetNames.join('×'), px, py + r + 24);
+  }
 }
