@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildBranchSubstrate,
   computeTerrain,
   computeTiers,
   fogOf,
   judgePicks,
+  pickMaskQuiz,
   pickQuizTarget,
   truthNeighbors,
 } from '../src/knowledge/terrain.ts';
@@ -175,4 +177,101 @@ test('迷雾：首屏索引态用 hasRoot/tabCount 判肉感', () => {
   assert.equal(nodeById(region, 'a').fog, 'unverified');
   assert.equal(nodeById(region, 'b').fog, 'unverified');
   assert.equal(nodeById(region, 'c').fog, 'hollow');
+});
+
+// ── 自定义泳道（外部底册）─────────────────────────────────────────────
+
+test('投影：options.lanes/laneOf 注入自定义泳道，未知归属落末位泳道', () => {
+  const region = computeTerrain(
+    [block('a'), block('b'), block('c')],
+    [],
+    {},
+    {},
+    {
+      lanes: [
+        { id: 'x', label: '甲道', color: '#f00' },
+        { id: 'y', label: '乙道', color: '#00f' },
+      ],
+      laneOf: (b) => (b.id === 'a' ? 'x' : 'nowhere'),
+    },
+  );
+  assert.deepEqual(region.lanes.map((l) => l.zone), ['x', 'y']);
+  assert.equal(nodeById(region, 'a').zone, 'x');
+  // nowhere 不在泳道表里 → 落末位泳道 y
+  assert.equal(nodeById(region, 'b').zone, 'y');
+  assert.equal(nodeById(region, 'c').zone, 'y');
+});
+
+// ── 树分支投影器 ──────────────────────────────────────────────────────
+
+const branch = {
+  id: 't_java',
+  name: 'java',
+  nodeRef: 'n_java',
+  children: [
+    {
+      id: 't_collections',
+      name: '集合框架',
+      nodeRef: 'n_collections',
+      children: [
+        { id: 't_list', name: 'List', nodeRef: 'n_list', children: [] },
+        { id: 't_arraylist', name: 'ArrayList', nodeRef: 'n_arraylist', children: [] },
+      ],
+    },
+    { id: 't_leaf', name: '直属叶子', children: [] },
+  ],
+};
+
+const EDGES = [
+  { id: 'j1', source: 'n_list', target: 'n_collections', type: 'belongs-to', label: 'contains' }, // 翻转：collections 是地基
+  { id: 'j2', source: 'n_arraylist', target: 'n_list', type: 'extends', label: 'extends' }, // 翻转
+  { id: 'j3', source: 'n_java', target: 'n_collections', type: 'enables', label: '支撑' }, // 因果：方向保留
+  { id: 'j4', source: 'n_outside', target: 'n_list', type: 'uses' }, // 域外 → 过滤
+];
+
+test('分支投影：子分支成泳道，直属叶子进总纲，翻转分类学边、保留因果边', () => {
+  const sub = buildBranchSubstrate(branch, EDGES);
+  assert.deepEqual(sub.lanes.map((l) => l.label), ['本域总纲', '集合框架']);
+  assert.equal(sub.blocks.length, 5); // java 本体 + 叶子 + collections + list + arraylist
+  const flipped = sub.connections.find((c) => c.id === 'j1');
+  assert.equal(flipped.sourceBlockId, 'n_collections');
+  assert.equal(flipped.targetBlockId, 'n_list');
+  const causal = sub.connections.find((c) => c.id === 'j3');
+  assert.equal(causal.sourceBlockId, 'n_java'); // 因果边不翻
+  assert.equal(sub.connections.find((c) => c.id === 'j4'), undefined);
+  assert.ok(sub.refIds.has('n_list'));
+
+  // 走 computeTerrain：地基（collections）tier 低于被推导者（list）
+  const region = computeTerrain(sub.blocks, sub.connections, {}, {}, {
+    lanes: sub.lanes,
+    laneOf: sub.laneOf,
+  });
+  const list = region.nodes.find((n) => n.id === 'n_list');
+  const collections = region.nodes.find((n) => n.id === 'n_collections');
+  assert.ok(list.tier > collections.tier);
+  const treeItem = region.nodes.find((n) => n.id === 'tree:t_leaf');
+  assert.equal(treeItem.fog, 'neutral'); // 无 nodeRef 的树项 = 骨架态
+});
+
+// ── 遮蔽题 ────────────────────────────────────────────────────────────
+
+test('遮蔽题：抽掉枢纽邻居，候选含答案与干扰项且已打乱', () => {
+  const region = computeTerrain(BLOCKS, CONNECTIONS, POOL, MASTERY);
+  // kw_if 与 cat_keywords、kw_elif 相连 → hub 至少 2 邻居
+  const quiz = pickMaskQuiz(region.nodes, region.edges, () => 0.0001);
+  assert.ok(quiz);
+  assert.equal(quiz.hub.id, 'kw_if'); // rand→0 取节点序里第一个合格枢纽（cat_keywords 只有 1 个邻居）
+  assert.ok(quiz.candidates.some((c) => c.id === quiz.masked.id));
+  const others = quiz.candidates.filter((c) => c.id !== quiz.masked.id);
+  // 干扰项不是枢纽的邻居
+  const truth = truthNeighbors(quiz.hub.id, region.edges);
+  for (const o of others) assert.ok(!truth.has(o.id), `干扰项 ${o.id} 不应是真值`);
+  // 候选恰好 4 个且无重复（rand 恒定只影响排列，不影响成员）
+  assert.equal(quiz.candidates.length, 4);
+  assert.equal(new Set(quiz.candidates.map((c) => c.id)).size, 4);
+});
+
+test('遮蔽题：无合格枢纽时返回 null', () => {
+  const region = computeTerrain([block('solo')], [], {}, {});
+  assert.equal(pickMaskQuiz(region.nodes, region.edges), null);
 });
