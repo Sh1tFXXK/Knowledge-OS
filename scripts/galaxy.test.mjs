@@ -81,7 +81,7 @@ test('韦恩语义：多面块同时出现在两个面的成员表里（交集�
 
 import { allVennLayout } from '../src/knowledge/galaxy.ts';
 
-test('全量韦恩：所有面成圆、所有概念落位、隶属线齐全', () => {
+test('全量韦恩：所有面成圆、所有概念落位、隶属线只给交叉块', () => {
   const blocks = [
     blk('cat_kw', { label: '关键字' }),
     blk('cat_fn', { label: '函数' }),
@@ -99,11 +99,11 @@ test('全量韦恩：所有面成圆、所有概念落位、隶属线齐全', ()
   const g = buildGalaxyGraph(blocks, conns);
   const layout = allVennLayout(g, 1200);
   assert.equal(layout.circles.length, 3);
-  assert.equal(layout.nodePositions.size, 6); // 全部概念含管辖者
-  // 隶属线 = Σ 每个概念的面数
-  const totalFacets = g.nodes.reduce((a, n) => a + n.facets.length, 0);
-  assert.equal(layout.lines.length, totalFacets);
+  assert.equal(layout.nodePositions.size, 3); // 非管辖者概念全部落位（管辖者 = 圆标签本身）
+  // 隶属线只给交叉块（def 双面 → 2 条；单面块无线）
+  assert.equal(layout.lines.length, 2);
   // 交叉块 def 的落位介于两圆心之间（x 在两圆心之间）
+  assert.ok(layout.nodePositions.has('kw_if'), '单面块也落位');
   const defP = layout.nodePositions.get('kw_def');
   const kwC = layout.circles.find((c) => c.facetId === 'cat_kw');
   const fnC = layout.circles.find((c) => c.facetId === 'cat_fn');

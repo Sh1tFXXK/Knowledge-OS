@@ -156,8 +156,9 @@ export interface AllVennLayout {
 }
 
 /**
- * 全量韦恩布局：面圆按网格排布（半径 ∝ 成员数），概念落在其全部所属圆圆心的
- * 重心（螺旋避让），细线连向每个所属面。所有面、所有概念，一个不漏。
+ * 全量韦恩布局：面圆按网格排布（半径 ∝ 成员数）。
+ * 交叉块（≥2 面）是主角：落在各所属圆重心交汇处，大幅面、常显；
+ * 单面概念是小暗点，各自缩在所属圆内。隶属线只给交叉块——重点在交叉。
  */
 export function allVennLayout(
   graph: GalaxyGraph,
@@ -166,20 +167,21 @@ export function allVennLayout(
   const facetCount = graph.facets.length;
   const cols = Math.ceil(Math.sqrt(facetCount));
   const cellW = width / cols;
-  const cellH = Math.max(260, cellW * 0.8);
+  const cellH = Math.max(320, cellW * 0.85);
 
   const circles: VennCircle[] = [];
   const centerOf = new Map<string, { x: number; y: number }>();
+  const governorIds = new Set(graph.facets.map((f) => f.id));
   graph.facets.forEach((f, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const r = vennRadius(f.members.length + 1);
-    const x = COMPACT_MARGIN_V + col * cellW + cellW / 2;
-    const y = COMPACT_MARGIN_V + row * cellH + cellH / 2;
+    const r = Math.max(95, vennRadius(f.members.length + 1));
+    const x = 100 + col * cellW + cellW / 2;
+    const y = 100 + row * cellH + cellH / 2;
     centerOf.set(f.id, { x, y });
     circles.push({ facetId: f.id, label: f.label, color: f.color, x, y, r, members: f.members.length });
   });
-  const height = Math.ceil(facetCount / cols) * cellH + COMPACT_MARGIN_V * 2;
+  const height = Math.ceil(facetCount / cols) * cellH + 200;
 
   const occupied: Array<{ x: number; y: number; w: number; h: number }> = circles.map((c) => ({
     x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2,
@@ -191,8 +193,8 @@ export function allVennLayout(
     let y = Math.round(py);
     let guard = 0;
     while (overlaps(x, y, w, h) && guard < 96) {
-      x += 34;
-      if ((guard + 1) % 6 === 0) { x = Math.round(px); y += 30; }
+      x += 30;
+      if ((guard + 1) % 6 === 0) { x = Math.round(px); y += 28; }
       guard += 1;
     }
     occupied.push({ x, y, w, h });
@@ -201,32 +203,33 @@ export function allVennLayout(
 
   const nodePositions = new Map<string, { x: number; y: number }>();
   const lines: VennLine[] = [];
-  const multiNodes = graph.nodes
+  const isGov = (id: string) => governorIds.has(id);
+  const crosses = graph.nodes
     .filter((n) => n.facets.length >= 2)
     .sort((a, b) => a.id.localeCompare(b.id));
-  const singleNodes = graph.nodes
-    .filter((n) => n.facets.length === 1)
+  const singles = graph.nodes
+    .filter((n) => n.facets.length === 1 && !isGov(n.id))
     .sort((a, b) => a.id.localeCompare(b.id));
 
-  // 单面成员：所属圆内螺旋
-  for (const n of singleNodes) {
-    const c = centerOf.get(n.facets[0]);
-    if (!c) continue;
-    const { x, y } = placeFree(n.id, c.x, c.y, 110, 30);
-    nodePositions.set(n.id, { x, y });
-    lines.push({ from: { x, y }, to: centerOf.get(n.facets[0])!, color: govColor(graph, n.facets[0]) });
-  }
-  // 交叉成员：各所属圆重心，线连向每个所属面
-  for (const n of multiNodes) {
+  // 交叉块：主角。各所属圆重心交汇，大幅面。
+  for (const n of crosses) {
     const pts = n.facets.map((f) => centerOf.get(f)).filter((p): p is { x: number; y: number } => Boolean(p));
     const cx = pts.reduce((acc, p) => acc + p.x, 0) / Math.max(1, pts.length);
     const cy = pts.reduce((acc, p) => acc + p.y, 0) / Math.max(1, pts.length);
-    const { x, y } = placeFree(n.id, cx, cy, 120, 30);
+    const { x, y } = placeFree(n.id, cx, cy, 170, 44);
     nodePositions.set(n.id, { x, y });
     for (const f of n.facets) {
       const to = centerOf.get(f);
       if (to) lines.push({ from: { x, y }, to, color: govColor(graph, f) });
     }
+  }
+
+  // 单面概念：所属圆内小暗点（背景层）
+  for (const n of singles) {
+    const c = centerOf.get(n.facets[0]);
+    if (!c) continue;
+    const { x, y } = placeFree(n.id, c.x, c.y, 64, 24);
+    nodePositions.set(n.id, { x, y });
   }
 
   return { circles, nodePositions, lines, width, height };
@@ -237,3 +240,12 @@ function govColor(graph: GalaxyGraph, facetId: string): string {
 }
 
 const COMPACT_MARGIN_V = 90;
+
+/** 十六进制色 → rgba 字符串（Canvas 绘制用）。 */
+export function hexA(hex: string, alpha: number): string {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
