@@ -99,7 +99,7 @@ test('全量韦恩：所有面成圆、所有概念落位、隶属线只给交�
   const g = buildGalaxyGraph(blocks, conns);
   const layout = allVennLayout(g, 1200);
   assert.equal(layout.circles.length, 3);
-  assert.equal(layout.nodePositions.size, 3); // 非管辖者概念全部落位（管辖者 = 圆标签本身）
+  assert.equal(layout.nodePositions.size, 6); // 全部节点含管辖者枢纽（枢纽现在也是节点）
   // 隶属线只给交叉块（def 双面 → 2 条；单面块无线）
   assert.equal(layout.lines.length, 2);
   // 交叉块 def 的落位介于两圆心之间（x 在两圆心之间）

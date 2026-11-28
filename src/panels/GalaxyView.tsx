@@ -247,7 +247,7 @@ export default function GalaxyView() {
       let bestD = 20 * 20;
       renderList.forEach((item, i) => {
         const d2 = (item.x - wx) ** 2 + (item.y - wy) ** 2;
-        const radius = item.isCross ? 26 : 16;
+        const radius = item.isCross ? 34 : 24;
         if (d2 < radius * radius && d2 < bestD) { bestD = d2; best = i; }
       });
       return best;

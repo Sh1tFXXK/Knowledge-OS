@@ -167,7 +167,7 @@ export function allVennLayout(
   const facetCount = graph.facets.length;
   const cols = Math.ceil(Math.sqrt(facetCount));
   const cellW = width / cols;
-  const cellH = Math.max(320, cellW * 0.85);
+  const cellH = Math.max(400, cellW * 0.95);
 
   const circles: VennCircle[] = [];
   const centerOf = new Map<string, { x: number; y: number }>();
@@ -175,16 +175,22 @@ export function allVennLayout(
   graph.facets.forEach((f, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const r = Math.max(95, vennRadius(f.members.length + 1));
+    const r = Math.max(115, vennRadius(f.members.length + 1));
     const x = 100 + col * cellW + cellW / 2;
     const y = 100 + row * cellH + cellH / 2;
     centerOf.set(f.id, { x, y });
     circles.push({ facetId: f.id, label: f.label, color: f.color, x, y, r, members: f.members.length });
   });
-  const height = Math.ceil(facetCount / cols) * cellH + 200;
+  const height = Math.ceil(facetCount / cols) * cellH + 240;
 
+  const governorsList = circles.map((c) => ({ id: c.facetId, color: c.color, label: c.label }));
+  const hubIds = new Set<string>(governorsList.map((g) => g.id));
   const occupied: Array<{ x: number; y: number; w: number; h: number }> = circles.map((c) => ({
     x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2,
+  }));
+  occupied.push(...governorsList.map((g) => {
+    const p = centerOf.get(g.id)!;
+    return { x: p.x - 80, y: p.y - 20, w: 160, h: 40 };
   }));
   const overlaps = (x: number, y: number, w: number, h: number) =>
     occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
@@ -204,8 +210,13 @@ export function allVennLayout(
   const nodePositions = new Map<string, { x: number; y: number }>();
   const lines: VennLine[] = [];
   const isGov = (id: string) => governorIds.has(id);
+  // 管辖者枢纽本身就是节点（面的概念本体），落在各自圆心
+  for (const g of governorsList) {
+    const c = centerOf.get(g.id);
+    if (c) nodePositions.set(g.id, { ...c });
+  }
   const crosses = graph.nodes
-    .filter((n) => n.facets.length >= 2)
+    .filter((n) => n.facets.length >= 2 && !hubIds.has(n.id))
     .sort((a, b) => a.id.localeCompare(b.id));
   const singles = graph.nodes
     .filter((n) => n.facets.length === 1 && !isGov(n.id))
