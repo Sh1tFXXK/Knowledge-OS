@@ -420,13 +420,14 @@ export function wireClassOf(label: string): WireClass {
 
 export interface PointXY { x: number; y: number }
 
-const COMPACT_ROW_W = 660;
+const COMPACT_ROW_W = 760;
 const COMPACT_GAP_X = 8;
-const COMPACT_ROW_PITCH = 48;
-const COMPACT_BAND_GAP = 10;
-const COMPACT_MARGIN = 10;
-const COMPACT_COL_GAP = 24;
-const COMPACT_BLOCK_H = 44;
+const COMPACT_ROW_PITCH = 30;
+const COMPACT_BAND_GAP = 8;
+const COMPACT_MARGIN = 8;
+const COMPACT_COL_GAP = 20;
+const COMPACT_SHELF_W = 1560;
+const COMPACT_BLOCK_H = 30;
 
 /** 带内 DFS 序：从管辖者出发沿带内连线前序遍历，子树成员相邻落位。 */
 export function bandDfsOrder(
@@ -478,7 +479,7 @@ export function blockDomFootprint(
     w += estimateBlockWidth({ id: '', label: identity }) + 14; // 徽标胶囊：文字 + 内边距 + 间隙
   }
   const isContainerLike = Boolean(block.isContainer || (block.childrenIds && block.childrenIds.length > 0));
-  const h = isContainerLike ? Math.max(160, 50 + nestedCount * 44) : 42;
+  const h = isContainerLike ? Math.max(160, 50 + nestedCount * 44) : 24;
   return { w: Math.max(w, isContainerLike ? 220 : 28), h: h + 6 };
 }
 
@@ -599,22 +600,29 @@ export function compactFacetLayout(
     bandMetrics.set(facet, { width, height });
   }
 
-  // 两栏 masonry：按高度降序装入较矮的一栏
+  // 货架装箱：带按高度降序，层内左→右拼放，放不下换层（小带不再浪费整栏宽）
   const ordered = [...bands.keys()].sort(
     (a, b) => (bandMetrics.get(b)!.height - bandMetrics.get(a)!.height) ||
       a.localeCompare(b),
   );
-  const colMaxW = Math.max(...[...bandMetrics.values()].map((m) => m.width), 100);
-  const columns = [
-    { x: COMPACT_MARGIN, y: COMPACT_MARGIN },
-    { x: COMPACT_MARGIN + colMaxW + COMPACT_COL_GAP, y: COMPACT_MARGIN },
-  ];
-  const colCursor = [columns[0].y, columns[1].y];
+  const SHELF_W = Math.max(
+    COMPACT_SHELF_W,
+    Math.max(...[...bandMetrics.values()].map((m) => m.width)) + COMPACT_MARGIN,
+  );
+  let shelfX = COMPACT_MARGIN;
+  let shelfY = COMPACT_MARGIN;
+  let shelfH = 0;
   const bandPos = new Map<string, { x: number; y: number }>();
   for (const facet of ordered) {
-    const col = colCursor[0] <= colCursor[1] ? 0 : 1;
-    bandPos.set(facet, { x: columns[col].x, y: colCursor[col] });
-    colCursor[col] += bandMetrics.get(facet)!.height + COMPACT_BAND_GAP;
+    const { width } = bandMetrics.get(facet)!;
+    if (shelfX + width > SHELF_W && shelfX > COMPACT_MARGIN) {
+      shelfY += shelfH + COMPACT_BAND_GAP;
+      shelfX = COMPACT_MARGIN;
+      shelfH = 0;
+    }
+    bandPos.set(facet, { x: shelfX, y: shelfY });
+    shelfX += width + COMPACT_COL_GAP;
+    shelfH = Math.max(shelfH, bandMetrics.get(facet)!.height);
   }
 
   // 带内流式密排（DFS 子树序；单面成员，交叉块在交汇处落位）
@@ -693,4 +701,62 @@ export function compactFacetLayout(
 
 function blockIds2(blocks: readonly BlockItem[]): Set<string> {
   return new Set(blocks.map((b) => b.id));
+}
+
+// ── 面带背板：由成员真实位置围出的分组底板（替代手写分区漆）─────────
+
+export interface BandRect {
+  facetId: string;
+  label: string;
+  color: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  members: number;
+}
+
+/**
+ * 计算每个管辖面带的包围盒（用当前坐标，含 14px 内衬）。
+ * 嵌套子块随父块渲染，不计入包围盒；交叉块按首面归属。
+ */
+export function facetBandRects(
+  blocks: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+  positions: ReadonlyMap<string, PointXY>,
+): BandRect[] {
+  const governors = governorIdsOf(blocks);
+  const governorsList = blocks.filter((b) => governors.has(b.id));
+  const facetOf = new Map<string, string>();
+  for (const g of governorsList) facetOf.set(g.id, g.id);
+  for (const c of connections) {
+    if (!governors.has(c.sourceBlockId) || governors.has(c.targetBlockId)) continue;
+    if (!facetOf.has(c.targetBlockId)) facetOf.set(c.targetBlockId, c.sourceBlockId);
+  }
+  const bands = new Map<string, BlockItem[]>();
+  for (const g of governorsList) bands.set(g.id, [g]);
+  for (const b of blocks) {
+    if (governors.has(b.id) || b.parentId) continue;
+    const facet = facetOf.get(b.id);
+    if (!facet) continue;
+    bands.get(facet)!.push(b);
+  }
+  const rects: BandRect[] = [];
+  for (const [facet, members] of bands) {
+    const pts = members.map((m) => positions.get(m.id)).filter((p): p is PointXY => Boolean(p));
+    if (pts.length === 0) continue;
+    const x = Math.min(...pts.map((p) => p.x)) - 14;
+    const y = Math.min(...pts.map((p) => p.y)) - 14;
+    const w = Math.max(...pts.map((p) => p.x)) - x + 150;
+    const h = Math.max(...pts.map((p) => p.y)) - y + 56;
+    const governor = members[0];
+    rects.push({
+      facetId: facet,
+      label: governor.label,
+      color: governor.color,
+      x, y, w, h,
+      members: members.length,
+    });
+  }
+  return rects;
 }

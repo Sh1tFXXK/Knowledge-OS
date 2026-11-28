@@ -34,6 +34,7 @@ import {
   buildConceptBlocksSave,
   compactFacetLayout,
   estimateBlockWidth,
+  facetBandRects,
   governanceSnapshot,
   governorIdsOf,
   wireClassOf,
@@ -984,6 +985,12 @@ export default function ConceptBlocksWorkspace() {
     }
     return valid;
   }, [connections, blocks, isolatedConnectedIds, wireDensityMode, showGovWires, governorIds]);
+
+  // 面带背板：由成员真实位置围出的分组容器（替代手写分区漆）
+  const bandRects = useMemo(() => {
+    const positions = new Map(blocks.map((b) => [b.id, { x: b.x, y: b.y }]));
+    return facetBandRects(blocks, connections, positions);
+  }, [blocks, connections]);
 
   // 连线语义分类：每条线一个类别（继承/组成/机制/求值/关联）
   const wireClassByConn = useMemo(() => {
@@ -2400,6 +2407,24 @@ export default function ConceptBlocksWorkspace() {
           }}
         >
           {/* 分区底板已拆除：领域是管辖视角不是地盘，分面信息由徽标/管辖面板/管辖矩阵承载 */}
+
+          {/* ── 面带背板层（由成员真实位置计算，交叉块站在带间缝隙上） ── */}
+          {!isolatedBlockId && (
+            <div className="blocks-band-layer" aria-hidden="true">
+              {bandRects.map((r) => (
+                <div
+                  key={r.facetId}
+                  className="blocks-band-box"
+                  style={{
+                    left: r.x, top: r.y, width: r.w, height: r.h,
+                    ['--band-color' as string]: r.color,
+                  }}
+                >
+                  <span className="blocks-band-label">{r.label}<em>{r.members}</em></span>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* ── SVG 连线层 ── */}
           <svg
