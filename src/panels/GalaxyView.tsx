@@ -155,21 +155,24 @@ export default function GalaxyView() {
       ctx.fill();
     }
 
-    // 4) 单面概念：背景暗点（无标签，悬停才显）
+    // 4) 单面概念：实心点 + 常显小标签（内容的主体，主次分明而非消失）
     const hoverIdx = hoverIdxRef.current;
     renderList.forEach((item, idx) => {
       if (item.isCross) return;
       const isHover = hoverIdx === idx;
       ctx.beginPath();
-      ctx.arc(item.x, item.y, isHover ? 6 : 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = isHover ? hexA(item.node.color, 0.9) : hexA(item.node.color, 0.45);
+      ctx.arc(item.x, item.y, isHover ? 7 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = hexA(item.node.color, isHover ? 1 : 0.85);
       ctx.fill();
       if (isHover) {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '10.5px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(item.node.label, item.x, item.y - 10);
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
       }
+      ctx.fillStyle = isHover ? '#f1f5f9' : '#9fb0c3';
+      ctx.font = `${isHover ? 700 : 400} 9.5px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(item.node.label, item.x, item.y - 9);
     });
 
     // 5) 交叉块：大星体 + 常显复合标签
