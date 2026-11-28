@@ -23,6 +23,8 @@ const DATA_FILES = Object.freeze({
   versionChains: 'version-chains.json',
   /** 积木视图画布（ConceptBlocksWorkspace 的存档，浏览器经 /api/data 读写） */
   conceptBlocks: 'concept-blocks.json',
+  /** 掌握账本（地形迷雾的唯一新真源：节点验证记录） */
+  mastery: 'mastery.json',
 });
 const DATA_FILE_NAMES = new Set(Object.values(DATA_FILES));
 const RETRYABLE_FS_ERROR_CODES = new Set(['EBUSY', 'EPERM', 'EACCES', 'UNKNOWN']);
@@ -41,6 +43,7 @@ const DATA_PAYLOAD_VALIDATORS = new Map([
   [DATA_FILES.evolutionEvents, Array.isArray],
   [DATA_FILES.versionChains, Array.isArray],
   [DATA_FILES.conceptBlocks, isRecordPayload],
+  [DATA_FILES.mastery, isRecordPayload],
 ]);
 
 function isDataPayload(filename, body) {
