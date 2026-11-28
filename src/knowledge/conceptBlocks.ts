@@ -490,18 +490,68 @@ export function compactFacetLayout(
     colCursor[col] += bandSize.get(facet)!.height + COMPACT_BAND_GAP;
   }
 
-  // 带内密排
+  // 交叉块：被 ≥2 个面管辖 → 放到各管辖带重心的交汇处（而不是塞进第一个面）
+  const facetsOfBlock = new Map<string, string[]>();
+  for (const b of blocks) {
+    if (governors.has(b.id)) continue;
+    const facets: string[] = [];
+    for (const c of connections) {
+      if (c.sourceBlockId === b.id || c.targetBlockId !== b.id) continue;
+      if (governors.has(c.sourceBlockId) && !facets.includes(c.sourceBlockId)) facets.push(c.sourceBlockId);
+    }
+    if (facets.length >= 2) facetsOfBlock.set(b.id, facets);
+  }
+
+  // 带内密排（仅单面成员；交叉块稍后在交汇处落位）
+  const occupied: Array<{ x: number; y: number; w: number; h: number }> = [];
+  const overlaps = (x: number, y: number, w: number, h: number) =>
+    occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
   for (const [facet, members] of bands) {
     const origin = bandPos.get(facet)!;
-    members.forEach((b, index) => {
-      if (b.parentId) return; // 嵌套子块：父块右侧统一定位（见下）
+    let index = 0;
+    for (const b of members) {
+      if (b.parentId) continue; // 嵌套子块：父块右侧统一定位（见下）
+      if (facetsOfBlock.has(b.id)) continue; // 交叉块：稍后在交汇处落位
       const row = Math.floor(index / COMPACT_SLOTS_PER_ROW);
       const slot = index % COMPACT_SLOTS_PER_ROW;
-      positions.set(b.id, {
-        x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP),
-        y: origin.y + row * COMPACT_SLOT_H,
-      });
-    });
+      const px = origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP);
+      const py = origin.y + row * COMPACT_SLOT_H;
+      positions.set(b.id, { x: px, y: py });
+      occupied.push({ x: px, y: py, w: COMPACT_SLOT_W, h: 46 });
+      index += 1;
+    }
+  }
+
+  // 交叉块落位：管辖者位置的重心，碰撞时按半格螺旋避让
+  const governorPos = new Map<string, PointXY>();
+  for (const g of governorsList) {
+    const p = positions.get(g.id);
+    if (p) governorPos.set(g.id, p);
+  }
+  const multiBlocks = blocks
+    .filter((b) => facetsOfBlock.has(b.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const stepX = COMPACT_SLOT_W / 2;
+  const stepY = 48;
+  for (const b of multiBlocks) {
+    const facets = facetsOfBlock.get(b.id)!;
+    const pts = facets.map((f) => governorPos.get(f)).filter((p): p is PointXY => Boolean(p));
+    const cx = pts.length
+      ? pts.reduce((acc, p) => acc + p.x + COMPACT_SLOT_W / 2, 0) / pts.length - COMPACT_SLOT_W / 2
+      : COMPACT_MARGIN;
+    const cy = pts.length
+      ? pts.reduce((acc, p) => acc + p.y, 0) / pts.length
+      : COMPACT_MARGIN;
+    let px = Math.max(COMPACT_MARGIN, Math.round(cx));
+    let py = Math.max(COMPACT_MARGIN, Math.round(cy));
+    let guard = 0;
+    while (overlaps(px, py, COMPACT_SLOT_W, 46) && guard < 64) {
+      px += stepX;
+      if ((guard + 1) % 4 === 0) { px = Math.max(COMPACT_MARGIN, Math.round(cx)); py += stepY; }
+      guard += 1;
+    }
+    positions.set(b.id, { x: px, y: py });
+    occupied.push({ x: px, y: py, w: COMPACT_SLOT_W, h: 46 });
   }
 
   // 嵌套子块：父块右侧纵列（连线路由有据可指）
