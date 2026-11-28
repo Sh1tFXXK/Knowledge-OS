@@ -27,6 +27,7 @@ import {
   Table2,
   Check,
   X,
+  Waypoints,
 } from 'lucide-react';
 import { useGraphStore } from '../store/useGraph';
 import {
@@ -674,6 +675,8 @@ export default function ConceptBlocksWorkspace() {
   // 连线视觉优化与智能降噪状态
   const [wireStyle, setWireStyle] = useState<'bezier' | 'rounded-step'>('bezier');
   const [wireDensityMode, setWireDensityMode] = useState<'all' | 'hierarchy' | 'focus'>('focus');
+  // 管辖线开关：管辖关系已由徽标承载，默认不画线（数据不动，纯表现层）
+  const [showGovWires, setShowGovWires] = useState(false);
   const [showAllLabels, setShowAllLabels] = useState(false);
   const [hoveredConnId, setHoveredConnId] = useState<string | null>(null);
 
@@ -908,10 +911,23 @@ export default function ConceptBlocksWorkspace() {
   }, [blocks]);
 
   // 获取当前可见连线 (在单独视图下保留所有属于该连通分量的直接与间接连线，支持大纲架构模式过滤)
+  const governorIds = useMemo(
+    () => new Set(blocks.filter((b) => b.id.startsWith('cat_') || b.id.startsWith('domain_')).map((b) => b.id)),
+    [blocks],
+  );
   const visibleConnections = useMemo(() => {
     const blockIds = new Set(blocks.map((b) => b.id));
+    // 管辖边 = 管辖者 → 成员（governor→governor 是跨面关系线，保留）。
+    // 默认不画：管辖信息由卡片徽标承载，线通道只留给体系关系。
     let valid = connections.filter(
-      (conn) => blockIds.has(conn.sourceBlockId) && blockIds.has(conn.targetBlockId),
+      (conn) =>
+        blockIds.has(conn.sourceBlockId) &&
+        blockIds.has(conn.targetBlockId) &&
+        (showGovWires ||
+          !(
+            governorIds.has(conn.sourceBlockId) &&
+            !governorIds.has(conn.targetBlockId)
+          )),
     );
     if (isolatedConnectedIds) {
       return valid.filter(
@@ -931,7 +947,7 @@ export default function ConceptBlocksWorkspace() {
       );
     }
     return valid;
-  }, [connections, blocks, isolatedConnectedIds, wireDensityMode]);
+  }, [connections, blocks, isolatedConnectedIds, wireDensityMode, showGovWires, governorIds]);
 
   // 悬停只改连线和邻卡的 class，不再为每张卡的 mouseenter 重渲染整张图。
   const hoverIndex = useMemo(() => {
@@ -2533,6 +2549,16 @@ export default function ConceptBlocksWorkspace() {
             <Maximize2 size={15} />
           </button>
           <div className="canvas-ctrl-divider" />
+          <button
+            type="button"
+            id="btn-toggle-gov-wires"
+            className={`canvas-ctrl-btn${showGovWires ? ' is-active' : ''}`}
+            onClick={() => setShowGovWires((v) => !v)}
+            title={showGovWires ? '管辖线：显示中（点击隐藏，管辖由徽标承载）' : '管辖线：隐藏（管辖由徽标承载，点击显示连线）'}
+            style={{ color: showGovWires ? '#f59e0b' : undefined }}
+          >
+            <Waypoints size={15} />
+          </button>
           <button
             type="button"
             id="btn-toggle-wire-style"
