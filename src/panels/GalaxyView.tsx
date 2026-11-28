@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Sparkles, Orbit, CircleDot } from 'lucide-react';
+import { Sparkles, Orbit, CircleDot, Maximize2 } from 'lucide-react';
 import { useGraphStore } from '../store/useGraph';
 import {
   allVennLayout,
@@ -41,6 +41,8 @@ export default function GalaxyView() {
 
   const [mode, setMode] = useState<'galaxy' | 'venn'>('galaxy');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   // 底册 = 积木画布真源
   const [substrate, setSubstrate] = useState({
@@ -119,8 +121,21 @@ export default function GalaxyView() {
     ctx.translate(tx, ty);
     ctx.scale(scale, scale);
 
-    // 背景点阵
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
+    // 星云背景：三层色雾
+    const nebula = [
+      { x: WORLD_W * 0.24, y: WORLD_H * 0.28, r: 520, c: 'rgba(56, 89, 168, 0.12)' },
+      { x: WORLD_W * 0.78, y: WORLD_H * 0.22, r: 460, c: 'rgba(192, 84, 145, 0.09)' },
+      { x: WORLD_W * 0.62, y: WORLD_H * 0.82, r: 500, c: 'rgba(24, 150, 118, 0.07)' },
+    ];
+    for (const nb of nebula) {
+      const g = ctx.createRadialGradient(nb.x, nb.y, 0, nb.x, nb.y, nb.r);
+      g.addColorStop(0, nb.c);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    }
+    // 点阵
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
     const dotStep = 26;
     for (let gx = dotStep; gx < WORLD_W; gx += dotStep) {
       for (let gy = dotStep; gy < WORLD_H; gy += dotStep) {
@@ -133,7 +148,7 @@ export default function GalaxyView() {
       ctx.lineWidth = 1;
       for (const l of L.lines) {
         ctx.strokeStyle = l.color;
-        ctx.globalAlpha = 0.16;
+        ctx.globalAlpha = 0.18;
         ctx.beginPath();
         ctx.moveTo(l.from.x, l.from.y);
         ctx.lineTo(l.to.x, l.to.y);
@@ -141,84 +156,79 @@ export default function GalaxyView() {
       }
       ctx.globalAlpha = 1;
       for (const c of L.circles) {
+        const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+        g.addColorStop(0, hexA(c.color, 0.14));
+        g.addColorStop(1, hexA(c.color, 0.03));
+        ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fillStyle = c.color;
-        ctx.globalAlpha = 0.08;
         ctx.fill();
-        ctx.globalAlpha = 0.5;
-        ctx.strokeStyle = c.color;
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = hexA(c.color, 0.6);
+        ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = c.color;
-        ctx.font = '700 13px system-ui, sans-serif';
+        ctx.fillStyle = hexA(c.color, 0.95);
+        ctx.font = '700 14px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${c.label} · ${c.members}`, c.x, c.y - c.r + 22);
+        ctx.fillText(`${c.label} · ${c.members}`, c.x, c.y - c.r + 24);
       }
       for (const n of vennNodesRef.current) {
         const p = L.nodePositions.get(n.id);
         if (!p) continue;
-        drawStarShape(ctx, n, p.x, p.y, selectedId === n.id);
+        drawStar(ctx, n, p.x, p.y, selectedId === n.id, hoverIdxRef.current === -1);
       }
+      drawVignette(ctx, WORLD_W, WORLD_H);
       ctx.textAlign = 'left';
       return;
     }
 
-    // 力导向模式：面锚点 + 星体
+    // 力导向：面锚点光晕
     const metas = metaRef.current;
     const anchorList = anchorsDrawRef.current;
     for (const a of anchorList) {
+      const haloR = 26 + Math.min(26, a.members * 0.5);
+      const g = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, haloR);
+      g.addColorStop(0, hexA(a.color, 0.20));
+      g.addColorStop(1, hexA(a.color, 0));
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(a.x, a.y, 10 + Math.min(14, a.members * 0.3), 0, Math.PI * 2);
-      ctx.strokeStyle = a.color;
-      ctx.globalAlpha = 0.5;
+      ctx.arc(a.x, a.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 14 + Math.min(16, a.members * 0.28), 0, Math.PI * 2);
+      ctx.strokeStyle = hexA(a.color, 0.55);
       ctx.lineWidth = 1.4;
       ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = a.color;
-      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillStyle = hexA(a.color, 0.95);
+      ctx.font = '700 13.5px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`${a.label} · ${a.members}`, a.x, a.y - 18 - Math.min(14, a.members * 0.3));
+      ctx.fillText(`${a.label} · ${a.members}`, a.x, a.y - 22 - 14 - Math.min(16, a.members * 0.28));
     }
 
+    // 引力场线：星体 → 所属面锚点（力的形状）
     const world = worldPosRef.current;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < metas.length; i += 1) {
+      const m = metas[i];
+      if (i * 2 + 1 >= world.length) break;
+      for (const f of m.facets) {
+        const a = anchorList.find((x) => x.label === (facetById.get(f)?.label ?? ''));
+        if (!a) continue;
+        ctx.strokeStyle = hexA(a.color, 0.10);
+        ctx.beginPath();
+        ctx.moveTo(world[i * 2], world[i * 2 + 1]);
+        ctx.lineTo(a.x, a.y);
+        ctx.stroke();
+      }
+    }
+
+    // 星体：光晕 + 核
     const hover = hoverIdxRef.current;
     for (let i = 0; i < metas.length; i += 1) {
       const m = metas[i];
       if (i * 2 + 1 >= world.length) break;
-      const px = world[i * 2];
-      const py = world[i * 2 + 1];
-      const r = 7 + Math.min(10, m.degree * 0.7);
-      const isHover = hover === i;
-      const isCross = m.facets.length >= 2;
-      const isSelected = selectedId === m.id;
-      ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
-      ctx.fillStyle = m.color;
-      ctx.globalAlpha = isHover || isSelected ? 1 : 0.9;
-      ctx.fill();
-      if (isCross) {
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-      }
-      if (isSelected) {
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-      }
-      if (isHover) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '10.5px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(m.label, px, py + r + 12);
+      drawStar(ctx, m, world[i * 2], world[i * 2 + 1], selectedId === m.id, hover === i);
     }
+    drawVignette(ctx, WORLD_W, WORLD_H);
     ctx.textAlign = 'left';
 
     function drawStarShape(
@@ -414,11 +424,36 @@ export default function GalaxyView() {
   useEffect(() => {
     const onResize = () => scheduleDrawRef.current();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === wrapRef.current);
+      scheduleDrawRef.current();
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (wrap.requestFullscreen) {
+      wrap.requestFullscreen().catch(() => {});
+    }
   }, []);
 
   return (
-    <div className="galaxy-wrap">
+    <div className={`galaxy-wrap${isFullscreen ? ' is-fullscreen' : ''}`} ref={wrapRef}>
       <div className="galaxy-header">
         <div className="galaxy-title">
           <Sparkles size={15} />
@@ -442,6 +477,13 @@ export default function GalaxyView() {
           >
             <CircleDot size={13} /> 全量韦恩
           </button>
+          <button
+            className={`galaxy-btn${isFullscreen ? ' is-on' : ''}`}
+            onClick={toggleFullscreen}
+            title={isFullscreen ? '退出全屏 (Esc)' : '占领全屏'}
+          >
+            <Maximize2 size={13} /> {isFullscreen ? '退出全屏' : '占领全屏'}
+          </button>
         </div>
       </div>
 
@@ -460,4 +502,71 @@ export default function GalaxyView() {
       </div>
     </div>
   );
+}
+
+
+// ── 绘制辅助 ─────────────────────────────────────────────────────────
+
+function hexA(hex: string, alpha: number): string {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function facetColorOf(graph: { facets: Array<{ id: string; color: string }> }, facetId: string): string {
+  return graph.facets.find((f) => f.id === facetId)?.color ?? '#64748b';
+}
+
+function drawVignette(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function drawStar(
+  ctx: CanvasRenderingContext2D,
+  n: { label: string; color: string; facets: string[]; degree: number },
+  px: number,
+  py: number,
+  isSelected: boolean,
+  isHover: boolean,
+): void {
+  const r = 7 + Math.min(10, n.degree * 0.7);
+  const isCross = n.facets.length >= 2;
+  // 光晕
+  const glow = ctx.createRadialGradient(px, py, 0, px, py, r * 2.6);
+  glow.addColorStop(0, hexA(n.color, isHover || isSelected ? 0.55 : 0.3));
+  glow.addColorStop(1, hexA(n.color, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(px, py, r * 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  // 核
+  ctx.beginPath();
+  ctx.arc(px, py, r, 0, Math.PI * 2);
+  ctx.fillStyle = n.color;
+  ctx.fill();
+  if (isCross) {
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  if (isSelected) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+  if (isHover) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  ctx.fillStyle = isHover ? '#f1f5f9' : '#b8c4d6';
+  ctx.font = '10.5px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(n.label, px, py + r + 13);
 }
