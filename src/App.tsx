@@ -45,7 +45,6 @@ const QuestionDatabase = lazy(() => import('./components/QuestionDatabase'));
 const SupertagLibrary = lazy(() => import('./components/SupertagLibrary'));
 const MechanismLensPanel = lazy(() => import('./components/MechanismLensPanel'));
 const ConceptBlocksWorkspace = lazy(() => import('./panels/ConceptBlocksWorkspace'));
-const TerrainView = lazy(() => import('./panels/TerrainView'));
 
 const LEFT_PANEL_MIN_WIDTH = 180;
 const LEFT_PANEL_MAX_WIDTH = 560;
@@ -296,10 +295,6 @@ export default function App() {
         ) : activeView === 'blocks' ? (
           <section className="center-view" id="center-view" style={{ height: '100%', overflow: 'hidden' }}>
             <ConceptBlocksWorkspace />
-          </section>
-        ) : activeView === 'terrain' ? (
-          <section className="center-view" id="center-view" style={{ height: '100%', overflow: 'hidden' }}>
-            <TerrainView />
           </section>
         ) : (
           /* 默认：永远显示推理内核（核心视图） */

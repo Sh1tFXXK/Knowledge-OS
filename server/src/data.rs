@@ -28,9 +28,8 @@ pub const QUESTIONS: &str = "questions.json";
 pub const EVOLUTION_EVENTS: &str = "evolution-events.json";
 pub const VERSION_CHAINS: &str = "version-chains.json";
 pub const CONCEPT_BLOCKS: &str = "concept-blocks.json";
-pub const MASTERY: &str = "mastery.json";
 
-pub const DATA_FILES: [&str; 9] = [
+pub const DATA_FILES: [&str; 8] = [
     TREE_DATA,
     NODE_POOL,
     NODE_INDEX,
@@ -39,12 +38,11 @@ pub const DATA_FILES: [&str; 9] = [
     EVOLUTION_EVENTS,
     VERSION_CHAINS,
     CONCEPT_BLOCKS,
-    MASTERY,
 ];
 
 pub fn payload_kind(filename: &str) -> Option<PayloadKind> {
     match filename {
-        TREE_DATA | NODE_POOL | NODE_INDEX | CONCEPT_BLOCKS | MASTERY => Some(PayloadKind::Object),
+        TREE_DATA | NODE_POOL | NODE_INDEX | CONCEPT_BLOCKS => Some(PayloadKind::Object),
         KNOWLEDGE_EDGES | QUESTIONS | EVOLUTION_EVENTS | VERSION_CHAINS => Some(PayloadKind::Array),
         _ => None,
     }
@@ -207,10 +205,9 @@ mod tests {
 
     #[test]
     fn registry_matches_the_whitelisted_files() {
-        assert_eq!(DATA_FILES.len(), 9);
+        assert_eq!(DATA_FILES.len(), 8);
         assert!(is_data_file(NODE_POOL));
         assert!(is_data_file(CONCEPT_BLOCKS));
-        assert!(is_data_file(MASTERY));
         assert!(!is_data_file("../package.json"));
         assert!(!is_data_file("node-pool.json.bak"));
     }
