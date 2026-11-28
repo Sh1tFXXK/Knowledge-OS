@@ -420,13 +420,52 @@ export function wireClassOf(label: string): WireClass {
 
 export interface PointXY { x: number; y: number }
 
-const COMPACT_SLOT_W = 150;
-const COMPACT_SLOT_H = 56;
-const COMPACT_SLOTS_PER_ROW = 4;
-const COMPACT_GAP = 14;
-const COMPACT_BAND_GAP = 26;
-const COMPACT_MARGIN = 24;
-const COMPACT_COL_GAP = 44;
+const COMPACT_SLOT_W = 140;
+const COMPACT_SLOT_H = 52;
+const COMPACT_SLOTS_PER_ROW = 5;
+const COMPACT_GAP = 10;
+const COMPACT_BAND_GAP = 14;
+const COMPACT_MARGIN = 12;
+const COMPACT_COL_GAP = 28;
+
+/** 带内 DFS 序：从管辖者出发沿带内连线前序遍历，子树成员相邻落位。 */
+export function bandDfsOrder(
+  governor: BlockItem,
+  members: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+): BlockItem[] {
+  const bandIds = new Set([governor.id, ...members.map((m) => m.id)]);
+  const adj = new Map<string, string[]>();
+  const addEdge = (a: string, b: string) => {
+    if (!bandIds.has(a) || !bandIds.has(b) || a === b) return;
+    const la = adj.get(a) ?? [];
+    if (!la.includes(b)) la.push(b);
+    adj.set(a, la);
+    const lb = adj.get(b) ?? [];
+    if (!lb.includes(a)) lb.push(b);
+    adj.set(b, lb);
+  };
+  for (const c of connections) addEdge(c.sourceBlockId, c.targetBlockId);
+  const byId = new Map<string, BlockItem>([governor, ...members].map((b) => [b.id, b] as [string, BlockItem]));
+  const order: BlockItem[] = [];
+  const visited = new Set<string>([governor.id]);
+  const dfs = (id: string) => {
+    visited.add(id);
+    const node = byId.get(id);
+    if (node) order.push(node);
+    for (const nb of adj.get(id) ?? []) {
+      if (!visited.has(nb)) dfs(nb);
+    }
+  };
+  dfs(governor.id);
+  for (const m of members) {
+    if (!visited.has(m.id)) {
+      visited.add(m.id);
+      order.push(m);
+    }
+  }
+  return order;
+}
 
 /**
  * 紧凑布局：每个管辖面一个带（管辖者带头，成员按首次管辖归属），
@@ -502,22 +541,40 @@ export function compactFacetLayout(
     if (facets.length >= 2) facetsOfBlock.set(b.id, facets);
   }
 
-  // 带内密排（仅单面成员；交叉块稍后在交汇处落位）
+  // 带内密排（DFS 子树序；单面成员，交叉块在交汇处落位）
   const occupied: Array<{ x: number; y: number; w: number; h: number }> = [];
   const overlaps = (x: number, y: number, w: number, h: number) =>
     occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+  const placeFree = (id: string, px: number, py: number): { x: number; y: number } => {
+    let x = Math.max(COMPACT_MARGIN, Math.round(px));
+    let y = Math.max(COMPACT_MARGIN, Math.round(py));
+    let guard = 0;
+    while (overlaps(x, y, COMPACT_SLOT_W, 46) && guard < 64) {
+      x += COMPACT_SLOT_W / 2;
+      if ((guard + 1) % 4 === 0) { x = Math.max(COMPACT_MARGIN, Math.round(px)); y += 48; }
+      guard += 1;
+    }
+    positions.set(id, { x, y });
+    occupied.push({ x, y, w: COMPACT_SLOT_W, h: 46 });
+    return { x, y };
+  };
   for (const [facet, members] of bands) {
+    const governor = members[0];
     const origin = bandPos.get(facet)!;
+    const rest = members.slice(1);
+    const orderedMembers = bandDfsOrder(governor, rest, connections);
+    const slots = [governor, ...orderedMembers];
     let index = 0;
-    for (const b of members) {
+    for (const b of slots) {
       if (b.parentId) continue; // 嵌套子块：父块右侧统一定位（见下）
       if (facetsOfBlock.has(b.id)) continue; // 交叉块：稍后在交汇处落位
       const row = Math.floor(index / COMPACT_SLOTS_PER_ROW);
       const slot = index % COMPACT_SLOTS_PER_ROW;
-      const px = origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP);
-      const py = origin.y + row * COMPACT_SLOT_H;
-      positions.set(b.id, { x: px, y: py });
-      occupied.push({ x: px, y: py, w: COMPACT_SLOT_W, h: 46 });
+      positions.set(b.id, {
+        x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP),
+        y: origin.y + row * COMPACT_SLOT_H,
+      });
+      occupied.push({ x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP), y: origin.y + row * COMPACT_SLOT_H, w: COMPACT_SLOT_W, h: 46 });
       index += 1;
     }
   }
@@ -531,8 +588,6 @@ export function compactFacetLayout(
   const multiBlocks = blocks
     .filter((b) => facetsOfBlock.has(b.id))
     .sort((a, b) => a.id.localeCompare(b.id));
-  const stepX = COMPACT_SLOT_W / 2;
-  const stepY = 48;
   for (const b of multiBlocks) {
     const facets = facetsOfBlock.get(b.id)!;
     const pts = facets.map((f) => governorPos.get(f)).filter((p): p is PointXY => Boolean(p));
@@ -542,16 +597,7 @@ export function compactFacetLayout(
     const cy = pts.length
       ? pts.reduce((acc, p) => acc + p.y, 0) / pts.length
       : COMPACT_MARGIN;
-    let px = Math.max(COMPACT_MARGIN, Math.round(cx));
-    let py = Math.max(COMPACT_MARGIN, Math.round(cy));
-    let guard = 0;
-    while (overlaps(px, py, COMPACT_SLOT_W, 46) && guard < 64) {
-      px += stepX;
-      if ((guard + 1) % 4 === 0) { px = Math.max(COMPACT_MARGIN, Math.round(cx)); py += stepY; }
-      guard += 1;
-    }
-    positions.set(b.id, { x: px, y: py });
-    occupied.push({ x: px, y: py, w: COMPACT_SLOT_W, h: 46 });
+    placeFree(b.id, cx, cy);
   }
 
   // 嵌套子块：父块右侧纵列（连线路由有据可指）
@@ -566,7 +612,7 @@ export function compactFacetLayout(
     const parentPos = positions.get(parentId);
     if (!parentPos) continue;
     children.forEach((child, i) => {
-      positions.set(child.id, { x: parentPos.x + COMPACT_SLOT_W + 30, y: parentPos.y + i * 50 });
+      placeFree(child.id, parentPos.x + COMPACT_SLOT_W + 26, parentPos.y + i * 50);
     });
   }
 
