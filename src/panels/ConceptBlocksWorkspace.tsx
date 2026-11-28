@@ -2340,32 +2340,7 @@ export default function ConceptBlocksWorkspace() {
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
         >
-          {/* ── 画布分区底板（Zone Backdrops） ── */}
-          {!isolatedBlockId && (
-            <div className="blocks-zones-layer" aria-hidden="true">
-              <div className="blocks-zone-box" style={{ left: 22, top: -50, width: 1840, height: 68, ['--zone-color' as string]: '#94a3b8' }}>
-                <span className="blocks-zone-label">CS DOMAINS · 学科领域</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 22, top: 24, width: 318, height: 970, ['--zone-color' as string]: '#ec4899' }}>
-                <span className="blocks-zone-label">KEYWORDS · 关键字</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 348, top: 24, width: 312, height: 420, ['--zone-color' as string]: '#3b82f6' }}>
-                <span className="blocks-zone-label">BUILT-IN TYPES · 数据类型</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 668, top: 24, width: 392, height: 735, ['--zone-color' as string]: '#8b5cf6' }}>
-                <span className="blocks-zone-label">OOP · 面向对象</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 1068, top: 24, width: 382, height: 390, ['--zone-color' as string]: '#f59e0b' }}>
-                <span className="blocks-zone-label">FUNCTIONS & SCOPE · 函数</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 1458, top: 24, width: 202, height: 640, ['--zone-color' as string]: '#06b6d4' }}>
-                <span className="blocks-zone-label">TOKENS · 词法记号</span>
-              </div>
-              <div className="blocks-zone-box" style={{ left: 1668, top: 24, width: 492, height: 550, ['--zone-color' as string]: '#10b981' }}>
-                <span className="blocks-zone-label">LEXICAL ANALYSIS · 词法分析</span>
-              </div>
-            </div>
-          )}
+          {/* 分区底板已拆除：领域是管辖视角不是地盘，分面信息由徽标/管辖面板/管辖矩阵承载 */}
 
           {/* ── SVG 连线层 ── */}
           <svg

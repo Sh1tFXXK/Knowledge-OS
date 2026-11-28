@@ -248,37 +248,6 @@
   opacity: 0.03;
 }
 
-/* ── 画布分区底板 (Zone Backdrops) ── */
-.blocks-zones-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.blocks-zone-box {
-  position: absolute;
-  border-radius: 16px;
-  border: 1px dashed color-mix(in srgb, var(--zone-color, #64748b) 24%, transparent);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--zone-color, #64748b) 5%, transparent) 0%,
-    rgba(15, 23, 42, 0.12) 100%
-  );
-}
-
-.blocks-zone-label {
-  position: absolute;
-  top: 10px;
-  left: 14px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  color: color-mix(in srgb, var(--zone-color, #94a3b8) 65%, #e2e8f0);
-  opacity: 0.72;
-  user-select: none;
-}
-
 .blocks-wire-group.is-dimmed,
 .blocks-wire-group.is-hover-dim {
   opacity: 0.04;
