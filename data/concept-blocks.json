@@ -2170,8 +2170,8 @@
       "desc": "",
       "kind": "structure",
       "color": "#f97316",
-      "x": 1508,
-      "y": 1120,
+      "x": 1291,
+      "y": 1230,
       "isContainer": false
     },
     {
@@ -2487,6 +2487,61 @@
       "y": 1540,
       "isContainer": false,
       "kind": "structure"
+    },
+    {
+      "id": "lex_k_py_n005",
+      "nodeId": "k_py_n005",
+      "label": "整数字面量",
+      "desc": "",
+      "kind": "keyword",
+      "color": "#e11d48",
+      "x": 2620,
+      "y": 410,
+      "isContainer": false
+    },
+    {
+      "id": "lex_k_py_n006",
+      "nodeId": "k_py_n006",
+      "label": "浮点字面量",
+      "desc": "",
+      "kind": "keyword",
+      "color": "#e11d48",
+      "x": 2770,
+      "y": 410,
+      "isContainer": false
+    },
+    {
+      "id": "lex_k_py_n007",
+      "nodeId": "k_py_n007",
+      "label": "复数字面量",
+      "desc": "",
+      "kind": "keyword",
+      "color": "#e11d48",
+      "x": 2920,
+      "y": 410,
+      "isContainer": false
+    },
+    {
+      "id": "lex_k_py_n008",
+      "nodeId": "k_py_n008",
+      "label": "字符串字面量",
+      "desc": "",
+      "kind": "keyword",
+      "color": "#e11d48",
+      "x": 2620,
+      "y": 480,
+      "isContainer": false
+    },
+    {
+      "id": "lex_k_py_n009",
+      "nodeId": "k_py_n009",
+      "label": "字节串字面量",
+      "desc": "",
+      "kind": "keyword",
+      "color": "#e11d48",
+      "x": 2770,
+      "y": 480,
+      "isContainer": false
     }
   ],
   "connections": [
@@ -4759,11 +4814,161 @@
       "sourceBlockId": "kw_with",
       "targetBlockId": "magic_exit",
       "label": "异常时也调用"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_tok_literal",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_tok_literal",
+      "label": "词素类别"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_k_py_n005",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_k_py_n005",
+      "label": "字面量形式"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_k_py_n006",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_k_py_n006",
+      "label": "字面量形式"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_k_py_n007",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_k_py_n007",
+      "label": "字面量形式"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_k_py_n008",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_k_py_n008",
+      "label": "字面量形式"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_k_py_n009",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_k_py_n009",
+      "label": "字面量形式"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_name",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_name",
+      "label": "标识符记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_number",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_number",
+      "label": "数值记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_string",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_string",
+      "label": "字符串记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_op",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_op",
+      "label": "运算符记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_fstring",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_fstring",
+      "label": "格式化字符串记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_newline",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_newline",
+      "label": "换行记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_indent",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_indent",
+      "label": "缩进记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_dedent",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_dedent",
+      "label": "反缩进记号"
+    },
+    {
+      "id": "conn_gov_cat_tokens_tok_type_endmarker",
+      "sourceBlockId": "cat_tokens",
+      "targetBlockId": "tok_type_endmarker",
+      "label": "结束记号"
+    },
+    {
+      "id": "conn_lex_lex_tok_literal_lex_n005",
+      "sourceBlockId": "lex_tok_literal",
+      "targetBlockId": "lex_k_py_n005",
+      "label": "具体形式"
+    },
+    {
+      "id": "conn_lex_lex_tok_literal_lex_n006",
+      "sourceBlockId": "lex_tok_literal",
+      "targetBlockId": "lex_k_py_n006",
+      "label": "具体形式"
+    },
+    {
+      "id": "conn_lex_lex_tok_literal_lex_n007",
+      "sourceBlockId": "lex_tok_literal",
+      "targetBlockId": "lex_k_py_n007",
+      "label": "具体形式"
+    },
+    {
+      "id": "conn_lex_lex_tok_literal_lex_n008",
+      "sourceBlockId": "lex_tok_literal",
+      "targetBlockId": "lex_k_py_n008",
+      "label": "具体形式"
+    },
+    {
+      "id": "conn_lex_lex_tok_literal_lex_n009",
+      "sourceBlockId": "lex_tok_literal",
+      "targetBlockId": "lex_k_py_n009",
+      "label": "具体形式"
+    },
+    {
+      "id": "conn_lex_lex_n005_type_int",
+      "sourceBlockId": "lex_k_py_n005",
+      "targetBlockId": "type_int",
+      "label": "求值得到 int"
+    },
+    {
+      "id": "conn_lex_lex_n006_type_float",
+      "sourceBlockId": "lex_k_py_n006",
+      "targetBlockId": "type_float",
+      "label": "求值得到 float"
+    },
+    {
+      "id": "conn_lex_lex_n007_type_complex",
+      "sourceBlockId": "lex_k_py_n007",
+      "targetBlockId": "type_complex",
+      "label": "求值得到 complex"
+    },
+    {
+      "id": "conn_lex_lex_n008_type_str",
+      "sourceBlockId": "lex_k_py_n008",
+      "targetBlockId": "type_str",
+      "label": "求值得到 str"
+    },
+    {
+      "id": "conn_lex_lex_n009_type_bytes",
+      "sourceBlockId": "lex_k_py_n009",
+      "targetBlockId": "type_bytes",
+      "label": "求值得到 bytes"
     }
   ],
   "pan": {
     "x": 11,
-    "y": -959
+    "y": 177
   },
   "zoom": 1.18,
   "defaultsVersion": 15
