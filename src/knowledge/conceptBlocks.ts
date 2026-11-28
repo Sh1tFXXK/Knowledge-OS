@@ -415,3 +415,114 @@ export function wireClassOf(label: string): WireClass {
   if (/委托|注册|缓存|返回|抛出|查找|驱动|实现|落地|安装|隔离|触发|进入|调用|引出|执行|终止信号|必达|匹配|捕获|指向|产出|标识|支撑|承载|登记|写入|读取/.test(text)) return 'flow';
   return 'relate';
 }
+
+// ── 紧凑布局：按管辖面聚类，带状双栏密排（只动坐标，不动关系）─────────
+
+export interface PointXY { x: number; y: number }
+
+const COMPACT_SLOT_W = 150;
+const COMPACT_SLOT_H = 56;
+const COMPACT_SLOTS_PER_ROW = 4;
+const COMPACT_GAP = 14;
+const COMPACT_BAND_GAP = 26;
+const COMPACT_MARGIN = 24;
+const COMPACT_COL_GAP = 44;
+
+/**
+ * 紧凑布局：每个管辖面一个带（管辖者带头，成员按首次管辖归属），
+ * 带内 4 列密排，带按规模降序装入两栏（masonry），整体足迹最小化。
+ * 嵌套子块不重排（容器内渲染不用 x/y），但挪到父块右侧供连线路由指向。
+ * 确定性：同一底册永远得到同一布局。
+ */
+export function compactFacetLayout(
+  blocks: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+): Map<string, PointXY> {
+  const positions = new Map<string, PointXY>();
+  const governors = governorIdsOf(blocks);
+  const governorsList = blocks.filter((b) => governors.has(b.id));
+
+  // 首次管辖归属：多面块归第一个管辖它的面
+  const facetOf = new Map<string, string>();
+  for (const g of governorsList) facetOf.set(g.id, g.id);
+  for (const c of connections) {
+    if (!governors.has(c.sourceBlockId) || !blockIds2(blocks).has(c.targetBlockId)) continue;
+    if (governors.has(c.targetBlockId)) continue; // 管辖者→管辖者是跨面关系，不改归属
+    if (!facetOf.has(c.targetBlockId)) facetOf.set(c.targetBlockId, c.sourceBlockId);
+  }
+
+  // 分带：管辖者带头
+  const bands = new Map<string, BlockItem[]>();
+  for (const g of governorsList) bands.set(g.id, [g]);
+  for (const b of blocks) {
+    if (governors.has(b.id)) continue;
+    const facet = facetOf.get(b.id);
+    if (!facet) continue;
+    bands.get(facet)!.push(b);
+  }
+
+  // 带尺寸：4 列密排
+  const bandSize = new Map<string, { rows: number; height: number; width: number }>();
+  for (const [facet, members] of bands) {
+    const rows = Math.max(1, Math.ceil(members.length / COMPACT_SLOTS_PER_ROW));
+    bandSize.set(facet, {
+      rows,
+      height: rows * COMPACT_SLOT_H,
+      width: COMPACT_SLOTS_PER_ROW * COMPACT_SLOT_W + (COMPACT_SLOTS_PER_ROW - 1) * COMPACT_GAP,
+    });
+  }
+
+  // 两栏 masonry：按规模降序装入较矮的一栏
+  const ordered = [...bands.keys()].sort(
+    (a, b) => (bandSize.get(b)!.height - bandSize.get(a)!.height) ||
+      a.localeCompare(b),
+  );
+  const colW = COMPACT_SLOTS_PER_ROW * COMPACT_SLOT_W + (COMPACT_SLOTS_PER_ROW - 1) * COMPACT_GAP;
+  const columns = [
+    { x: COMPACT_MARGIN, y: COMPACT_MARGIN },
+    { x: COMPACT_MARGIN + colW + COMPACT_COL_GAP, y: COMPACT_MARGIN },
+  ];
+  const colCursor = [columns[0].y, columns[1].y];
+  const bandPos = new Map<string, { x: number; y: number }>();
+  for (const facet of ordered) {
+    const col = colCursor[0] <= colCursor[1] ? 0 : 1;
+    bandPos.set(facet, { x: columns[col].x, y: colCursor[col] });
+    colCursor[col] += bandSize.get(facet)!.height + COMPACT_BAND_GAP;
+  }
+
+  // 带内密排
+  for (const [facet, members] of bands) {
+    const origin = bandPos.get(facet)!;
+    members.forEach((b, index) => {
+      if (b.parentId) return; // 嵌套子块：父块右侧统一定位（见下）
+      const row = Math.floor(index / COMPACT_SLOTS_PER_ROW);
+      const slot = index % COMPACT_SLOTS_PER_ROW;
+      positions.set(b.id, {
+        x: origin.x + slot * (COMPACT_SLOT_W + COMPACT_GAP),
+        y: origin.y + row * COMPACT_SLOT_H,
+      });
+    });
+  }
+
+  // 嵌套子块：父块右侧纵列（连线路由有据可指）
+  const childrenByParent = new Map<string, BlockItem[]>();
+  for (const b of blocks) {
+    if (!b.parentId) continue;
+    const list = childrenByParent.get(b.parentId) ?? [];
+    list.push(b);
+    childrenByParent.set(b.parentId, list);
+  }
+  for (const [parentId, children] of childrenByParent) {
+    const parentPos = positions.get(parentId);
+    if (!parentPos) continue;
+    children.forEach((child, i) => {
+      positions.set(child.id, { x: parentPos.x + COMPACT_SLOT_W + 30, y: parentPos.y + i * 50 });
+    });
+  }
+
+  return positions;
+}
+
+function blockIds2(blocks: readonly BlockItem[]): Set<string> {
+  return new Set(blocks.map((b) => b.id));
+}

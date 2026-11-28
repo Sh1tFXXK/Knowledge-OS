@@ -361,3 +361,34 @@ test('连线分类：继承/求值/组成/机制/关联 五类按标签关键词
   // 优先级：继承压过机制词
   assert.equal(wireClassOf('自定义异常继承'), 'inherit');
 });
+
+// ── 紧凑布局 ──────────────────────────────────────────────────────────
+
+import { compactFacetLayout } from '../src/knowledge/conceptBlocks.ts';
+
+test('紧凑布局：全部顶层块有坐标、确定性、嵌套子块随父块', () => {
+  const blocks = [
+    block('cat_a', { label: '甲面' }),
+    block('cat_b', { label: '乙面' }),
+    block('m1', { label: '成员一' }),
+    block('m2', { label: '成员二' }),
+    block('m3', { label: '成员三' }),
+    block('n1', { label: '嵌套子', parentId: 'm3' }),
+  ];
+  const conns = [conn('g1', 'cat_a', 'm1'), conn('g1b', 'cat_b', 'm1'), conn('g2', 'cat_a', 'm2'), conn('g3', 'cat_a', 'm3')];
+  const pos = compactFacetLayout(blocks, conns);
+  // 全部顶层块有坐标
+  for (const id of ['cat_a', 'cat_b', 'm1', 'm2', 'm3', 'n1']) {
+    assert.ok(pos.get(id), `${id} 缺坐标`);
+  }
+  // 确定性
+  const pos2 = compactFacetLayout(blocks, conns);
+  assert.deepEqual(JSON.stringify([...pos]), JSON.stringify([...pos2]));
+  // 多面块 m1 归第一个管辖面 cat_a，与 cat_a 同带（x 接近）
+  assert.equal(Math.abs(pos.get('m1').x - pos.get('cat_a').x) < 500, true);
+  // 嵌套子块贴着父块
+  assert.ok(Math.abs(pos.get('n1').x - pos.get('m3').x) < 400 && pos.get('n1').y >= pos.get('m3').y);
+  // 无重叠：同带内 slot 位置互不相同
+  const keys = [...pos.entries()].map(([id, p]) => `${Math.round(p.x)},${Math.round(p.y)}`);
+  assert.equal(new Set(keys).size, keys.length);
+});
