@@ -390,3 +390,28 @@ export function setGovernance(
   const governor = blocks.find((b) => b.id === governorId)!;
   return [...kept, { id: govConnId(governorId, blockId), sourceBlockId: governorId, targetBlockId: blockId, label: governor.label }];
 }
+
+// ── 连线的语义分类（表现层编码，数据不动）─────────────────────────────
+
+export type WireClass = 'inherit' | 'contain' | 'flow' | 'eval' | 'relate';
+
+export const WIRE_CLASS_META: Record<WireClass, { color: string; dash: string; width: number; legend: string }> = {
+  inherit: { color: '#7c8ea0', dash: '', width: 1.5, legend: '继承' },
+  contain: { color: '#5b7a99', dash: '6 4', width: 1.3, legend: '组成/涵盖' },
+  flow: { color: '#3e9bd6', dash: '', width: 1.7, legend: '机制/流程' },
+  eval: { color: '#8b7cd8', dash: '2 4', width: 1.4, legend: '求值/映射' },
+  relate: { color: '#5a6b7d', dash: '', width: 1.1, legend: '关联' },
+};
+
+/**
+ * 从连线标签推断语义类别（优先级：继承 → 求值 → 组成 → 机制 → 关联）。
+ * 纯投影：只读标签，不回写。
+ */
+export function wireClassOf(label: string): WireClass {
+  const text = label ?? '';
+  if (/子类|继承/.test(text)) return 'inherit';
+  if (/求值得到|^[A-Z][A-Z_]* \(/.test(text)) return 'eval';
+  if (/包含|涵盖|成员|容器|具体形式|归类|覆盖|组成/.test(text)) return 'contain';
+  if (/委托|注册|缓存|返回|抛出|查找|驱动|实现|落地|安装|隔离|触发|进入|调用|引出|执行|终止信号|必达|匹配|捕获|指向|产出|标识|支撑|承载|登记|写入|读取/.test(text)) return 'flow';
+  return 'relate';
+}

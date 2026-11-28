@@ -339,3 +339,25 @@ test('体征改写：只动这一对之间的连线标签', () => {
   const snap = governanceSnapshot(blocks, next);
   assert.equal(snap.byBlock.get('list_x')?.[0].identity, '可变序列类型');
 });
+
+// ── 连线语义分类 ──────────────────────────────────────────────────────
+
+import { wireClassOf } from '../src/knowledge/conceptBlocks.ts';
+
+test('连线分类：继承/求值/组成/机制/关联 五类按标签关键词判定', () => {
+  assert.equal(wireClassOf('常规异常继承根'), 'inherit');
+  assert.equal(wireClassOf('算术异常子类'), 'inherit');
+  assert.equal(wireClassOf('求值得到 int'), 'eval');
+  assert.equal(wireClassOf('NUMBER (整数字面量 0b/0o/0x/_)'), 'eval');
+  assert.equal(wireClassOf('涵盖关键字'), 'contain');
+  assert.equal(wireClassOf('归类为 Token'), 'contain');
+  assert.equal(wireClassOf('具体形式'), 'contain');
+  assert.equal(wireClassOf('委托导入机制'), 'flow');
+  assert.equal(wireClassOf('缓存命中返回模块'), 'flow');
+  assert.equal(wireClassOf('查不到向外查找'), 'flow');
+  assert.equal(wireClassOf('终止信号驱动迭代协议'), 'flow');
+  assert.equal(wireClassOf('语句形式'), 'relate');
+  assert.equal(wireClassOf('引用计数'), 'relate');
+  // 优先级：继承压过机制词
+  assert.equal(wireClassOf('自定义异常继承'), 'inherit');
+});

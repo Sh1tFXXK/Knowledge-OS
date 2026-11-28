@@ -35,6 +35,9 @@ import {
   estimateBlockWidth,
   governanceSnapshot,
   governorIdsOf,
+  wireClassOf,
+  WIRE_CLASS_META,
+  type WireClass,
   isDescendantOrSelf,
   loadConceptBlocksSaveFromStorage,
   setGovernance,
@@ -378,22 +381,24 @@ const ConceptBlockWire = memo(function ConceptBlockWire({
   route,
   isHovered,
   showLabel,
+  wireClass,
   handlers,
 }: {
   conn: BlockConnection;
   route: BlockWireRoute;
   isHovered: boolean;
   showLabel: boolean;
+  wireClass: WireClass;
   handlers: BlockWireHandlers;
 }) {
   const wireWidth = isHovered ? 3.2 : 1.6;
   const haloWidth = isHovered ? 6 : 3;
-  const haloOpacity = isHovered ? 0.75 : 0.3;
+  const haloOpacity = isHovered ? 0.75 : 0.18;
 
   return (
     <g
       data-conn-id={conn.id}
-      className={`blocks-wire-group${isHovered ? ' is-highlighted' : ''}`}
+      className={`blocks-wire-group cls-${wireClass}${isHovered ? ' is-highlighted' : ''}`}
       onMouseEnter={() => handlers.hover(conn.id)}
       onMouseLeave={() => handlers.leave(conn.id)}
       onMouseOver={() => handlers.hover(conn.id)}
@@ -417,12 +422,11 @@ const ConceptBlockWire = memo(function ConceptBlockWire({
       {/* 亮色渐变主体连线 */}
       <path
         d={route.pathD}
-        className="blocks-wire"
-        stroke={`url(#wire-grad-${conn.id})`}
+        className={`blocks-wire cls-${wireClass}`}
         strokeWidth={wireWidth}
         strokeLinecap="round"
         fill="none"
-        markerEnd={`url(#wire-arrow-${conn.id})`}
+        markerEnd={`url(#wire-arrow-${wireClass})`}
       />
       {/* 悬停微互动感应热区 (16px 透明粗线条，极大方便鼠标命中) */}
       <path
@@ -673,7 +677,7 @@ export default function ConceptBlocksWorkspace() {
   const hoveredContainerIdRef = useRef<string | null>(null);
 
   // 连线视觉优化与智能降噪状态
-  const [wireStyle, setWireStyle] = useState<'bezier' | 'rounded-step'>('bezier');
+  const [wireStyle, setWireStyle] = useState<'bezier' | 'rounded-step'>('rounded-step');
   const [wireDensityMode, setWireDensityMode] = useState<'all' | 'hierarchy' | 'focus'>('focus');
   // 管辖线开关：管辖关系已由徽标承载，默认不画线（数据不动，纯表现层）
   const [showGovWires, setShowGovWires] = useState(false);
@@ -948,6 +952,13 @@ export default function ConceptBlocksWorkspace() {
     }
     return valid;
   }, [connections, blocks, isolatedConnectedIds, wireDensityMode, showGovWires, governorIds]);
+
+  // 连线语义分类：每条线一个类别（继承/组成/机制/求值/关联）
+  const wireClassByConn = useMemo(() => {
+    const map = new Map<string, WireClass>();
+    for (const c of visibleConnections) map.set(c.id, wireClassOf(c.label));
+    return map;
+  }, [visibleConnections]);
 
   // 悬停只改连线和邻卡的 class，不再为每张卡的 mouseenter 重渲染整张图。
   const hoverIndex = useMemo(() => {
@@ -2351,7 +2362,7 @@ export default function ConceptBlocksWorkspace() {
 
         <div
           ref={worldRef}
-          className={`blocks-canvas-content${wireDensityMode === 'focus' ? ' is-wire-focus' : ''}`}
+          className={`blocks-canvas-content${wireDensityMode === 'focus' ? ' is-wire-focus' : ''}${isolatedBlockId ? ' is-isolated' : ''}`}
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
@@ -2376,44 +2387,21 @@ export default function ConceptBlocksWorkspace() {
           >
             <defs>
               {/* 连线末端高精箭头定义 */}
-              {visibleConnections.map((c) => {
-                const tgtBlock = blockById.get(c.targetBlockId);
-                const arrowColor = tgtBlock?.color || c.color || '#38bdf8';
-                return (
-                  <marker
-                    key={`wire-arrow-${c.id}`}
-                    id={`wire-arrow-${c.id}`}
-                    viewBox="0 0 10 10"
-                    refX="7"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto"
-                  >
-                    <path d="M 0 2 L 7 5 L 0 8 z" fill={arrowColor} />
-                  </marker>
-                );
-              })}
-              {/* 双节点流动渐变通道定义 */}
-              {visibleConnections.map((c) => {
-                const srcBlock = blockById.get(c.sourceBlockId);
-                const tgtBlock = blockById.get(c.targetBlockId);
-                const srcColor = srcBlock?.color || '#38bdf8';
-                const tgtColor = tgtBlock?.color || '#818cf8';
-                return (
-                  <linearGradient
-                    key={`wire-grad-${c.id}`}
-                    id={`wire-grad-${c.id}`}
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stopColor={srcColor} />
-                    <stop offset="100%" stopColor={tgtColor} />
-                  </linearGradient>
-                );
-              })}
+              {/* 五类语义箭头（按类别着色） */}
+              {Object.entries(WIRE_CLASS_META).map(([cls, meta]) => (
+                <marker
+                  key={`wire-arrow-${cls}`}
+                  id={`wire-arrow-${cls}`}
+                  viewBox="0 0 10 10"
+                  refX="7"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M 0 2 L 7 5 L 0 8 z" fill={meta.color} />
+                </marker>
+              ))}
               <marker
                 id="wire-arrow-drag"
                 viewBox="0 0 10 10"
@@ -2439,6 +2427,7 @@ export default function ConceptBlocksWorkspace() {
                   route={route}
                   isHovered={isConnHovered}
                   showLabel={showAllLabels || isConnHovered}
+                  wireClass={wireClassByConn.get(conn.id) ?? 'relate'}
                   handlers={wireHandlers}
                 />
               );
@@ -2730,6 +2719,17 @@ export default function ConceptBlocksWorkspace() {
           </div>
         </div>
       )}
+
+      {/* ── 连线图例（语义分类） ── */}
+      <div className="blocks-wire-legend" aria-hidden="true">
+        <span className="blocks-wire-legend-title">连线</span>
+        {Object.entries(WIRE_CLASS_META).map(([cls, meta]) => (
+          <span key={cls} className="blocks-wire-legend-chip">
+            <i className="blocks-wire-legend-swatch" style={{ borderTopColor: meta.color, borderTopStyle: meta.dash ? 'dashed' : 'solid' }} />
+            {meta.legend}
+          </span>
+        ))}
+      </div>
 
       {/* ── 底部交互提示 ── */}
       <footer className="blocks-statusbar">

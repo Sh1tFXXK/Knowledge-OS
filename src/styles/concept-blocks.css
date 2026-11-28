@@ -234,7 +234,7 @@
 }
 
 .blocks-canvas-content.is-wire-focus .blocks-wire-group {
-  opacity: 0.08;
+  opacity: 0;
 }
 
 .blocks-canvas-content.is-wire-focus .blocks-wire-group.is-hover-hot,
@@ -1230,4 +1230,51 @@
   border-color: rgba(16, 185, 129, 0.6);
   background: rgba(16, 185, 129, 0.16);
   color: #6ee7b7;
+}
+
+
+/* ── 连线语义分类：五类色板 + 静音化 ── */
+.blocks-wire-group {
+  opacity: 0.62;
+  transition: opacity 0.15s ease;
+}
+
+.blocks-wire-group.is-highlighted,
+.blocks-wire-group.is-hover-hot,
+.blocks-wire-group:hover {
+  opacity: 1;
+}
+
+.blocks-wire.cls-inherit { stroke: #7c8ea0; stroke-width: 1.5; }
+.blocks-wire.cls-contain { stroke: #5b7a99; stroke-dasharray: 6 4; stroke-width: 1.3; }
+.blocks-wire.cls-flow { stroke: #3e9bd6; stroke-width: 1.7; }
+.blocks-wire.cls-eval { stroke: #8b7cd8; stroke-dasharray: 2 4; stroke-width: 1.4; }
+.blocks-wire.cls-relate { stroke: #5a6b7d; stroke-width: 1.1; }
+
+.blocks-wire-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.blocks-wire-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.blocks-wire-legend-swatch {
+  width: 14px;
+  height: 0;
+  border-top-width: 2px;
+  border-top-style: solid;
+  display: inline-block;
+}
+
+/* 单独积木视图：连通链路必须完整可见（压过聚焦静息归零） */
+.blocks-canvas-content.is-wire-focus.is-isolated .blocks-wire-group {
+  opacity: 1;
 }
