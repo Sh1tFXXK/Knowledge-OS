@@ -4964,6 +4964,150 @@
       "sourceBlockId": "lex_k_py_n009",
       "targetBlockId": "type_bytes",
       "label": "求值得到 bytes"
+    },
+    {
+      "id": "conn_legb_scope_local",
+      "sourceBlockId": "scope_local",
+      "targetBlockId": "scope_enclosing",
+      "label": "查不到向外查找"
+    },
+    {
+      "id": "conn_legb_scope_enclosing",
+      "sourceBlockId": "scope_enclosing",
+      "targetBlockId": "scope_global",
+      "label": "再向外查找"
+    },
+    {
+      "id": "conn_legb_scope_global",
+      "sourceBlockId": "scope_global",
+      "targetBlockId": "scope_builtin",
+      "label": "最终查内建"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_func_argument",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "func_argument",
+      "label": "实参传入"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_mech_generator",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "mech_generator",
+      "label": "惰性求值函数"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_func_closure",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "func_closure",
+      "label": "捕获外层作用域"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_param_args",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "param_args",
+      "label": "可变位置参数"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_param_kwargs",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "param_kwargs",
+      "label": "可变关键字参数"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_param_default",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "param_default",
+      "label": "默认值形参"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_param_pos_only",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "param_pos_only",
+      "label": "仅限位置形参"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_param_kw_only",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "param_kw_only",
+      "label": "仅限关键字形参"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_scope_local",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "scope_local",
+      "label": "局部作用域层"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_scope_enclosing",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "scope_enclosing",
+      "label": "闭包作用域层"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_scope_global",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "scope_global",
+      "label": "全局作用域层"
+    },
+    {
+      "id": "conn_gov_cat_functions_scope_scope_builtin",
+      "sourceBlockId": "cat_functions_scope",
+      "targetBlockId": "scope_builtin",
+      "label": "内建作用域层"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_token_name",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "token_name",
+      "label": "标识符词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_pattern",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_pattern",
+      "label": "词法规则"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_lexeme",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_lexeme",
+      "label": "记号原文"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_whitespace",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_whitespace",
+      "label": "空白词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_comment",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_comment",
+      "label": "注释词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_tok_operator",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_tok_operator",
+      "label": "运算符词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_lex_tok_delimiter",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "lex_tok_delimiter",
+      "label": "界符词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_op_add",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "op_add",
+      "label": "算术运算符词素"
+    },
+    {
+      "id": "conn_gov_cat_lexical_analysis_op_dot",
+      "sourceBlockId": "cat_lexical_analysis",
+      "targetBlockId": "op_dot",
+      "label": "属性访问界符"
     }
   ],
   "pan": {
