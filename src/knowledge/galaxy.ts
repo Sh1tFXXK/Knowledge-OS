@@ -1,0 +1,130 @@
+/**
+ * 星系视图的纯逻辑层：分面 = 集合，管辖 = 隶属，多面块 = 交集。
+ * 韦恩区域计算与星系图构建都在这里，node --test 可覆盖。
+ */
+import type { BlockConnection, BlockItem } from './conceptBlocks';
+
+export interface GalaxyFacet {
+  id: string;
+  label: string;
+  color: string;
+  members: string[];
+}
+
+export interface GalaxyNode {
+  id: string;
+  label: string;
+  nodeId?: string;
+  color: string;
+  /** 所属面（按连线出现顺序，≥1 个；≥2 个 = 交叉块） */
+  facets: string[];
+  /** 管辖边数（星体大小） */
+  degree: number;
+}
+
+export interface GalaxyGraph {
+  nodes: GalaxyNode[];
+  facets: GalaxyFacet[];
+}
+
+/** 星系图：面 = 集合，成员 = 元素，交叉块天然多集合。 */
+export function buildGalaxyGraph(
+  blocks: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+): GalaxyGraph {
+  const governors = blocks.filter((b) => b.id.startsWith('cat_') || b.id.startsWith('domain_'));
+  const governorIds = new Set(governors.map((g) => g.id));
+  const byId = new Map(blocks.map((b) => [b.id, b]));
+
+  const facetOf = new Map<string, string[]>();
+  for (const g of governors) facetOf.set(g.id, [g.id]);
+  for (const c of connections) {
+    if (!governorIds.has(c.sourceBlockId) || !byId.has(c.targetBlockId)) continue;
+    if (governorIds.has(c.targetBlockId)) continue; // 管辖者→管辖者 = 跨面关系，不改隶属
+    const list = facetOf.get(c.targetBlockId) ?? [];
+    if (!list.includes(c.sourceBlockId)) list.push(c.sourceBlockId);
+    facetOf.set(c.targetBlockId, list);
+  }
+
+  const degree = new Map<string, number>();
+  for (const c of connections) {
+    degree.set(c.sourceBlockId, (degree.get(c.sourceBlockId) ?? 0) + 1);
+    degree.set(c.targetBlockId, (degree.get(c.targetBlockId) ?? 0) + 1);
+  }
+
+  const facets: GalaxyFacet[] = governors.map((g) => ({
+    id: g.id,
+    label: g.label,
+    color: g.color,
+    members: blocks
+      .filter((b) => b.id !== g.id && facetOf.get(b.id)?.includes(g.id))
+      .map((b) => b.id),
+  }));
+
+  const nodes: GalaxyNode[] = blocks.map((b) => ({
+    id: b.id,
+    label: b.label,
+    nodeId: b.nodeId,
+    color: b.color,
+    facets: facetOf.get(b.id) ?? [],
+    degree: degree.get(b.id) ?? 0,
+  }));
+
+  void governorIds;
+  return { nodes, facets };
+}
+
+export interface VennRegions {
+  onlyA: string[];
+  onlyB: string[];
+  both: string[];
+}
+
+/** 韦恩三区：仅在 A / 仅在 B / 交集（A、B 为面的成员 id 列表）。 */
+export function vennRegions(
+  membersA: readonly string[],
+  membersB: readonly string[],
+): VennRegions {
+  const setA = new Set(membersA);
+  const setB = new Set(membersB);
+  const both: string[] = [];
+  const onlyA: string[] = [];
+  for (const id of membersA) {
+    if (setB.has(id)) both.push(id);
+    else onlyA.push(id);
+  }
+  const onlyB: string[] = [];
+  for (const id of membersB) {
+    if (!setA.has(id)) onlyB.push(id);
+  }
+  return { onlyA, onlyB, both };
+}
+
+/** 韦恩圆半径：面积正比于成员数。 */
+export function vennRadius(count: number): number {
+  return Math.max(70, Math.sqrt(Math.max(1, count)) * 14);
+}
+
+/** 两圆心距：让交集区可见（重叠 55%）。 */
+export function vennDistance(rA: number, rB: number): number {
+  return (rA + rB) * 0.55;
+}
+
+/** 区域内节点的螺旋落位（确定性，围绕区域中心）。 */
+export function regionSpots(
+  center: { x: number; y: number },
+  count: number,
+  startAngle = 0,
+): Array<{ x: number; y: number }> {
+  const spots: Array<{ x: number; y: number }> = [];
+  const golden = Math.PI * (3 - Math.sqrt(5)); // 向日葵螺旋：均匀且确定
+  for (let i = 0; i < count; i += 1) {
+    const r = 16 * Math.sqrt(i + 1);
+    const angle = startAngle + i * golden;
+    spots.push({
+      x: Math.round(center.x + r * Math.cos(angle)),
+      y: Math.round(center.y + r * Math.sin(angle) * 0.72),
+    });
+  }
+  return spots;
+}

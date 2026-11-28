@@ -1,0 +1,172 @@
+/* 星系视图：面 = 引力源，交叉块悬在星系之间 */
+
+.galaxy-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #0d1226 0%, #070a16 70%);
+}
+
+.galaxy-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.galaxy-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.galaxy-title-note {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.galaxy-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.galaxy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.galaxy-btn.is-on {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.galaxy-venn-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.galaxy-select {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  max-width: 220px;
+}
+
+.galaxy-venn-x {
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.galaxy-venn-counts b {
+  color: #fbbf24;
+}
+
+.galaxy-canvas {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.galaxy-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.galaxy-star {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  margin-left: -14px;
+}
+
+.galaxy-star.is-cross .galaxy-star-body {
+  box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.45), 0 0 16px rgba(245, 158, 11, 0.4);
+}
+
+.galaxy-star.is-selected .galaxy-star-body {
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.6), 0 0 18px rgba(56, 189, 248, 0.5);
+}
+
+.galaxy-star-body {
+  border-radius: 50%;
+  opacity: 0.92;
+  transition: box-shadow 0.15s ease;
+}
+
+.galaxy-star:hover .galaxy-star-body {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 20px rgba(255, 255, 255, 0.25);
+}
+
+.galaxy-star-label {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  transform: translateY(2px);
+}
+
+.galaxy-star:hover .galaxy-star-label {
+  color: #f1f5f9;
+}
+
+.galaxy-venn-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.galaxy-venn-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #64748b;
+  font-size: 13px;
+}
+
+.galaxy-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #cbd5e1;
+  cursor: pointer;
+}

@@ -10,6 +10,7 @@ const VIEWS = [
   { icon: 'IX', label: '时态索引', labelEn: 'Temporal Index', id: 'index' },
   { icon: 'M', label: '机制', labelEn: 'Mechanism Lens', id: 'mechanism' },
   { icon: '🧩', label: '积木', labelEn: 'Concept Blocks', id: 'blocks' },
+  { icon: '✨', label: '星系', labelEn: 'Force Galaxy', id: 'galaxy' },
   { icon: 'DB', label: '节点库', labelEn: 'Node Database', id: 'database' },
   { icon: '?', label: '问题库', labelEn: 'Question Database', id: 'questions' },
   { icon: 'ST', label: 'Tag库', labelEn: 'Tag Library', id: 'supertags' },
