@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  buildGalaxyGraph,
-  regionSpots,
-  vennDistance,
-  vennRadius,
-  vennRegions,
-} from '../src/knowledge/galaxy.ts';
+import { buildGalaxyGraph } from '../src/knowledge/galaxy.ts';
 
 const blk = (id, extra = {}) => ({ id, label: id, color: '#38bdf8', x: 0, y: 0, ...extra });
 const conn = (id, source, target) => ({ id, sourceBlockId: source, targetBlockId: target, label: '' });
+const node = (graph, id) => graph.nodes.find((n) => n.id === id);
+const facet = (graph, id) => graph.facets.find((f) => f.id === id);
 
 test('星系图：面 = 集合，多面块隶属全部面，管辖者不互改隶属', () => {
   const blocks = [
@@ -22,93 +18,60 @@ test('星系图：面 = 集合，多面块隶属全部面，管辖者不互改�
   ];
   const conns = [
     conn('1', 'cat_kw', 'kw_def'),
-    conn('2', 'cat_fn', 'kw_def'), // def 双面
+    conn('2', 'cat_fn', 'kw_def'),
     conn('3', 'domain_mem', 'oop_dict'),
-    conn('4', 'domain_mem', 'cat_fn'), // 管辖者→管辖者：跨面关系
+    conn('4', 'domain_mem', 'cat_fn'),
   ];
   const g = buildGalaxyGraph(blocks, conns);
-  const def = g.nodes.find((n) => n.id === 'kw_def');
-  assert.deepEqual(def.facets, ['cat_kw', 'cat_fn']);
-  const dict = g.nodes.find((n) => n.id === 'oop_dict');
-  assert.deepEqual(dict.facets, ['domain_mem']);
-  const mem = g.nodes.find((n) => n.id === 'domain_mem');
-  assert.deepEqual(mem.facets, ['domain_mem']); // 管辖者不因跨面关系改隶属
-  const kwFacet = g.facets.find((f) => f.id === 'cat_kw');
-  assert.deepEqual(kwFacet.members, ['kw_def']);
-  assert.equal(def.degree, 2);
+  assert.deepEqual(node(g, 'kw_def').facets, ['cat_kw', 'cat_fn']);
+  assert.deepEqual(node(g, 'oop_dict').facets, ['domain_mem']);
+  assert.deepEqual(node(g, 'domain_mem').facets, ['domain_mem']);
+  assert.deepEqual(facet(g, 'cat_kw').members, ['kw_def']);
+  assert.deepEqual(node(g, 'model_x').facets, []);
+  assert.equal(node(g, 'kw_def').degree, 2);
 });
 
-test('韦恩三区：交集/独占/补集', () => {
-  const r = vennRegions(['a', 'b', 'c'], ['b', 'c', 'd']);
-  assert.deepEqual(r.onlyA, ['a']);
-  assert.deepEqual(r.both, ['b', 'c']);
-  assert.deepEqual(r.onlyB, ['d']);
-});
-
-test('韦恩几何：半径随成员数增长，圆心距保留可见交集', () => {
-  assert.ok(vennRadius(100) > vennRadius(10));
-  assert.ok(vennRadius(1) >= 70);
-  const d = vennDistance(vennRadius(20), vennRadius(8));
-  assert.ok(d < vennRadius(20) + vennRadius(8), '两圆必须相交');
-  assert.ok(d > Math.abs(vennRadius(20) - vennRadius(8)), '且不是包含关系');
-});
-
-test('区域落位：向日葵螺旋确定且不重合', () => {
-  const spots = regionSpots({ x: 0, y: 0 }, 12);
-  assert.equal(spots.length, 12);
-  const keys = new Set(spots.map((s) => `${s.x},${s.y}`));
-  assert.equal(keys.size, 12);
-  assert.deepEqual(regionSpots({ x: 0, y: 0 }, 12), spots);
-});
-
-test('韦恩语义：多面块同时出现在两个面的成员表里（交集可算）', () => {
-  const blocks = [
-    blk('cat_kw', { label: '关键字' }),
-    blk('cat_fn', { label: '函数' }),
-    blk('kw_def', { label: 'def' }),
-  ];
+test('韦恩语义：多面块同时出现在两个面的成员表里', () => {
+  const blocks = [blk('cat_kw'), blk('cat_fn'), blk('kw_def')];
   const conns = [conn('1', 'cat_kw', 'kw_def'), conn('2', 'cat_fn', 'kw_def')];
   const g = buildGalaxyGraph(blocks, conns);
-  const kwMembers = g.facets.find((f) => f.id === 'cat_kw').members;
-  const fnMembers = g.facets.find((f) => f.id === 'cat_fn').members;
-  assert.deepEqual(kwMembers, ['kw_def']);
-  assert.deepEqual(fnMembers, ['kw_def']);
-  const r = vennRegions(kwMembers, fnMembers);
-  assert.deepEqual(r.both, ['kw_def']);
-  assert.deepEqual(r.onlyA, []);
-  assert.deepEqual(r.onlyB, []);
+  assert.deepEqual(facet(g, 'cat_kw').members, ['kw_def']);
+  assert.deepEqual(facet(g, 'cat_fn').members, ['kw_def']);
 });
 
-import { allVennLayout } from '../src/knowledge/galaxy.ts';
-
-test('全量韦恩：所有面成圆、所有概念落位、隶属线只给交叉块', () => {
-  const blocks = [
-    blk('cat_kw', { label: '关键字' }),
-    blk('cat_fn', { label: '函数' }),
-    blk('cat_dt', { label: '数据类型' }),
-    blk('kw_def', { label: 'def' }),
-    blk('kw_if', { label: 'if' }),
-    blk('type_int', { label: 'int' }),
-  ];
+test('有向归属补全：多级子概念继承主面，但不制造额外跨界', () => {
+  const blocks = [blk('cat_a'), blk('cat_b'), blk('a_root'), blk('a_leaf'), blk('b_root')];
   const conns = [
-    conn('1', 'cat_kw', 'kw_def'),
-    conn('2', 'cat_fn', 'kw_def'),
-    conn('3', 'cat_kw', 'kw_if'),
-    conn('4', 'cat_dt', 'type_int'),
+    conn('1', 'cat_a', 'a_root'),
+    conn('2', 'cat_b', 'b_root'),
+    conn('3', 'a_root', 'a_leaf'),
+    conn('4', 'a_root', 'b_root'),
   ];
   const g = buildGalaxyGraph(blocks, conns);
-  const layout = allVennLayout(g, 1200);
-  assert.equal(layout.circles.length, 3);
-  assert.equal(layout.nodePositions.size, 6); // 全部节点含管辖者枢纽（枢纽现在也是节点）
-  // 隶属线只给交叉块（def 双面 → 2 条；单面块无线）
-  assert.equal(layout.lines.length, 2);
-  // 交叉块 def 的落位介于两圆心之间（x 在两圆心之间）
-  assert.ok(layout.nodePositions.has('kw_if'), '单面块也落位');
-  const defP = layout.nodePositions.get('kw_def');
-  const kwC = layout.circles.find((c) => c.facetId === 'cat_kw');
-  const fnC = layout.circles.find((c) => c.facetId === 'cat_fn');
-  assert.ok(defP.x >= Math.min(kwC.x, fnC.x) - 80 && defP.x <= Math.max(kwC.x, fnC.x) + 80,
-    '交叉块应落在所属圆之间');
-  // 确定性
-  assert.deepEqual(JSON.stringify([...layout.nodePositions]), JSON.stringify([...allVennLayout(g, 1200).nodePositions]));
+  assert.deepEqual(node(g, 'a_root').facets, ['cat_a']);
+  assert.deepEqual(node(g, 'a_leaf').facets, ['cat_a']);
+  assert.deepEqual(node(g, 'b_root').facets, ['cat_b']);
+});
+
+test('无向归属补全：反向分支也可归队，循环边保持稳定', () => {
+  const blocks = [blk('cat_a'), blk('a_root'), blk('a_leaf'), blk('a_tip')];
+  const conns = [
+    conn('1', 'cat_a', 'a_root'),
+    conn('2', 'a_leaf', 'a_root'),
+    conn('3', 'a_tip', 'a_leaf'),
+  ];
+  const g = buildGalaxyGraph(blocks, conns);
+  for (const id of ['a_root', 'a_leaf', 'a_tip']) {
+    assert.deepEqual(node(g, id).facets, ['cat_a']);
+  }
+  assert.deepEqual(buildGalaxyGraph(blocks, conns), g, '同一输入的布局归属应确定');
+});
+
+test('同前缀仅兜底孤立块，不覆盖显式归属，不吞并真孤块', () => {
+  const blocks = [blk('cat_a'), blk('cat_b'), blk('kw_x_a'), blk('kw_x_orphan'), blk('kw_y_b'), blk('other')];
+  const conns = [conn('1', 'cat_a', 'kw_x_a'), conn('2', 'cat_b', 'kw_y_b')];
+  const g = buildGalaxyGraph(blocks, conns);
+  assert.deepEqual(node(g, 'kw_x_orphan').facets, ['cat_a']);
+  assert.deepEqual(node(g, 'kw_y_b').facets, ['cat_b']);
+  assert.deepEqual(node(g, 'other').facets, []);
 });

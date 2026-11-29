@@ -217,9 +217,14 @@ export default function App() {
     '--right-panel-width': `${rightPanelWidth}px`,
   } as CSSProperties;
   const isIndexFocusActive = activeView === 'index' && !!selectedNodeId && isIndexFocusMode;
+  const isGalaxyFull = activeView === 'galaxy' && !selectedNodeId;
 
   return (
-    <div id="app" className={isIndexFocusActive ? 'is-index-focus' : undefined} style={appStyle}>
+    <div
+      id="app"
+      className={isIndexFocusActive ? 'is-index-focus' : isGalaxyFull ? 'is-galaxy-full' : undefined}
+      style={appStyle}
+    >
       {/* ── 顶栏 ── */}
       <header className="header" id="header">
         <TopBar isIndexFocusMode={isIndexFocusMode} onToggleIndexFocus={() => setIsIndexFocusMode((value) => !value)} />

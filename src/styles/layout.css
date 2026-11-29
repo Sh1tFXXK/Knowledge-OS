@@ -15,12 +15,15 @@
   background: var(--bg-primary);
 }
 
-#app.is-index-focus {
+#app.is-index-focus,
+#app.is-galaxy-full {
   grid-template-columns: 0 minmax(0, 1fr) 0;
 }
 
 #app.is-index-focus .left-panel,
-#app.is-index-focus .right-panel {
+#app.is-index-focus .right-panel,
+#app.is-galaxy-full .left-panel,
+#app.is-galaxy-full .right-panel {
   visibility: hidden;
   pointer-events: none;
   border: 0;
