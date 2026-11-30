@@ -27,6 +27,8 @@ export interface BlockConnection {
   targetBlockId: string;
   label: string;
   color?: string;
+  /** 运行时投影标记：relation = 由节点正文/定义推导出的概念关系，不写入积木真源。 */
+  kind?: string;
 }
 
 /** localStorage 存档键（历史档沿用 v27 命名，换键等于丢档，不许随意改）。 */

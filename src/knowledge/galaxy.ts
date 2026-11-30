@@ -15,6 +15,7 @@ export interface GalaxyNode {
   id: string;
   label: string;
   nodeId?: string;
+  desc?: string;
   color: string;
   /** 所属面（按管辖边出现顺序，≥2 个 = 跨界桥梁） */
   facets: string[];
@@ -98,6 +99,7 @@ export function buildGalaxyGraph(
     id: b.id,
     label: b.label,
     nodeId: b.nodeId,
+    desc: b.desc,
     color: b.color,
     facets: facetOf.get(b.id) ?? [],
     degree: degree.get(b.id) ?? 0,

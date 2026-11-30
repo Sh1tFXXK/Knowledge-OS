@@ -1,8 +1,5 @@
-// 积木默认画布：元概念与一级大类别积木（关键字、数据类型、面向对象、函数、Token）。
-// 面向对象板块落地类 (Class)、属性 (Attribute)、实例对象 (Instance)、方法 (Method) 结构；
-// 函数板块落地函数 (Function)、形参 (Parameters)、返回值 (Return Value)、实参 (Arguments)、作用域闭包结构；
-// 配合方案 B 跨板块词法溯源与关键字/运算符语义协同。
-//
+// 积木默认画布：与 data/concept-blocks.json 同步的 Python 核心本体全量快照。
+// 只读部署（无 /api/data）与接口失败时，Galaxy / 积木画布直接以此为真源；
 // 类型单一真源在 knowledge/conceptBlocks.ts，这里只定义数据。
 
 import type { BlockConnection, BlockItem } from '../knowledge/conceptBlocks';
@@ -15,8 +12,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "Python 语法骨架与保留字 (35+)",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 40,
+    "x": 163,
+    "y": 1124,
     "isContainer": false
   },
   {
@@ -26,8 +23,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "条件分支；条件表达式；推导式过滤",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 88,
+    "x": 318,
+    "y": 1124,
     "isContainer": false
   },
   {
@@ -37,8 +34,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "if 之后的「否则如果」分支",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 118,
+    "x": 417,
+    "y": 1124,
     "isContainer": false
   },
   {
@@ -48,8 +45,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "最终分支；for/while/try 兜底",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 148,
+    "x": 524,
+    "y": 1124,
     "isContainer": false
   },
   {
@@ -59,8 +56,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "结构化模式匹配入口 (3.10+)",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 178,
+    "x": 636,
+    "y": 1124,
     "isContainer": false
   },
   {
@@ -70,8 +67,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "match 中的模式分支 (3.10+)",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 208,
+    "x": 8,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -81,8 +78,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义函数或方法",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 299,
+    "x": 123,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -92,8 +89,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "结束函数并返回结果",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 329,
+    "x": 231,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -103,8 +100,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义匿名单行表达式函数",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 359,
+    "x": 335,
+    "y": 1495,
     "isContainer": false
   },
   {
@@ -114,8 +111,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "生成器执行挂起产出",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 389,
+    "x": 352,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -125,8 +122,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义类",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 418,
+    "x": 467,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -136,8 +133,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "解除名字绑定或删除元素",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 448,
+    "x": 584,
+    "y": 1160,
     "isContainer": false
   },
   {
@@ -147,8 +144,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "包裹可能发生异常的代码块",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 537,
+    "x": 132,
+    "y": 1481,
     "isContainer": false
   },
   {
@@ -158,8 +155,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "捕获并处理指定异常",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 567,
+    "x": 132,
+    "y": 1481,
     "isContainer": false
   },
   {
@@ -169,8 +166,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "无论如何必定执行的收尾",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 597,
+    "x": 132,
+    "y": 1481,
     "isContainer": false
   },
   {
@@ -180,8 +177,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "主动抛出指定异常对象",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 627,
+    "x": 132,
+    "y": 1481,
     "isContainer": false
   },
   {
@@ -191,8 +188,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "调试断言，假时抛 AssertionError",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 656,
+    "x": 132,
+    "y": 1481,
     "isContainer": false
   },
   {
@@ -202,8 +199,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "声明变量归属模块全局作用域",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 748,
+    "x": 8,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -213,8 +210,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "声明变量归属外层嵌套闭包作用域",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 778,
+    "x": 130,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -224,8 +221,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "遍历可迭代对象；推导式循环",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 88,
+    "x": 263,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -235,8 +232,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "条件为真时执行循环",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 118,
+    "x": 369,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -246,8 +243,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "立即跳出当前循环",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 148,
+    "x": 487,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -257,8 +254,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "跳过当前轮进入下轮",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 178,
+    "x": 606,
+    "y": 1196,
     "isContainer": false
   },
   {
@@ -268,8 +265,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "占位空语句保持语法完整",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 208,
+    "x": 8,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -279,8 +276,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "导入模块或包",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 299,
+    "x": 526,
+    "y": 1604,
     "isContainer": false
   },
   {
@@ -290,8 +287,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "按需导入；异常链 from；yield from",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 329,
+    "x": 526,
+    "y": 1544,
     "isContainer": false
   },
   {
@@ -301,8 +298,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "给导入/with/except 绑定别名",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 359,
+    "x": 526,
+    "y": 1484,
     "isContainer": false
   },
   {
@@ -312,8 +309,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "进入上下文管理器 (__enter__/__exit__)",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 537,
+    "x": 696,
+    "y": 1489,
     "isContainer": false
   },
   {
@@ -323,8 +320,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "声明异步协程函数或 async for/with",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 567,
+    "x": 123,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -334,8 +331,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "挂起当前协程等待 Awaitable 完成",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 597,
+    "x": 244,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -345,8 +342,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "逻辑与短路求值",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 748,
+    "x": 362,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -356,8 +353,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "逻辑或短路求值",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 778,
+    "x": 472,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -367,8 +364,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "逻辑非",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 807,
+    "x": 574,
+    "y": 1232,
     "isContainer": false
   },
   {
@@ -378,8 +375,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "成员包含测试；for 分隔",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 837,
+    "x": 8,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -389,8 +386,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "对象同一性内存地址比较",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 867,
+    "x": 109,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -400,8 +397,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "布尔真值",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 897,
+    "x": 209,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -411,8 +408,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "布尔假值",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 927,
+    "x": 323,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -422,8 +419,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "空值全局单例",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 170,
-    "y": 957,
+    "x": 440,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -433,19 +430,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "软关键字：case _ 通配；平时是普通名字，约定表示用不到的变量",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 807,
+    "x": 558,
+    "y": 1268,
     "isContainer": false
   },
   {
     "id": "kw_soft_type",
     "nodeId": "k_py_n102",
-    "label": "type",
+    "label": "type（软关键字）",
     "desc": "软关键字：type X = ... 类型别名语句；平时仍是内置函数 type",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 837,
+    "x": 655,
+    "y": 1268,
     "isContainer": false
   },
   {
@@ -455,8 +452,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "软关键字：3.15 起写在 import 或 from 前表示延迟导入",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": 867,
+    "x": 8,
+    "y": 1304,
     "isContainer": false
   },
   {
@@ -466,8 +463,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "Python 内置核心数据结构与单例类型 (17)",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 40,
+    "x": 886,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -477,8 +474,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "任意精度整数，不受固定位数溢出限制",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 88,
+    "x": 1051,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -488,8 +485,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "双精度 IEEE 754 浮点数",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 118,
+    "x": 1164,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -499,8 +496,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "复数，由实部与虚部 j 组成",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 148,
+    "x": 1286,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -510,8 +507,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "布尔类型，int 的严格子类 (True/False)",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 178,
+    "x": 721,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -521,8 +518,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "可变无序集合，元素唯一且可哈希",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 306,
+    "x": 593,
+    "y": 1674,
     "isContainer": false
   },
   {
@@ -532,8 +529,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "不可变集合，自身可哈希可作键",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 336,
+    "x": 843,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -543,8 +540,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "键值对哈希映射表，保证插入顺序",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": 365,
+    "x": 737,
+    "y": 1554,
     "isContainer": false
   },
   {
@@ -554,8 +551,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "不可变 Unicode 字符序列",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 88,
+    "x": 989,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -565,8 +562,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "不可变 8 位字节序列",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 118,
+    "x": 1103,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -576,8 +573,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "可变字节序列",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 148,
+    "x": 1230,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -587,8 +584,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "动态可变数组，有序可容纳异构对象",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 178,
+    "x": 737,
+    "y": 1614,
     "isContainer": false
   },
   {
@@ -598,8 +595,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "不可变序列，有序，用于记录与多值返回",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 208,
+    "x": 721,
+    "y": 1374,
     "isContainer": false
   },
   {
@@ -609,8 +606,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "惰性不可变等差整数序列，节省内存",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 238,
+    "x": 846,
+    "y": 1374,
     "isContainer": false
   },
   {
@@ -620,8 +617,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "None 的类型；唯一实例是 None",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 306,
+    "x": 974,
+    "y": 1374,
     "isContainer": false
   },
   {
@@ -631,8 +628,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "切片对象 [start:stop:step]",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 336,
+    "x": 1158,
+    "y": 1374,
     "isContainer": false
   },
   {
@@ -642,19 +639,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "Python 所有新式类的终极基类",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 365,
+    "x": 1281,
+    "y": 1374,
     "isContainer": false
   },
   {
     "id": "type_type",
     "nodeId": "k_py_n333",
-    "label": "type",
+    "label": "type（内置类型）",
     "desc": "所有类的元类，类本身的构建器",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 500,
-    "y": 395,
+    "x": 494,
+    "y": 1725,
     "isContainer": false
   },
   {
@@ -664,9 +661,10 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "类、对象实例、属性与方法契约体系",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 40,
-    "isContainer": false
+    "x": 965,
+    "y": 8,
+    "isContainer": false,
+    "parentId": null
   },
   {
     "id": "oop_class",
@@ -675,8 +673,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "对象的蓝图、类命名空间与方法集合 (class)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 88,
+    "x": 1177,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -686,19 +684,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "类属性与实例属性，对象的内部状态数据",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 125,
+    "x": 753,
+    "y": 80,
     "isContainer": false
   },
   {
     "id": "oop_instance",
     "nodeId": "k_py_n255",
-    "label": "实例 / 对象 (Instance)",
+    "label": "实例对象 (Instance)",
     "desc": "调用类实例化创建的具体个体",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 161,
+    "x": 753,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -707,8 +705,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "全局唯一内存编号 id(obj)，生命周期不变",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 198,
+    "x": 961,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -717,8 +715,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义支持的操作空间 type(obj)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 228,
+    "x": 1127,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -727,8 +725,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "实际数据内容 (可变/不可变)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 258,
+    "x": 1291,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -737,8 +735,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "子类复用并扩展单个父类的属性与方法",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 299,
+    "x": 920,
+    "y": 296,
     "isContainer": false
   },
   {
@@ -747,8 +745,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "一个子类同时继承多个基类，依赖 MRO 解决查找顺序",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 718,
+    "x": 1096,
+    "y": 296,
     "isContainer": false
   },
   {
@@ -757,8 +755,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "C3 线性化算法决定多继承体系下的属性与方法查找顺序",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 329,
+    "x": 753,
+    "y": 332,
     "isContainer": false
   },
   {
@@ -767,8 +765,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "返回代理对象，沿 MRO 链委托调用父类或兄弟类方法",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 359,
+    "x": 963,
+    "y": 332,
     "isContainer": false
   },
   {
@@ -777,8 +775,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "关注对象具备的行为与方法，而不要求显式继承特定基类",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 389,
+    "x": 1093,
+    "y": 368,
     "isContainer": false
   },
   {
@@ -787,8 +785,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义抽象方法契约，未实现抽象方法的子类禁止实例化",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 418,
+    "x": 1087,
+    "y": 727,
     "isContainer": false
   },
   {
@@ -797,8 +795,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "存储类或实例动态属性的底层命名空间字典",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 448,
+    "x": 925,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -807,8 +805,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "声明固定实例属性列表，禁用 __dict__ 以大幅节省内存",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 478,
+    "x": 1079,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -817,8 +815,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "实现 __get__ / __set__ / __delete__ 拦截并接管属性访问",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 508,
+    "x": 1302,
+    "y": 1446,
     "isContainer": false
   },
   {
@@ -827,8 +825,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "基于描述符将方法封装为受控的只读或读写属性",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 538,
+    "x": 1251,
+    "y": 368,
     "isContainer": false
   },
   {
@@ -837,8 +835,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "创建类的类，在类定义阶段拦截并定制类对象的生成",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 568,
+    "x": 1099,
+    "y": 332,
     "isContainer": false
   },
   {
@@ -847,8 +845,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "子类继承父类时自动触发的类级初始化钩子",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 598,
+    "x": 1270,
+    "y": 332,
     "isContainer": false
   },
   {
@@ -857,8 +855,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "双下划线私有属性自动改写为 _ClassName__attr 避免子类冲突",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 628,
+    "x": 1221,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -867,8 +865,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "基于类型注解自动生成 __init__、__repr__、__eq__ 的数据类",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 658,
+    "x": 753,
+    "y": 368,
     "isContainer": false
   },
   {
@@ -877,8 +875,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "命名常量集合，枚举成员为单例且不可变",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": 688,
+    "x": 917,
+    "y": 368,
     "isContainer": false
   },
   {
@@ -888,8 +886,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "定义在类体中的行为，与类或实例绑定的函数",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 88,
+    "x": 753,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -899,8 +897,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "首个参数绑定当前实例 (self)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 125,
+    "x": 920,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -910,8 +908,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "首个参数绑定类本身 (cls)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 155,
+    "x": 1112,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -921,19 +919,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "无默认绑定的普通函数封装在类中",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 185,
+    "x": 753,
+    "y": 152,
     "isContainer": false
   },
   {
     "id": "method_init",
-    "nodeId": "k_py_n241",
+    "nodeId": "k_py_n279",
     "label": "构造初始化 (__init__)",
     "desc": "实例创建后的属性绑定与初始化",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 214,
+    "x": 1025,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -942,8 +940,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "双下划线特殊方法协议 (__xxx__)",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 244,
+    "x": 1264,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -952,8 +950,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "真正分配内存并创建实例的方法",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 281,
+    "x": 753,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -962,8 +960,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "垃圾回收销毁前调用的析构器",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 311,
+    "x": 910,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -972,8 +970,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "用户友好可读字符串表示",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 341,
+    "x": 1044,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -982,8 +980,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "官方调试无歧义字符串表示",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 371,
+    "x": 1193,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -992,8 +990,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "len(obj) 返回容器长度",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 401,
+    "x": 1341,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -1002,8 +1000,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "obj[key] 读取下标或键",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 431,
+    "x": 753,
+    "y": 224,
     "isContainer": false
   },
   {
@@ -1012,8 +1010,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "obj[key] = val 赋值",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 461,
+    "x": 925,
+    "y": 224,
     "isContainer": false
   },
   {
@@ -1022,8 +1020,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "返回迭代器对象",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 491,
+    "x": 1097,
+    "y": 224,
     "isContainer": false
   },
   {
@@ -1032,8 +1030,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "迭代提取下个元素",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 520,
+    "x": 1232,
+    "y": 224,
     "isContainer": false
   },
   {
@@ -1042,8 +1040,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "with 进入时触发并绑定变量",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 550,
+    "x": 753,
+    "y": 260,
     "isContainer": false
   },
   {
@@ -1052,8 +1050,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "离开 with 块时收尾清理",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 580,
+    "x": 923,
+    "y": 260,
     "isContainer": false
   },
   {
@@ -1062,8 +1060,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "实例像函数一样 obj(...) 调用",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 610,
+    "x": 1085,
+    "y": 260,
     "isContainer": false
   },
   {
@@ -1072,8 +1070,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "属性查找失败时的兜底机制",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 640,
+    "x": 1247,
+    "y": 260,
     "isContainer": false
   },
   {
@@ -1082,8 +1080,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "属性赋值拦截",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 880,
-    "y": 670,
+    "x": 753,
+    "y": 296,
     "isContainer": false
   },
   {
@@ -1093,8 +1091,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "函数抽象、形参规格、返回值与作用域闭包",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 40,
+    "x": 994,
+    "y": 878,
     "isContainer": false
   },
   {
@@ -1104,8 +1102,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "可调用的第一型计算对象 (def / lambda)",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 88,
+    "x": 1194,
+    "y": 878,
     "isContainer": false
   },
   {
@@ -1115,8 +1113,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "函数/方法声明时定义的输入形参槽位与规范",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 136,
+    "x": 1366,
+    "y": 878,
     "isContainer": false
   },
   {
@@ -1126,8 +1124,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "函数/方法执行结束由 return 导出的计算结果，默认 None",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 183,
+    "x": 1196,
+    "y": 950,
     "isContainer": false
   },
   {
@@ -1137,8 +1135,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "调用时真正传入的参数值或对象",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 231,
+    "x": 794,
+    "y": 986,
     "isContainer": false
   },
   {
@@ -1148,8 +1146,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "LEGB 名称查找链与可见性边界",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 278,
+    "x": 977,
+    "y": 986,
     "isContainer": false
   },
   {
@@ -1158,8 +1156,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "含 yield 表达式的函数，执行时返回生成器迭代器",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 326,
+    "x": 1014,
+    "y": 1058,
     "isContainer": false
   },
   {
@@ -1168,8 +1166,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "内层函数捕获并持久化外层自由变量的词法环境",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": 363,
+    "x": 1026,
+    "y": 1022,
     "isContainer": false
   },
   {
@@ -1179,8 +1177,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "收集多余的位置实参并打包为元组",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 88,
+    "x": 794,
+    "y": 914,
     "isContainer": false
   },
   {
@@ -1190,8 +1188,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "收集多余的关键字实参并打包为字典",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 118,
+    "x": 1007,
+    "y": 914,
     "isContainer": false
   },
   {
@@ -1201,8 +1199,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "参数省略时自动使用的缺省值",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 148,
+    "x": 1258,
+    "y": 914,
     "isContainer": false
   },
   {
@@ -1212,8 +1210,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "/ 左侧参数只能按位置传入，禁止用 key=val",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 178,
+    "x": 794,
+    "y": 950,
     "isContainer": false
   },
   {
@@ -1223,8 +1221,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "* 右侧参数必须使用 key=val 显式指定",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 208,
+    "x": 985,
+    "y": 950,
     "isContainer": false
   },
   {
@@ -1233,8 +1231,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "函数或类体内部可见的名字",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 251,
+    "x": 1156,
+    "y": 986,
     "isContainer": false
   },
   {
@@ -1243,8 +1241,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "外层嵌套函数的作用域（闭包环境）",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 281,
+    "x": 794,
+    "y": 1022,
     "isContainer": false
   },
   {
@@ -1253,8 +1251,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "模块/文件级别的顶级作用域",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 311,
+    "x": 1219,
+    "y": 1022,
     "isContainer": false
   },
   {
@@ -1263,19 +1261,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "解释器内建全局命名空间",
     "kind": "function",
     "color": "#f59e0b",
-    "x": 1240,
-    "y": 341,
+    "x": 794,
+    "y": 1058,
     "isContainer": false
   },
   {
     "id": "cat_tokens",
-    "nodeId": "k_py_n011",
+    "nodeId": "k_py_n001",
     "label": "Token",
     "desc": "词法记号 <Token类型, 属性值>：算术、比较、位运算、赋值、字面量与定界符号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 40,
+    "x": 162,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -1285,8 +1283,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "加法；正号；拼接序列",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 88,
+    "x": 8,
+    "y": 1410,
     "isContainer": false
   },
   {
@@ -1296,8 +1294,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "减法；负号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 118,
+    "x": 316,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -1307,8 +1305,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "乘法；序列重复",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 148,
+    "x": 411,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -1318,8 +1316,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "真除法，结果是浮点数",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 178,
+    "x": 506,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -1329,8 +1327,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "整除，向下取整",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 208,
+    "x": 600,
+    "y": 8,
     "isContainer": false
   },
   {
@@ -1340,8 +1338,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "取余",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 238,
+    "x": 8,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1351,8 +1349,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "乘方",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 268,
+    "x": 108,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1362,8 +1360,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "矩阵乘法",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 297,
+    "x": 209,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1373,8 +1371,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "按位与",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 327,
+    "x": 309,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1384,8 +1382,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "按位或",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 357,
+    "x": 406,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1395,8 +1393,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "按位异或",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 387,
+    "x": 499,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1406,8 +1404,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "按位取反",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 417,
+    "x": 594,
+    "y": 44,
     "isContainer": false
   },
   {
@@ -1417,8 +1415,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "左移",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 88,
+    "x": 8,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1428,8 +1426,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "右移",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 118,
+    "x": 111,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1439,8 +1437,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "小于",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 148,
+    "x": 214,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1450,8 +1448,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "大于",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 178,
+    "x": 311,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1461,8 +1459,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "小于等于",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 208,
+    "x": 408,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1472,8 +1470,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "大于等于",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 238,
+    "x": 511,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1483,8 +1481,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "相等",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 268,
+    "x": 614,
+    "y": 80,
     "isContainer": false
   },
   {
@@ -1494,8 +1492,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "不相等",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 297,
+    "x": 8,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1505,8 +1503,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "在表达式里赋值",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 327,
+    "x": 108,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1516,8 +1514,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "成员测试取反",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 357,
+    "x": 208,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1527,8 +1525,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "身份比较取反",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 387,
+    "x": 324,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1538,8 +1536,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "赋值；参数里的关键字名值；f-string 的 {x=}",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 447,
+    "x": 440,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1549,8 +1547,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__iadd__`，没有时退回 `__add__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 417,
+    "x": 537,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1560,8 +1558,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__isub__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 477,
+    "x": 640,
+    "y": 116,
     "isContainer": false
   },
   {
@@ -1571,8 +1569,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__imul__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 447,
+    "x": 8,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1582,8 +1580,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__itruediv__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 507,
+    "x": 110,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1593,8 +1591,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__ifloordiv__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 477,
+    "x": 210,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1604,8 +1602,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__imod__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 537,
+    "x": 314,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1615,8 +1613,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__imatmul__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 507,
+    "x": 421,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1626,8 +1624,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__iand__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 567,
+    "x": 527,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1637,8 +1635,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__ior__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 537,
+    "x": 630,
+    "y": 152,
     "isContainer": false
   },
   {
@@ -1648,8 +1646,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__ixor__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 597,
+    "x": 8,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -1659,8 +1657,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__irshift__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 567,
+    "x": 109,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -1670,8 +1668,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__ilshift__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 627,
+    "x": 219,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -1681,8 +1679,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "增强赋值，触发 `__ipow__`",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1550,
-    "y": 597,
+    "x": 329,
+    "y": 188,
     "isContainer": false
   },
   {
@@ -1691,19 +1689,19 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "对象属性引用；点分模块名；句点记号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1470,
-    "y": 656,
+    "x": 141,
+    "y": 1410,
     "isContainer": false
   },
   {
     "id": "token_name",
-    "nodeId": "k_py_token_name",
+    "nodeId": "k_py_n002",
     "label": "标识符 (Identifier)",
     "desc": "变量名 x、函数名、类名等自定义标识符号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 2620,
-    "y": 299,
+    "x": 676,
+    "y": 398,
     "parentId": "dim_grammar",
     "isContainer": false
   },
@@ -1713,8 +1711,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "将源程序字符流切分为 Token 序列的编译前端阶段",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1680,
-    "y": 40,
+    "x": 173,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -1723,8 +1721,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "扫描源码字符流，依据模式规则识别并输出 Token 流",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1680,
-    "y": 102,
+    "x": 338,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -1733,8 +1731,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "描述某类 Token 构成规则的正则表达式（如 [a-zA-Z_][a-zA-Z0-9_]*）",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 1830,
-    "y": 40,
+    "x": 505,
+    "y": 1374,
     "isContainer": false
   },
   {
@@ -1743,8 +1741,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "源码字符切片；可按文法角色、拼写固定性(封闭/开放)、编译去留等不同维度分类",
     "kind": "structure",
     "color": "#10b981",
-    "x": 1830,
-    "y": 102,
+    "x": 541,
+    "y": 1302,
     "isContainer": false
   },
   {
@@ -1753,8 +1751,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "记录标识符名称、类型与作用域等属性信息的全局索引表",
     "kind": "structure",
     "color": "#10b981",
-    "x": 1830,
-    "y": 176,
+    "x": 276,
+    "y": 727,
     "isContainer": false
   },
   {
@@ -1763,8 +1761,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "从语言设计角度将词素与 Token 划分为关键字、标识符、字面量、运算符、分隔符",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 1680,
-    "y": 258,
+    "x": 436,
+    "y": 188,
     "isContainer": true,
     "childrenIds": [
       "token_name",
@@ -1779,8 +1777,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "从 Python 词法扫描器实现角度输出的底层 Token 枚举与行结构虚拟记号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1920,
-    "y": 258,
+    "x": 8,
+    "y": 646,
     "isContainer": true,
     "childrenIds": [
       "tok_type_name",
@@ -1800,8 +1798,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "空格、制表符与换行等空白词素：缩进参与语法，其余通常丢弃",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 1980,
-    "y": 102,
+    "x": 8,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -1810,8 +1808,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "以 # 开头至行尾的说明文本：编译器丢弃，格式化器/IDE 保留",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 1980,
-    "y": 132,
+    "x": 195,
+    "y": 1338,
     "isContainer": false
   },
   {
@@ -1820,8 +1818,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "固定值的直接表示，如 42、3.14、'hello'、True",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 2620,
-    "y": 329,
+    "x": 676,
+    "y": 446,
     "parentId": "dim_grammar",
     "isContainer": false
   },
@@ -1831,8 +1829,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "执行算术、比较、逻辑与赋值等运算的符号记号",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 2620,
-    "y": 359,
+    "x": 676,
+    "y": 494,
     "parentId": "dim_grammar",
     "isContainer": false
   },
@@ -1842,8 +1840,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "分隔语法结构的定界符号，如 ()、{}、:、,、.",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 2620,
-    "y": 389,
+    "x": 676,
+    "y": 542,
     "parentId": "dim_grammar",
     "isContainer": false
   },
@@ -1853,8 +1851,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "tokenize 底层记号：同时涵盖标识符与关键字（Parser 查表区分）",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 3040,
-    "y": 299,
+    "x": 248,
+    "y": 646,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1864,8 +1862,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "tokenize 底层记号：涵盖整数、浮点、复数字面量",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 3040,
-    "y": 329,
+    "x": 248,
+    "y": 784,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1875,8 +1873,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "tokenize 底层记号：涵盖字符串与字节串；3.12+ f-string 独立拆分",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 3040,
-    "y": 359,
+    "x": 392,
+    "y": 802,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1886,8 +1884,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "tokenize 底层记号：同时涵盖运算符与分隔符",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 3040,
-    "y": 389,
+    "x": 248,
+    "y": 1270,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1897,8 +1895,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "Python 3.12 (PEP 701) f-string 拆分记号，支持嵌套 {expr} 与引号复用",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 3040,
-    "y": 418,
+    "x": 248,
+    "y": 1318,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1908,8 +1906,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "虚拟记号：一个逻辑行结束（隐式括号续接内不生成）",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 3040,
-    "y": 448,
+    "x": 248,
+    "y": 1366,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1919,8 +1917,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "虚拟记号：缩进栈压栈，缩进增加一级",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 3040,
-    "y": 478,
+    "x": 248,
+    "y": 1414,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1930,8 +1928,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "虚拟记号：缩进栈弹栈，缩进减少一级",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 3040,
-    "y": 508,
+    "x": 248,
+    "y": 1462,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1941,8 +1939,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "虚拟记号：源文件扫描结束标记",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 3040,
-    "y": 538,
+    "x": 248,
+    "y": 1510,
     "parentId": "dim_tokenize",
     "isContainer": false
   },
@@ -1952,8 +1950,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "研究词法文法、语法树、作用域绑定与求值语义的通用理论",
     "kind": "keyword",
     "color": "#ec4899",
-    "x": 40,
-    "y": -22,
+    "x": 962,
+    "y": 1446,
     "isContainer": false
   },
   {
@@ -1962,8 +1960,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "通过静态/动态类型检查、子类型与多态约束数据行为",
     "kind": "type",
     "color": "#3b82f6",
-    "x": 360,
-    "y": -22,
+    "x": 101,
+    "y": 1488,
     "isContainer": false
   },
   {
@@ -1972,8 +1970,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "序列、哈希映射、集合等基础数据组织与操作复杂度",
     "kind": "structure",
     "color": "#10b981",
-    "x": 500,
-    "y": -22,
+    "x": 299,
+    "y": 1446,
     "isContainer": false
   },
   {
@@ -1982,9 +1980,10 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "以魔术方法契约与接口约定（迭代、序列、上下文管理等）驱动多态行为",
     "kind": "model",
     "color": "#8b5cf6",
-    "x": 680,
-    "y": -22,
-    "isContainer": false
+    "x": 1209,
+    "y": 1446,
+    "isContainer": false,
+    "childrenIds": []
   },
   {
     "id": "domain_fp",
@@ -1992,8 +1991,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "一等函数、高阶组合、不可变性与惰性求值范式",
     "kind": "mechanism",
     "color": "#f59e0b",
-    "x": 1080,
-    "y": -22,
+    "x": 507,
+    "y": 1446,
     "isContainer": false
   },
   {
@@ -2002,8 +2001,8 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "对象内存布局、引用计数、垃圾回收与资源清理",
     "kind": "structure",
     "color": "#10b981",
-    "x": 1240,
-    "y": -22,
+    "x": 715,
+    "y": 1446,
     "isContainer": false
   },
   {
@@ -2012,8 +2011,541 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
     "desc": "从词法分析、AST 解析、符号表到字节码生成的编译管线",
     "kind": "token",
     "color": "#06b6d4",
-    "x": 1680,
-    "y": -22,
+    "x": 101,
+    "y": 1446,
+    "isContainer": false
+  },
+  {
+    "id": "cat_modules",
+    "label": "模块系统",
+    "desc": "import 语法、模块与包对象、导入机制、模块工具链",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 888,
+    "y": 1124,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n164",
+    "nodeId": "k_py_n164",
+    "label": "import 语句",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 981,
+    "y": 1124,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n502",
+    "nodeId": "k_py_n502",
+    "label": "import ... as",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1296,
+    "y": 1160,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n503",
+    "nodeId": "k_py_n503",
+    "label": "from ... import",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 795,
+    "y": 1196,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n504",
+    "nodeId": "k_py_n504",
+    "label": "相对导入",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 963,
+    "y": 1196,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n505",
+    "nodeId": "k_py_n505",
+    "label": "包",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1121,
+    "y": 1196,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n506",
+    "nodeId": "k_py_n506",
+    "label": "命名空间包",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1240,
+    "y": 1196,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n500",
+    "nodeId": "k_py_n500",
+    "label": "模块对象",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 795,
+    "y": 1160,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n512",
+    "nodeId": "k_py_n512",
+    "label": "__main__ 入口判定",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 795,
+    "y": 1232,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n225",
+    "nodeId": "k_py_n225",
+    "label": "命名空间",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 980,
+    "y": 1232,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n514",
+    "nodeId": "k_py_n514",
+    "label": "循环导入",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1146,
+    "y": 1232,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n511",
+    "nodeId": "k_py_n511",
+    "label": "importlib",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1135,
+    "y": 1124,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n508",
+    "nodeId": "k_py_n508",
+    "label": "sys.modules",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1294,
+    "y": 1124,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n509",
+    "nodeId": "k_py_n509",
+    "label": "sys.path",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1137,
+    "y": 1160,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n399",
+    "nodeId": "k_py_n399",
+    "label": "ImportError",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 495,
+    "y": 1481,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n383",
+    "nodeId": "k_py_n383",
+    "label": "__import__",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 961,
+    "y": 1160,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n555",
+    "nodeId": "k_py_n555",
+    "label": "扩展模块",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1304,
+    "y": 1232,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n642",
+    "nodeId": "k_py_n642",
+    "label": "pip",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 1436,
+    "y": 1232,
+    "isContainer": false
+  },
+  {
+    "id": "mod_k_py_n637",
+    "nodeId": "k_py_n637",
+    "label": "venv",
+    "desc": "",
+    "kind": "structure",
+    "color": "#f97316",
+    "x": 795,
+    "y": 1268,
+    "isContainer": false
+  },
+  {
+    "id": "cat_exceptions",
+    "label": "异常体系",
+    "desc": "异常类继承树、抛出与捕获机制、异常组与实现",
+    "kind": "structure",
+    "color": "#ef4444",
+    "x": 101,
+    "y": 878,
+    "isContainer": false
+  },
+  {
+    "id": "exc_k_py_n384",
+    "nodeId": "k_py_n384",
+    "label": "BaseException",
+    "color": "#ef4444",
+    "x": 194,
+    "y": 878,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n388",
+    "nodeId": "k_py_n388",
+    "label": "Exception",
+    "color": "#ef4444",
+    "x": 408,
+    "y": 878,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n438",
+    "nodeId": "k_py_n438",
+    "label": "BaseExceptionGroup",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 914,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n439",
+    "nodeId": "k_py_n439",
+    "label": "ExceptionGroup",
+    "color": "#ef4444",
+    "x": 217,
+    "y": 914,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n394",
+    "nodeId": "k_py_n394",
+    "label": "ZeroDivisionError",
+    "color": "#ef4444",
+    "x": 386,
+    "y": 914,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n432",
+    "nodeId": "k_py_n432",
+    "label": "TypeError",
+    "color": "#ef4444",
+    "x": 570,
+    "y": 914,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n433",
+    "nodeId": "k_py_n433",
+    "label": "ValueError",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 950,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n403",
+    "nodeId": "k_py_n403",
+    "label": "KeyError",
+    "color": "#ef4444",
+    "x": 151,
+    "y": 950,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n402",
+    "nodeId": "k_py_n402",
+    "label": "IndexError",
+    "color": "#ef4444",
+    "x": 285,
+    "y": 950,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n396",
+    "nodeId": "k_py_n396",
+    "label": "AttributeError",
+    "color": "#ef4444",
+    "x": 435,
+    "y": 950,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n405",
+    "nodeId": "k_py_n405",
+    "label": "NameError",
+    "color": "#ef4444",
+    "x": 601,
+    "y": 950,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n407",
+    "nodeId": "k_py_n407",
+    "label": "OSError",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 986,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n416",
+    "nodeId": "k_py_n416",
+    "label": "FileNotFoundError",
+    "color": "#ef4444",
+    "x": 161,
+    "y": 986,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n400",
+    "nodeId": "k_py_n400",
+    "label": "ModuleNotFoundError",
+    "color": "#ef4444",
+    "x": 349,
+    "y": 986,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n462",
+    "nodeId": "k_py_n462",
+    "label": "StopIteration（异常）",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 1022,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n395",
+    "nodeId": "k_py_n395",
+    "label": "AssertionError",
+    "color": "#ef4444",
+    "x": 227,
+    "y": 1022,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n171",
+    "nodeId": "k_py_n171",
+    "label": "try 语句",
+    "color": "#ef4444",
+    "x": 397,
+    "y": 1022,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n450",
+    "nodeId": "k_py_n450",
+    "label": "try/except 结构",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 1058,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n161",
+    "nodeId": "k_py_n161",
+    "label": "raise 语句",
+    "color": "#ef4444",
+    "x": 370,
+    "y": 1058,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n451",
+    "nodeId": "k_py_n451",
+    "label": "else（异常）",
+    "color": "#ef4444",
+    "x": 516,
+    "y": 1058,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n452",
+    "nodeId": "k_py_n452",
+    "label": "finally（异常）",
+    "color": "#ef4444",
+    "x": 550,
+    "y": 1022,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n453",
+    "nodeId": "k_py_n453",
+    "label": "异常处理的执行顺序",
+    "color": "#ef4444",
+    "x": 180,
+    "y": 1058,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n460",
+    "nodeId": "k_py_n460",
+    "label": "自定义异常",
+    "color": "#ef4444",
+    "x": 8,
+    "y": 1094,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n459",
+    "nodeId": "k_py_n459",
+    "label": "异常组",
+    "color": "#ef4444",
+    "x": 167,
+    "y": 1094,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n461",
+    "nodeId": "k_py_n461",
+    "label": "assert（异常）",
+    "color": "#ef4444",
+    "x": 306,
+    "y": 1094,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "exc_k_py_n530",
+    "nodeId": "k_py_n530",
+    "label": "异常表",
+    "color": "#ef4444",
+    "x": 476,
+    "y": 1094,
+    "isContainer": false,
+    "kind": "structure"
+  },
+  {
+    "id": "lex_k_py_n005",
+    "nodeId": "k_py_n005",
+    "label": "整数字面量",
+    "desc": "",
+    "kind": "keyword",
+    "color": "#e11d48",
+    "x": 372,
+    "y": 1338,
+    "isContainer": false
+  },
+  {
+    "id": "lex_k_py_n006",
+    "nodeId": "k_py_n006",
+    "label": "浮点字面量",
+    "desc": "",
+    "kind": "keyword",
+    "color": "#e11d48",
+    "x": 531,
+    "y": 1338,
+    "isContainer": false
+  },
+  {
+    "id": "lex_k_py_n007",
+    "nodeId": "k_py_n007",
+    "label": "复数字面量",
+    "desc": "",
+    "kind": "keyword",
+    "color": "#e11d48",
+    "x": 8,
+    "y": 1374,
+    "isContainer": false
+  },
+  {
+    "id": "lex_k_py_n008",
+    "nodeId": "k_py_n008",
+    "label": "字符串字面量",
+    "desc": "",
+    "kind": "keyword",
+    "color": "#e11d48",
+    "x": 167,
+    "y": 1374,
+    "isContainer": false
+  },
+  {
+    "id": "lex_k_py_n009",
+    "nodeId": "k_py_n009",
+    "label": "字节串字面量",
+    "desc": "",
+    "kind": "keyword",
+    "color": "#e11d48",
+    "x": 336,
+    "y": 1374,
     "isContainer": false
   }
 ];
@@ -3283,7 +3815,7 @@ export const PYTHON_CORE_ONTOLOGY_CONNECTIONS: BlockConnection[] = [
     "id": "conn_domain_type_metaclass",
     "sourceBlockId": "domain_type_theory",
     "targetBlockId": "type_type",
-    "label": "类型与元类系统",
+    "label": "元类系统",
     "color": "#3b82f6"
   },
   {
@@ -3325,7 +3857,7 @@ export const PYTHON_CORE_ONTOLOGY_CONNECTIONS: BlockConnection[] = [
     "id": "conn_domain_fp_functions",
     "sourceBlockId": "domain_fp",
     "targetBlockId": "cat_functions_scope",
-    "label": "一等函数与闭包",
+    "label": "一等公民",
     "color": "#f59e0b"
   },
   {
@@ -3339,7 +3871,7 @@ export const PYTHON_CORE_ONTOLOGY_CONNECTIONS: BlockConnection[] = [
     "id": "conn_domain_memory_datamodel",
     "sourceBlockId": "domain_memory",
     "targetBlockId": "cat_data_model",
-    "label": "对象内存与引用计数",
+    "label": "引用计数",
     "color": "#10b981"
   },
   {
@@ -3502,5 +4034,1091 @@ export const PYTHON_CORE_ONTOLOGY_CONNECTIONS: BlockConnection[] = [
     "targetBlockId": "oop_abc",
     "label": "抽象接口契约",
     "color": "#8b5cf6"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_attribute",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_attribute",
+    "label": "属性体系"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_instance",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_instance",
+    "label": "实例化产物"
+  },
+  {
+    "id": "conn_gov_cat_data_model_model_identity",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "model_identity",
+    "label": "身份 (id)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_model_type",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "model_type",
+    "label": "类型 (type)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_model_value",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "model_value",
+    "label": "值 (value)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_inheritance",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_inheritance",
+    "label": "类继承"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_multi_inheritance",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_multi_inheritance",
+    "label": "多基类扩展"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_mro",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_mro",
+    "label": "方法解析顺序"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_super",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_super",
+    "label": "父类委托"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_dict",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_dict",
+    "label": "实例属性字典"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_slots",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_slots",
+    "label": "固定槽位"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_property",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_property",
+    "label": "封装为受控属性"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_metaclass",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_metaclass",
+    "label": "类的类"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_init_subclass",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_init_subclass",
+    "label": "子类定义钩子"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_name_mangling",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_name_mangling",
+    "label": "私有名称改写"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_dataclass",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_dataclass",
+    "label": "数据类语法糖"
+  },
+  {
+    "id": "conn_gov_cat_data_model_oop_enum",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "oop_enum",
+    "label": "枚举类派生"
+  },
+  {
+    "id": "conn_gov_cat_data_model_method_instance",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "method_instance",
+    "label": "实例方法 (self)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_method_class",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "method_class",
+    "label": "类方法 (@classmethod)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_method_static",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "method_static",
+    "label": "静态方法 (@staticmethod)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_method_init",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "method_init",
+    "label": "构造初始化 (__init__)"
+  },
+  {
+    "id": "conn_gov_cat_data_model_method_magic",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "method_magic",
+    "label": "魔术方法体系"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_new",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_new",
+    "label": "对象创建入口"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_del",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_del",
+    "label": "对象终结"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_str",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_str",
+    "label": "用户可读表示"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_repr",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_repr",
+    "label": "开发者表示"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_len",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_len",
+    "label": "容器长度协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_getitem",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_getitem",
+    "label": "下标读取协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_setitem",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_setitem",
+    "label": "下标写入协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_iter",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_iter",
+    "label": "迭代协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_next",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_next",
+    "label": "迭代推进协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_enter",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_enter",
+    "label": "上下文进入协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_exit",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_exit",
+    "label": "上下文退出协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_call",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_call",
+    "label": "可调用对象协议"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_getattr",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_getattr",
+    "label": "属性访问拦截"
+  },
+  {
+    "id": "conn_gov_cat_data_model_magic_setattr",
+    "sourceBlockId": "cat_data_model",
+    "targetBlockId": "magic_setattr",
+    "label": "属性写入拦截"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n164",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n164",
+    "label": "入口语法"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n502",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n502",
+    "label": "别名绑定"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n503",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n503",
+    "label": "成员导入"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n504",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n504",
+    "label": "包内相对路径"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n505",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n505",
+    "label": "模块的容器"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n506",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n506",
+    "label": "无 __init__ 包"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n500",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n500",
+    "label": "模块是一等对象"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n512",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n512",
+    "label": "入口判定"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n225",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n225",
+    "label": "模块级命名空间"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n514",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n514",
+    "label": "半初始化状态"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n511",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n511",
+    "label": "导入机制 API"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n508",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n508",
+    "label": "模块缓存"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n509",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n509",
+    "label": "模块搜索路径"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n399",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n399",
+    "label": "导入失败信号"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n383",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n383",
+    "label": "导入的内建钩子"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n555",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n555",
+    "label": "C 扩展"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n642",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n642",
+    "label": "包安装"
+  },
+  {
+    "id": "conn_gov_cat_modules_mod_k_py_n637",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "mod_k_py_n637",
+    "label": "环境隔离"
+  },
+  {
+    "id": "conn_gov_cat_modules_kw_import",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "kw_import",
+    "label": "导入关键字"
+  },
+  {
+    "id": "conn_gov_cat_modules_kw_from",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "kw_from",
+    "label": "导入语法关键字"
+  },
+  {
+    "id": "conn_gov_cat_modules_kw_as",
+    "sourceBlockId": "cat_modules",
+    "targetBlockId": "kw_as",
+    "label": "别名绑定关键字"
+  },
+  {
+    "id": "conn_modsys_mod_n164_mod_n511",
+    "sourceBlockId": "mod_k_py_n164",
+    "targetBlockId": "mod_k_py_n511",
+    "label": "委托导入机制"
+  },
+  {
+    "id": "conn_modsys_mod_n511_mod_n508",
+    "sourceBlockId": "mod_k_py_n511",
+    "targetBlockId": "mod_k_py_n508",
+    "label": "加载后注册缓存"
+  },
+  {
+    "id": "conn_modsys_mod_n508_mod_n500",
+    "sourceBlockId": "mod_k_py_n508",
+    "targetBlockId": "mod_k_py_n500",
+    "label": "缓存命中返回模块"
+  },
+  {
+    "id": "conn_modsys_mod_n164_mod_n509",
+    "sourceBlockId": "mod_k_py_n164",
+    "targetBlockId": "mod_k_py_n509",
+    "label": "按搜索路径查找"
+  },
+  {
+    "id": "conn_modsys_mod_n505_mod_n500",
+    "sourceBlockId": "mod_k_py_n505",
+    "targetBlockId": "mod_k_py_n500",
+    "label": "包含模块"
+  },
+  {
+    "id": "conn_modsys_mod_n506_mod_n505",
+    "sourceBlockId": "mod_k_py_n506",
+    "targetBlockId": "mod_k_py_n505",
+    "label": "无 __init__ 变体"
+  },
+  {
+    "id": "conn_modsys_mod_n504_mod_n505",
+    "sourceBlockId": "mod_k_py_n504",
+    "targetBlockId": "mod_k_py_n505",
+    "label": "以所属包为基准"
+  },
+  {
+    "id": "conn_modsys_mod_n512_mod_n500",
+    "sourceBlockId": "mod_k_py_n512",
+    "targetBlockId": "mod_k_py_n500",
+    "label": "标识模块身份"
+  },
+  {
+    "id": "conn_modsys_mod_n514_mod_n508",
+    "sourceBlockId": "mod_k_py_n514",
+    "targetBlockId": "mod_k_py_n508",
+    "label": "困于半初始化模块"
+  },
+  {
+    "id": "conn_modsys_mod_n511_mod_n399",
+    "sourceBlockId": "mod_k_py_n511",
+    "targetBlockId": "mod_k_py_n399",
+    "label": "查找或加载失败时抛出"
+  },
+  {
+    "id": "conn_modsys_mod_n511_mod_n383",
+    "sourceBlockId": "mod_k_py_n511",
+    "targetBlockId": "mod_k_py_n383",
+    "label": "纯 Python 实现"
+  },
+  {
+    "id": "conn_modsys_kw_import_mod_n164",
+    "sourceBlockId": "kw_import",
+    "targetBlockId": "mod_k_py_n164",
+    "label": "关键字引出"
+  },
+  {
+    "id": "conn_modsys_kw_from_mod_n503",
+    "sourceBlockId": "kw_from",
+    "targetBlockId": "mod_k_py_n503",
+    "label": "语句形式"
+  },
+  {
+    "id": "conn_modsys_kw_as_mod_n502",
+    "sourceBlockId": "kw_as",
+    "targetBlockId": "mod_k_py_n502",
+    "label": "别名子句"
+  },
+  {
+    "id": "conn_modsys_mod_n225_oop_dict",
+    "sourceBlockId": "mod_k_py_n225",
+    "targetBlockId": "oop_dict",
+    "label": "模块命名空间落地于属性字典"
+  },
+  {
+    "id": "conn_modsys_mod_n642_mod_n509",
+    "sourceBlockId": "mod_k_py_n642",
+    "targetBlockId": "mod_k_py_n509",
+    "label": "安装至 site-packages"
+  },
+  {
+    "id": "conn_modsys_mod_n637_mod_n509",
+    "sourceBlockId": "mod_k_py_n637",
+    "targetBlockId": "mod_k_py_n509",
+    "label": "隔离出独立环境路径"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n384",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n384",
+    "label": "根类（含系统退出）"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n388",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "常规异常基类"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n438",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n438",
+    "label": "异常组根类"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n439",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n439",
+    "label": "异常组"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n394",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n394",
+    "label": "算术异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n432",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n432",
+    "label": "类型异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n433",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n433",
+    "label": "值异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n403",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n403",
+    "label": "键异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n402",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n402",
+    "label": "下标异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n396",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n396",
+    "label": "属性异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n405",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n405",
+    "label": "名称异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n407",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n407",
+    "label": "OS 异常子树"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n416",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n416",
+    "label": "文件异常"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n400",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n400",
+    "label": "模块未找到"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n462",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n462",
+    "label": "迭代终止信号"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n395",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n395",
+    "label": "断言失败"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n171",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n171",
+    "label": "捕获入口语法"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n450",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n450",
+    "label": "捕获匹配"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n161",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n161",
+    "label": "抛出语法"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n451",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n451",
+    "label": "无异常分支"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n452",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n452",
+    "label": "清理必达"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n453",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n453",
+    "label": "匹配顺序"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n460",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n460",
+    "label": "用户自定义"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n459",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n459",
+    "label": "异常组概念"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n461",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n461",
+    "label": "断言语义"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_exc_k_py_n530",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "exc_k_py_n530",
+    "label": "字节码实现"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_kw_try",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "kw_try",
+    "label": "捕获关键字"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_kw_except",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "kw_except",
+    "label": "捕获匹配关键字"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_kw_finally",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "kw_finally",
+    "label": "清理关键字"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_kw_raise",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "kw_raise",
+    "label": "抛出关键字"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_kw_assert",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "kw_assert",
+    "label": "断言关键字"
+  },
+  {
+    "id": "conn_gov_cat_exceptions_mod_k_py_n399",
+    "sourceBlockId": "cat_exceptions",
+    "targetBlockId": "mod_k_py_n399",
+    "label": "异常体系成员"
+  },
+  {
+    "id": "conn_exc_exc_n388_exc_n384",
+    "sourceBlockId": "exc_k_py_n388",
+    "targetBlockId": "exc_k_py_n384",
+    "label": "常规异常继承根"
+  },
+  {
+    "id": "conn_exc_exc_n438_exc_n384",
+    "sourceBlockId": "exc_k_py_n438",
+    "targetBlockId": "exc_k_py_n384",
+    "label": "异常组根类继承"
+  },
+  {
+    "id": "conn_exc_exc_n439_exc_n438",
+    "sourceBlockId": "exc_k_py_n439",
+    "targetBlockId": "exc_k_py_n438",
+    "label": "异常组继承"
+  },
+  {
+    "id": "conn_exc_exc_n394_exc_n388",
+    "sourceBlockId": "exc_k_py_n394",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "算术异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n432_exc_n388",
+    "sourceBlockId": "exc_k_py_n432",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "类型异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n433_exc_n388",
+    "sourceBlockId": "exc_k_py_n433",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "值异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n403_exc_n388",
+    "sourceBlockId": "exc_k_py_n403",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "键异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n402_exc_n388",
+    "sourceBlockId": "exc_k_py_n402",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "下标异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n396_exc_n388",
+    "sourceBlockId": "exc_k_py_n396",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "属性异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n405_exc_n388",
+    "sourceBlockId": "exc_k_py_n405",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "名称异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n407_exc_n388",
+    "sourceBlockId": "exc_k_py_n407",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "OS 异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n416_exc_n407",
+    "sourceBlockId": "exc_k_py_n416",
+    "targetBlockId": "exc_k_py_n407",
+    "label": "文件异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n400_mod_n399",
+    "sourceBlockId": "exc_k_py_n400",
+    "targetBlockId": "mod_k_py_n399",
+    "label": "ImportError 子类"
+  },
+  {
+    "id": "conn_exc_exc_n395_exc_n388",
+    "sourceBlockId": "exc_k_py_n395",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "断言异常子类"
+  },
+  {
+    "id": "conn_exc_exc_n462_exc_n388",
+    "sourceBlockId": "exc_k_py_n462",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "迭代终止子类"
+  },
+  {
+    "id": "conn_exc_exc_n460_exc_n388",
+    "sourceBlockId": "exc_k_py_n460",
+    "targetBlockId": "exc_k_py_n388",
+    "label": "自定义异常继承"
+  },
+  {
+    "id": "conn_exc_exc_n161_exc_n450",
+    "sourceBlockId": "exc_k_py_n161",
+    "targetBlockId": "exc_k_py_n450",
+    "label": "抛出后进入捕获"
+  },
+  {
+    "id": "conn_exc_exc_n450_exc_n453",
+    "sourceBlockId": "exc_k_py_n450",
+    "targetBlockId": "exc_k_py_n453",
+    "label": "按序匹配"
+  },
+  {
+    "id": "conn_exc_exc_n171_exc_n452",
+    "sourceBlockId": "exc_k_py_n171",
+    "targetBlockId": "exc_k_py_n452",
+    "label": "清理必达"
+  },
+  {
+    "id": "conn_exc_exc_n451_exc_n450",
+    "sourceBlockId": "exc_k_py_n451",
+    "targetBlockId": "exc_k_py_n450",
+    "label": "无异常分支"
+  },
+  {
+    "id": "conn_exc_exc_n461_exc_n395",
+    "sourceBlockId": "exc_k_py_n461",
+    "targetBlockId": "exc_k_py_n395",
+    "label": "断言失败抛出"
+  },
+  {
+    "id": "conn_exc_exc_n530_exc_n171",
+    "sourceBlockId": "exc_k_py_n530",
+    "targetBlockId": "exc_k_py_n171",
+    "label": "字节码跳转表实现"
+  },
+  {
+    "id": "conn_exc_exc_n462_magic_iter",
+    "sourceBlockId": "exc_k_py_n462",
+    "targetBlockId": "magic_iter",
+    "label": "终止信号驱动迭代协议"
+  },
+  {
+    "id": "conn_exc_kw_with_magic_enter",
+    "sourceBlockId": "kw_with",
+    "targetBlockId": "magic_enter",
+    "label": "进入时调用"
+  },
+  {
+    "id": "conn_exc_kw_with_magic_exit",
+    "sourceBlockId": "kw_with",
+    "targetBlockId": "magic_exit",
+    "label": "异常时也调用"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_tok_literal",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_tok_literal",
+    "label": "词素类别"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_k_py_n005",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_k_py_n005",
+    "label": "字面量形式"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_k_py_n006",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_k_py_n006",
+    "label": "字面量形式"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_k_py_n007",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_k_py_n007",
+    "label": "字面量形式"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_k_py_n008",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_k_py_n008",
+    "label": "字面量形式"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_k_py_n009",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_k_py_n009",
+    "label": "字面量形式"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_name",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_name",
+    "label": "标识符记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_number",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_number",
+    "label": "数值记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_string",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_string",
+    "label": "字符串记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_op",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_op",
+    "label": "运算符记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_fstring",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_fstring",
+    "label": "格式化字符串记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_newline",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_newline",
+    "label": "换行记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_indent",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_indent",
+    "label": "缩进记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_dedent",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_dedent",
+    "label": "反缩进记号"
+  },
+  {
+    "id": "conn_gov_cat_tokens_tok_type_endmarker",
+    "sourceBlockId": "cat_tokens",
+    "targetBlockId": "tok_type_endmarker",
+    "label": "结束记号"
+  },
+  {
+    "id": "conn_lex_lex_tok_literal_lex_n005",
+    "sourceBlockId": "lex_tok_literal",
+    "targetBlockId": "lex_k_py_n005",
+    "label": "具体形式"
+  },
+  {
+    "id": "conn_lex_lex_tok_literal_lex_n006",
+    "sourceBlockId": "lex_tok_literal",
+    "targetBlockId": "lex_k_py_n006",
+    "label": "具体形式"
+  },
+  {
+    "id": "conn_lex_lex_tok_literal_lex_n007",
+    "sourceBlockId": "lex_tok_literal",
+    "targetBlockId": "lex_k_py_n007",
+    "label": "具体形式"
+  },
+  {
+    "id": "conn_lex_lex_tok_literal_lex_n008",
+    "sourceBlockId": "lex_tok_literal",
+    "targetBlockId": "lex_k_py_n008",
+    "label": "具体形式"
+  },
+  {
+    "id": "conn_lex_lex_tok_literal_lex_n009",
+    "sourceBlockId": "lex_tok_literal",
+    "targetBlockId": "lex_k_py_n009",
+    "label": "具体形式"
+  },
+  {
+    "id": "conn_lex_lex_n005_type_int",
+    "sourceBlockId": "lex_k_py_n005",
+    "targetBlockId": "type_int",
+    "label": "求值得到 int"
+  },
+  {
+    "id": "conn_lex_lex_n006_type_float",
+    "sourceBlockId": "lex_k_py_n006",
+    "targetBlockId": "type_float",
+    "label": "求值得到 float"
+  },
+  {
+    "id": "conn_lex_lex_n007_type_complex",
+    "sourceBlockId": "lex_k_py_n007",
+    "targetBlockId": "type_complex",
+    "label": "求值得到 complex"
+  },
+  {
+    "id": "conn_lex_lex_n008_type_str",
+    "sourceBlockId": "lex_k_py_n008",
+    "targetBlockId": "type_str",
+    "label": "求值得到 str"
+  },
+  {
+    "id": "conn_lex_lex_n009_type_bytes",
+    "sourceBlockId": "lex_k_py_n009",
+    "targetBlockId": "type_bytes",
+    "label": "求值得到 bytes"
+  },
+  {
+    "id": "conn_legb_scope_local",
+    "sourceBlockId": "scope_local",
+    "targetBlockId": "scope_enclosing",
+    "label": "查不到向外查找"
+  },
+  {
+    "id": "conn_legb_scope_enclosing",
+    "sourceBlockId": "scope_enclosing",
+    "targetBlockId": "scope_global",
+    "label": "再向外查找"
+  },
+  {
+    "id": "conn_legb_scope_global",
+    "sourceBlockId": "scope_global",
+    "targetBlockId": "scope_builtin",
+    "label": "最终查内建"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_func_argument",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "func_argument",
+    "label": "实参传入"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_mech_generator",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "mech_generator",
+    "label": "惰性求值函数"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_func_closure",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "func_closure",
+    "label": "捕获外层作用域"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_param_args",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "param_args",
+    "label": "可变位置参数"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_param_kwargs",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "param_kwargs",
+    "label": "可变关键字参数"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_param_default",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "param_default",
+    "label": "默认值形参"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_param_pos_only",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "param_pos_only",
+    "label": "仅限位置形参"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_param_kw_only",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "param_kw_only",
+    "label": "仅限关键字形参"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_scope_local",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "scope_local",
+    "label": "局部作用域层"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_scope_enclosing",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "scope_enclosing",
+    "label": "闭包作用域层"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_scope_global",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "scope_global",
+    "label": "全局作用域层"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_scope_builtin",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "scope_builtin",
+    "label": "内建作用域层"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_token_name",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "token_name",
+    "label": "标识符词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_pattern",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_pattern",
+    "label": "词法规则"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_lexeme",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_lexeme",
+    "label": "记号原文"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_whitespace",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_whitespace",
+    "label": "空白词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_comment",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_comment",
+    "label": "注释词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_tok_operator",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_tok_operator",
+    "label": "运算符词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_lex_tok_delimiter",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "lex_tok_delimiter",
+    "label": "界符词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_op_add",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "op_add",
+    "label": "算术运算符词素"
+  },
+  {
+    "id": "conn_gov_cat_lexical_analysis_op_dot",
+    "sourceBlockId": "cat_lexical_analysis",
+    "targetBlockId": "op_dot",
+    "label": "属性访问界符"
+  },
+  {
+    "id": "conn_gov_cat_functions_scope_kw_def",
+    "sourceBlockId": "cat_functions_scope",
+    "targetBlockId": "kw_def",
+    "label": "定义函数的手段"
   }
 ];

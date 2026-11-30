@@ -2,166 +2,80 @@ import {
   useState,
   useRef,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useCallback,
 } from 'react';
-import { GitBranch, Maximize2, Minimize2, Search, X, Box } from 'lucide-react';
+import {
+  Box,
+  Compass,
+  Eye,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
 import { useGraphStore } from '../store/useGraph';
-import { buildGalaxyGraph, type GalaxyFacet, type GalaxyNode } from '../knowledge/galaxy';
+import { buildGalaxyGraph } from '../knowledge/galaxy';
+import {
+  buildGalaxyScene3D,
+  computeOctahedronFaces,
+  hexA,
+  projectPoint3D,
+  sampleOrbitRing3D,
+  type Camera3D,
+  type Vec3,
+} from '../knowledge/galaxy3d';
 import { loadConceptBlocks } from '../knowledge/conceptBlocksPersistence';
 import {
   PYTHON_CORE_ONTOLOGY_BLOCKS,
   PYTHON_CORE_ONTOLOGY_CONNECTIONS,
 } from './pythonOntologyData';
 
-/**
- * 相连即相邻 · 唯一节点关系图：
- * - 每个概念全图仅出现一次：单域概念落在所属领域卡片内，跨界概念作为独立桥梁节点置于相邻领域之间；
- * - SVG 贝塞尔连线将桥梁概念直连到其所属的每一个领域卡片，1:1 清晰可读。
- */
-
-interface PillarGroup {
-  pillar: GalaxyNode;
-  children: GalaxyNode[];
-}
-
-interface DomainExclusiveData {
-  facet: GalaxyFacet;
-  pillars: PillarGroup[];
-  flatItems: GalaxyNode[];
-  exclusiveCount: number;
-  totalCount: number;
-}
-
-interface ClusterGroup {
-  domains: DomainExclusiveData[];
-  bridges: GalaxyNode[];
-}
-
-interface SplitCluster {
-  left: DomainExclusiveData[];
-  right: DomainExclusiveData[];
-}
-
-function clusterKeyOf(cluster: ClusterGroup): string {
-  return cluster.domains.map((domain) => domain.facet.id).sort().join('|');
-}
-
-/**
- * 把簇内领域分到桥的两侧：尽量让每条跨界边都横跨中线，
- * 同侧边越少，桥节点越接近“架在两个领域之间”而不是堆在一边。
- */
-function splitClusterDomains(cluster: ClusterGroup): SplitCluster {
-  const domains = cluster.domains;
-  const n = domains.length;
-  if (n <= 1) return { left: domains, right: [] };
-
-  const facetIds = domains.map((domain) => domain.facet.id);
-  const weightOf = (domain: DomainExclusiveData) => 2 + Math.sqrt(domain.exclusiveCount);
-  const scoreMask = (mask: number) => {
-    let leftWeight = 0;
-    for (let i = 0; i < n; i += 1) {
-      if (mask & (1 << i)) leftWeight += weightOf(domains[i]);
-    }
-    let internal = 0;
-    for (const bridge of cluster.bridges) {
-      const sides = new Set<boolean>();
-      for (const facetId of bridge.facets) {
-        const idx = facetIds.indexOf(facetId);
-        if (idx >= 0) sides.add(Boolean(mask & (1 << idx)));
-      }
-      if (sides.size <= 1) internal += 1;
-    }
-    return internal * 1000 + Math.abs(leftWeight * 2 - domains.reduce((sum, d) => sum + weightOf(d), 0));
-  };
-
-  let bestMask = 1;
-  if (n <= 12) {
-    let bestScore = Infinity;
-    for (let mask = 1; mask < (1 << n) - 1; mask += 1) {
-      const score = scoreMask(mask);
-      if (score < bestScore) {
-        bestScore = score;
-        bestMask = mask;
-      }
-    }
-  } else {
-    // 大簇用确定性贪心：高连接度领域先分左右，其余领域优先投向邻居的对侧。
-    const degree = new Map(
-      facetIds.map((facetId) => [
-        facetId,
-        cluster.bridges.filter((bridge) => bridge.facets.includes(facetId)).length,
-      ]),
-    );
-    const order = [...domains].sort(
-      (a, b) => (degree.get(b.facet.id) ?? 0) - (degree.get(a.facet.id) ?? 0),
-    );
-    const side = new Map<string, boolean>();
-    order.forEach((domain, index) => {
-      let leftLinks = 0;
-      let rightLinks = 0;
-      for (const bridge of cluster.bridges) {
-        if (!bridge.facets.includes(domain.facet.id)) continue;
-        for (const facetId of bridge.facets) {
-          if (side.get(facetId) === true) leftLinks += 1;
-          if (side.get(facetId) === false) rightLinks += 1;
-        }
-      }
-      side.set(domain.facet.id, index === 0 || rightLinks > leftLinks);
-    });
-    bestMask = facetIds.reduce((mask, facetId, index) => (
-      side.get(facetId) ? mask | (1 << index) : mask
-    ), 0);
-    if (bestMask === 0 || bestMask === (1 << n) - 1) bestMask = 1;
-  }
-
-  const left: DomainExclusiveData[] = [];
-  const right: DomainExclusiveData[] = [];
-  domains.forEach((domain, index) => {
-    (bestMask & (1 << index) ? left : right).push(domain);
-  });
-  return { left, right };
-}
-
-interface BridgeEdge {
-  id: string;
-  srcId: string;
-  dstId: string;
-  d: string;
-  color: string;
-  label?: string;
-  active: boolean;
-  dimmed: boolean;
-  kind: 'node' | 'bridge';
-  anchor?: { x: number; y: number };
-}
+const DEFAULT_CAMERA: Camera3D = {
+  yaw: 0.52,
+  pitch: 0.44,
+  zoom: 0.68,
+  panX: 90,
+  panY: -10,
+  fov: 880,
+};
 
 export default function GalaxyView() {
   const nodePool = useGraphStore((s) => s.nodePool);
   const addNotification = useGraphStore((s) => s.addNotification);
+  const setSelectedNodeOnly = useGraphStore((s) => s.setSelectedNodeOnly);
   const openCard = useGraphStore((s) => s.openCard);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  // 悬停与桥接几何走 ref + 命令式 DOM 写入：杜绝 hover 触发整树重渲染
-  const hoverRef = useRef<string | null>(null);
-  const peerAdjRef = useRef(new Map<string, Set<string>>());
-  const edgesRef = useRef<BridgeEdge[]>([]);
-  const [bridgeEdges, setBridgeEdges] = useState<BridgeEdge[]>([]);
-  const edgeSigRef = useRef('');
-  const edgeGroupRefs = useRef(new Map<string, SVGGElement>());
-  const slotTopRefs = useRef(new Map<string, HTMLElement>());
-  const [bridgeTopsVersion, setBridgeTopsVersion] = useState(0);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [hoveredDomainId, setHoveredDomainId] = useState<string | null>(null);
+  const [activeDomainId, setActiveDomainId] = useState<string | null>(null);
+  const [dockCollapsed, setDockCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  // 默认 2D：无 GPU / 低端设备上 3D 透视合成成本高；3D 作为可选的观赏效果
-  const [is3D, setIs3D] = useState(false);
-  const tiltRafRef = useRef(0);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [labelMode, setLabelMode] = useState<'smart' | 'all'>('all');
   const [isFullscreen, setIsFullscreen] = useState(false);
+
   const wrapRef = useRef<HTMLDivElement>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
-  const domainRefs = useRef<Map<string, HTMLElement>>(new Map());
-  const nodeRefs = useRef<Map<string, HTMLElement>>(new Map());
-  const clusterBodyRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const domainLabelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const conceptLabelRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const labelOffsetRef = useRef<Map<string, { dx: number; dy: number }>>(new Map());
+
+  const camRef = useRef<Camera3D>({ ...DEFAULT_CAMERA });
+  const targetCamRef = useRef<Camera3D | null>(null);
+  const velRef = useRef({ vyaw: 0, vpitch: 0 });
+  const dragRef = useRef<{
+    active: boolean;
+    mode: 'orbit' | 'pan';
+    lastX: number;
+    lastY: number;
+    moved: boolean;
+  }>({ active: false, mode: 'orbit', lastX: 0, lastY: 0, moved: false });
 
   // 底册 = 积木画布真源
   const [substrate, setSubstrate] = useState({
@@ -187,445 +101,807 @@ export default function GalaxyView() {
     [substrate],
   );
 
-  const facetById = useMemo(() => new Map(graph.facets.map((f) => [f.id, f])), [graph]);
-  const nodeById = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
-  const governorIds = useMemo(() => new Set(graph.facets.map((f) => f.id)), [graph]);
-
-  const crossNodes = useMemo(
-    () =>
-      graph.nodes
-        .filter((n) => n.facets.length >= 2 && !governorIds.has(n.id))
-        .sort((a, b) => b.facets.length - a.facets.length || a.label.localeCompare(b.label)),
-    [graph.nodes, governorIds],
+  const scene = useMemo(
+    () => buildGalaxyScene3D(graph, substrate.connections),
+    [graph, substrate.connections],
   );
-  const crossIdSet = useMemo(() => new Set(crossNodes.map((n) => n.id)), [crossNodes]);
 
-  // 每个领域仅包含「专属单域概念」（交叉概念不重复放进领域内，而是作为唯一桥梁节点）
-  const domainDataMap = useMemo(() => {
-    const map = new Map<string, DomainExclusiveData>();
-    for (const facet of graph.facets) {
-      const exclusiveSet = new Set(
-        facet.members.filter((id) => !governorIds.has(id) && !crossIdSet.has(id)),
-      );
-      const directIds = new Set<string>();
-      for (const c of substrate.connections) {
-        if (c.sourceBlockId === facet.id && exclusiveSet.has(c.targetBlockId)) {
-          directIds.add(c.targetBlockId);
-        }
+  const facetById = useMemo(() => new Map(graph.facets.map((f) => [f.id, f])), [graph]);
+
+  const activeFocusId = hoveredNodeId ?? selectedNodeId;
+
+  // 当前聚焦节点的邻接节点与领域集合
+  const focusContext = useMemo(() => {
+    const peerIds = new Set<string>();
+    const peerDomainIds = new Set<string>();
+    if (activeFocusId) {
+      peerIds.add(activeFocusId);
+      const c = scene.conceptMap.get(activeFocusId);
+      if (c) {
+        for (const f of c.node.facets) peerDomainIds.add(f);
       }
-
-      const adj = new Map<string, string[]>();
-      for (const c of substrate.connections) {
-        if (!exclusiveSet.has(c.sourceBlockId) || !exclusiveSet.has(c.targetBlockId)) continue;
-        if (!adj.has(c.sourceBlockId)) adj.set(c.sourceBlockId, []);
-        if (!adj.has(c.targetBlockId)) adj.set(c.targetBlockId, []);
-        adj.get(c.sourceBlockId)!.push(c.targetBlockId);
-        adj.get(c.targetBlockId)!.push(c.sourceBlockId);
-      }
-
-      const ownerPillar = new Map<string, string>();
-      const queue: Array<{ id: string; root: string }> = [];
-      for (const pid of directIds) {
-        ownerPillar.set(pid, pid);
-        queue.push({ id: pid, root: pid });
-      }
-      while (queue.length > 0) {
-        const { id, root } = queue.shift()!;
-        for (const nb of adj.get(id) ?? []) {
-          if (!ownerPillar.has(nb)) {
-            ownerPillar.set(nb, root);
-            queue.push({ id: nb, root });
-          }
-        }
-      }
-
-      const childrenByPillar = new Map<string, GalaxyNode[]>();
-      for (const pid of directIds) childrenByPillar.set(pid, []);
-      const orphans: GalaxyNode[] = [];
-
-      for (const mid of exclusiveSet) {
-        if (directIds.has(mid)) continue;
-        const node = nodeById.get(mid);
-        if (!node) continue;
-        const pid = ownerPillar.get(mid);
-        if (pid && childrenByPillar.has(pid)) {
-          childrenByPillar.get(pid)!.push(node);
-        } else {
-          orphans.push(node);
-        }
-      }
-
-      const pillars: PillarGroup[] = [];
-      const flatItems: GalaxyNode[] = [];
-
-      for (const pid of directIds) {
-        const pNode = nodeById.get(pid);
-        if (!pNode) continue;
-        const kids = (childrenByPillar.get(pid) ?? []).sort((a, b) => a.label.localeCompare(b.label));
-        if (kids.length > 0) {
-          pillars.push({ pillar: pNode, children: kids });
-        } else {
-          flatItems.push(pNode);
-        }
-      }
-
-      pillars.sort((a, b) => b.children.length - a.children.length);
-      flatItems.push(...orphans);
-      flatItems.sort((a, b) => a.label.localeCompare(b.label));
-
-      map.set(facet.id, {
-        facet,
-        pillars,
-        flatItems,
-        exclusiveCount: exclusiveSet.size,
-        totalCount: facet.members.length,
-      });
-    }
-    return map;
-  }, [graph.facets, governorIds, crossIdSet, substrate.connections, nodeById]);
-
-  // 按跨界连通分量聚类：每簇包含相邻的领域 + 属于该簇的唯一跨界桥梁概念
-  const clusters = useMemo(() => {
-    const adj = new Map<string, Set<string>>();
-    for (const f of graph.facets) adj.set(f.id, new Set());
-    for (const cn of crossNodes) {
-      for (let i = 0; i < cn.facets.length; i += 1) {
-        for (let j = i + 1; j < cn.facets.length; j += 1) {
-          adj.get(cn.facets[i])?.add(cn.facets[j]);
-          adj.get(cn.facets[j])?.add(cn.facets[i]);
+      for (const e of scene.edges) {
+        if (e.srcId === activeFocusId) {
+          peerIds.add(e.dstId);
+          if (scene.domainMap.has(e.dstId)) peerDomainIds.add(e.dstId);
+        } else if (e.dstId === activeFocusId) {
+          peerIds.add(e.srcId);
+          if (scene.domainMap.has(e.srcId)) peerDomainIds.add(e.srcId);
         }
       }
     }
-
-    const visited = new Set<string>();
-    const connectedClusters: ClusterGroup[] = [];
-    const standalone: DomainExclusiveData[] = [];
-
-    for (const f of graph.facets) {
-      if (visited.has(f.id)) continue;
-      if ((adj.get(f.id)?.size ?? 0) === 0) {
-        visited.add(f.id);
-        const d = domainDataMap.get(f.id);
-        if (d) standalone.push(d);
-        continue;
-      }
-
-      const compIds: string[] = [];
-      const q = [f.id];
-      visited.add(f.id);
-      while (q.length > 0) {
-        const cur = q.shift()!;
-        compIds.push(cur);
-        for (const nb of adj.get(cur) ?? []) {
-          if (!visited.has(nb)) {
-            visited.add(nb);
-            q.push(nb);
-          }
-        }
-      }
-
-      compIds.sort((a, b) => (adj.get(a)?.size ?? 0) - (adj.get(b)?.size ?? 0));
-      const ordered: string[] = [];
-      const used = new Set<string>();
-      const walk = (id: string) => {
-        if (used.has(id)) return;
-        used.add(id);
-        ordered.push(id);
-        const nbs = [...(adj.get(id) ?? [])].sort(
-          (a, b) => (adj.get(b)?.size ?? 0) - (adj.get(a)?.size ?? 0),
-        );
-        for (const nb of nbs) walk(nb);
-      };
-      walk(compIds[0]);
-
-      const compSet = new Set(ordered);
-      const bridges = crossNodes.filter((cn) => cn.facets.some((fid) => compSet.has(fid)));
-      const domains = ordered
-        .map((id) => domainDataMap.get(id))
-        .filter((d): d is DomainExclusiveData => Boolean(d));
-
-      connectedClusters.push({ domains, bridges });
+    if (hoveredDomainId) {
+      peerDomainIds.add(hoveredDomainId);
     }
-
-    connectedClusters.sort((a, b) => b.domains.length - a.domains.length);
-    standalone.sort((a, b) => b.totalCount - a.totalCount);
-    return { connectedClusters, standalone };
-  }, [graph.facets, crossNodes, domainDataMap]);
-
-  // 桥节点落在所属领域卡片的纵向重心，再沿中线避让排开。
-  const updateBridgeLayout = useCallback(() => {
-    const next = new Map<string, number>();
-    for (const cluster of clusters.connectedClusters) {
-      const body = clusterBodyRefs.current.get(clusterKeyOf(cluster));
-      if (!body) continue;
-      const bodyTop = body.getBoundingClientRect().top;
-      const items = cluster.bridges.map((bridge) => {
-        const centers: number[] = [];
-        for (const facetId of bridge.facets) {
-          const el = domainRefs.current.get(facetId);
-          if (!el) continue;
-          const rect = el.getBoundingClientRect();
-          centers.push(rect.top + rect.height / 2 - bodyTop);
-        }
-        const target = centers.length > 0
-          ? centers.reduce((sum, y) => sum + y, 0) / centers.length
-          : 0;
-        const height = nodeRefs.current.get(bridge.id)?.offsetHeight ?? 40;
-        return { id: bridge.id, target, height };
-      }).sort((a, b) => a.target - b.target || a.id.localeCompare(b.id));
-
-      let cursor = 0;
-      for (const item of items) {
-        const top = Math.max(cursor, Math.round(item.target - item.height / 2), 0);
-        next.set(item.id, top);
-        cursor = top + item.height + 6;
-      }
+    if (activeDomainId) {
+      peerDomainIds.add(activeDomainId);
     }
-    // 命令式写入 slot top：不经过 React 状态，消灭测量→渲染乒乓
-    let changed = false;
-    for (const [id, top] of next) {
-      const el = slotTopRefs.current.get(id);
-      if (el && Math.abs((parseFloat(el.style.top) || 0) - top) >= 1) {
-        el.style.top = `${top}px`;
-        changed = true;
-      }
-    }
-    if (changed) setBridgeTopsVersion((v) => v + 1);
-  }, [clusters.connectedClusters]);
+    return { peerIds, peerDomainIds };
+  }, [activeFocusId, hoveredDomainId, activeDomainId, scene]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // 焦点（悬停优先，其次选中）：只读 ref，不驱动渲染；高亮走 class/样式直涂
-  const focusRef = useRef<string | null>(null);
-  const getFocusId = () => hoverRef.current ?? selectedNodeId;
-
-  // 跨领域「节点→节点」真实连线（非管辖者之间的跨领域边）
-  const crossNodeEdges = useMemo(() => {
-    return substrate.connections.filter((c) => {
-      if (governorIds.has(c.sourceBlockId) || governorIds.has(c.targetBlockId)) return false;
-      const srcFacet = nodeById.get(c.sourceBlockId)?.facets[0];
-      const dstFacet = nodeById.get(c.targetBlockId)?.facets[0];
-      const srcCross = crossIdSet.has(c.sourceBlockId);
-      const dstCross = crossIdSet.has(c.targetBlockId);
-      return srcFacet !== dstFacet || srcCross || dstCross;
-    });
-  }, [substrate.connections, governorIds, nodeById, crossIdSet]);
-
-  // 邻接表：交叉块的跨领域同伴（悬停高亮用）
-  const peerAdj = useMemo(() => {
-    const adj = new Map<string, Set<string>>();
-    for (const c of crossNodeEdges) {
-      if (!adj.has(c.sourceBlockId)) adj.set(c.sourceBlockId, new Set());
-      if (!adj.has(c.targetBlockId)) adj.set(c.targetBlockId, new Set());
-      adj.get(c.sourceBlockId)!.add(c.targetBlockId);
-      adj.get(c.targetBlockId)!.add(c.sourceBlockId);
-    }
-    return adj;
-  }, [crossNodeEdges]);
-
-  useEffect(() => {
-    peerAdjRef.current = peerAdj;
-  }, [peerAdj]);
-
-  // 焦点涂装：领域卡/桥节点/同伴芯片/连线 全部 class+样式直涂，不触发渲染
-  const paintFocus = useCallback(() => {
-    const focusId = hoverRef.current ?? selectedNodeId;
-    const hasFocus = focusId != null;
-    const focusFacets = hasFocus ? (nodeById.get(focusId!)?.facets ?? []) : [];
-
-    domainRefs.current.forEach((el, id) => {
-      const hl = hasFocus && focusFacets.includes(id);
-      el.classList.toggle('is-highlighted', hl);
-      el.classList.toggle('is-dimmed', hasFocus && !hl);
-    });
-
-    nodeRefs.current.forEach((el, id) => {
-      if (crossIdSet.has(id)) {
-        el.classList.toggle('is-selected', focusId === id);
-        el.classList.toggle('is-dimmed', hasFocus && focusId !== id);
-        return;
-      }
-      const peers = hasFocus ? peerAdjRef.current.get(focusId!) : null;
-      el.classList.toggle('is-selected', Boolean(peers?.has(id)));
-      el.classList.toggle('is-dimmed', hasFocus && !(peers?.has(id) ?? false) && id !== focusId);
-    });
-
-    edgeGroupRefs.current.forEach((g, id) => {
-      const e = edgesRef.current.find((x) => x.id === id);
-      if (!e) return;
-      const active = hasFocus && (e.srcId === focusId || (e.kind === 'bridge' && e.dstId === focusId));
-      const searchDim = normalizedQuery
-        && !(nodeById.get(e.srcId)?.label ?? '').toLowerCase().includes(normalizedQuery)
-        && !(e.kind === 'bridge' ? '' : (nodeById.get(e.dstId)?.label ?? '')).toLowerCase().includes(normalizedQuery);
-      g.classList.toggle('is-active', active);
-      g.classList.toggle('is-dimmed', (hasFocus && !active) || Boolean(searchDim));
-    });
-  }, [selectedNodeId, crossIdSet, nodeById, normalizedQuery]);
-
-  const handleSelectNode = useCallback(
-    (n: GalaxyNode) => {
-      setSelectedNodeId(n.id);
-      const facetNames = n.facets.map((f) => facetById.get(f)?.label ?? f);
-      // openCard 已同时设置全局知识节点；这里不再调用会取消局部选中的方法。
-      if (n.nodeId && nodePool[n.nodeId]) {
-        openCard(n.nodeId);
-        addNotification(`已选中「${n.label}」，右侧解释卡可查看详情`, 'info');
-      } else {
-        addNotification(`概念「${n.label}」（${facetNames.join(' × ')}）`, 'info');
-      }
-    },
-    [facetById, nodePool, openCard, addNotification],
-  );
-
-  // 读取元素相对于 boardRef 的本地布局坐标（不受 3D 透视旋转偏移影响）
-  const getLocalRect = useCallback((el: HTMLElement, root: HTMLElement) => {
-    let left = 0;
-    let top = 0;
-    let cur: HTMLElement | null = el;
-    while (cur && cur !== root) {
-      left += cur.offsetLeft;
-      top += cur.offsetTop;
-      cur = cur.offsetParent as HTMLElement | null;
-    }
-    return {
-      left,
-      top,
-      width: el.offsetWidth,
-      height: el.offsetHeight,
-      right: left + el.offsetWidth,
-      bottom: top + el.offsetHeight,
+  const flyToWorldPos = useCallback((pos: Vec3, targetZoom = 1.48) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    velRef.current = { vyaw: 0, vpitch: 0 };
+    const nextYaw = Math.atan2(-pos.x, -pos.z || 1) * 0.35 + camRef.current.yaw * 0.65;
+    const probeCam: Camera3D = {
+      ...camRef.current,
+      yaw: nextYaw,
+      pitch: Math.max(0.18, Math.min(0.65, camRef.current.pitch)),
+      zoom: targetZoom,
+      panX: 0,
+      panY: 0,
     };
+    const p = projectPoint3D(pos, probeCam, stage.clientWidth, stage.clientHeight);
+    if (p.visible) {
+      probeCam.panX = stage.clientWidth * 0.54 - p.sx;
+      probeCam.panY = stage.clientHeight * 0.5 - p.sy;
+    }
+    targetCamRef.current = probeCam;
   }, []);
 
-  // 计算节点级连线（概念→概念精确直连 + 跨界桥梁→所属领域连线）
-  const recomputeBridges = useCallback(() => {
-    const board = boardRef.current;
-    if (!board) return;
-    const next: BridgeEdge[] = [];
-
-    const connectRects = (
-      a: ReturnType<typeof getLocalRect>,
-      b: ReturnType<typeof getLocalRect>,
-    ) => {
-      const aLeft = a.right + 16 < b.left;
-      const bLeft = b.right + 16 < a.left;
-      if (aLeft || bLeft) {
-        const l = aLeft ? a : b;
-        const r = aLeft ? b : a;
-        const x1 = l.right;
-        const y1 = l.top + l.height / 2;
-        const x2 = r.left;
-        const y2 = r.top + r.height / 2;
-        const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
-        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  const handleSelectNode = useCallback(
+    (id: string, flyTo = false) => {
+      const c = scene.conceptMap.get(id);
+      if (!c) return;
+      setSelectedNodeId(id);
+      if (flyTo) {
+        setAutoRotate(false);
+        flyToWorldPos(c.pos, 1.56);
       }
-      const topR = a.top <= b.top ? a : b;
-      const botR = a.top <= b.top ? b : a;
-      const x1 = topR.left + topR.width / 2;
-      const y1 = topR.bottom;
-      const x2 = botR.left + botR.width / 2;
-      const y2 = botR.top;
-      const dy = Math.max(18, Math.abs(y2 - y1) * 0.45);
-      return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
-    };
-
-    // 1) 精确「节点 → 节点」跨领域连线（如 class→类、def→方法、元类→type、类→object）
-    // 中性几何：焦点/搜索高亮全部改命令式涂装（paintFocus），几何不依赖交互状态
-    for (const c of crossNodeEdges) {
-      const elA = nodeRefs.current.get(c.sourceBlockId);
-      const elB = nodeRefs.current.get(c.targetBlockId);
-      if (!elA || !elB) continue;
-      const rA = getLocalRect(elA, board);
-      const rB = getLocalRect(elB, board);
-
-      next.push({
-        id: `n2n-${c.id}`,
-        srcId: c.sourceBlockId,
-        dstId: c.targetBlockId,
-        d: connectRects(rA, rB),
-        color: '#7dd3fc',
-        label: c.label,
-        active: false,
-        dimmed: false,
-        kind: 'node',
-      });
-    }
-
-    // 2) 跨界桥梁 → 所属领域锚点
-    for (const cn of crossNodes) {
-      const bEl = nodeRefs.current.get(cn.id);
-      if (!bEl) continue;
-      const br = getLocalRect(bEl, board);
-
-      for (const fid of cn.facets) {
-        const dEl = domainRefs.current.get(fid);
-        if (!dEl) continue;
-        const dr = getLocalRect(dEl, board);
-        const color = facetById.get(fid)?.color ?? '#f59e0b';
-
-        const x1 = br.left + br.width / 2;
-        const y1 = br.bottom;
-        const x2 = dr.left + dr.width / 2;
-        const y2 = dr.top - 2;
-        const dy = Math.max(18, Math.abs(y2 - y1) * 0.45);
-        const d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
-
-        next.push({
-          id: `edge-${cn.id}-${fid}`,
-          srcId: cn.id,
-          dstId: fid,
-          d,
-          color,
-          active: false,
-          dimmed: false,
-          kind: 'bridge',
-          anchor: { x: x2, y: y2 },
-        });
+      const facetNames = c.node.facets.map((f) => facetById.get(f)?.label ?? f);
+      if (c.node.nodeId && nodePool[c.node.nodeId]) {
+        setSelectedNodeOnly(c.node.nodeId);
+        openCard(c.node.nodeId);
+        addNotification(`已选中「${c.node.label}」，右侧解释卡可查看详情`, 'info');
+      } else {
+        addNotification(`概念「${c.node.label}」（${facetNames.join(' × ')}）`, 'info');
       }
-    }
-    // 写入 ref；仅当边 id 清单变化才 setState（增删 path 元素），几何只更新 d 属性
-    const sig = next.map((e) => e.id).join('|');
-    edgesRef.current = next;
-    if (sig !== edgeSigRef.current) {
-      edgeSigRef.current = sig;
-      setBridgeEdges(next);
+    },
+    [scene.conceptMap, facetById, nodePool, setSelectedNodeOnly, openCard, addNotification, flyToWorldPos],
+  );
+
+  const setViewPreset = useCallback((preset: 'iso' | 'top' | 'front') => {
+    velRef.current = { vyaw: 0, vpitch: 0 };
+    setActiveDomainId(null);
+    if (preset === 'iso') {
+      targetCamRef.current = { ...DEFAULT_CAMERA };
+    } else if (preset === 'top') {
+      targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 1.38, zoom: 0.76, panX: 0, panY: 0 };
     } else {
-      for (const e of next) {
-        const g = edgeGroupRefs.current.get(e.id);
-        if (!g) continue;
-        const paths = g.querySelectorAll('path');
-        if (paths[0]) paths[0].setAttribute('d', e.d);
-        if (paths[1]) paths[1].setAttribute('d', e.d);
+      targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 0.08, zoom: 0.85, panX: 0, panY: 0 };
+    }
+  }, []);
+
+  const focusDomain = useCallback(
+    (facetId: string) => {
+      const d = scene.domainMap.get(facetId);
+      if (!d) return;
+      setActiveDomainId((prev) => {
+        if (prev === facetId) {
+          targetCamRef.current = { ...DEFAULT_CAMERA };
+          return null;
+        }
+        setAutoRotate(false);
+        flyToWorldPos(d.pos, d.isHub ? 1.38 : 1.48);
+        return facetId;
+      });
+    },
+    [scene.domainMap, flyToWorldPos],
+  );
+
+  // 60fps 3D 渲染循环：Canvas 立体模型 + 同步 DOM 3D 投影标签
+  useEffect(() => {
+    let rafId = 0;
+    let startTime = performance.now();
+
+    const renderFrame = (now: number) => {
+      const t = (now - startTime) * 0.001;
+      const stage = stageRef.current;
+      const canvas = canvasRef.current;
+      if (!stage || !canvas) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+
+      const width = stage.clientWidth || 1200;
+      const height = stage.clientHeight || 720;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+
+      // 更新相机平滑飞跃插值、惯性与自动旋转
+      const cam = camRef.current;
+      const targetCam = targetCamRef.current;
+      if (!dragRef.current.active && targetCam) {
+        const lerp = 0.14;
+        cam.yaw += (targetCam.yaw - cam.yaw) * lerp;
+        cam.pitch += (targetCam.pitch - cam.pitch) * lerp;
+        cam.zoom += (targetCam.zoom - cam.zoom) * lerp;
+        cam.panX += (targetCam.panX - cam.panX) * lerp;
+        cam.panY += (targetCam.panY - cam.panY) * lerp;
+        const done =
+          Math.abs(targetCam.yaw - cam.yaw) < 0.002 &&
+          Math.abs(targetCam.pitch - cam.pitch) < 0.002 &&
+          Math.abs(targetCam.zoom - cam.zoom) < 0.003 &&
+          Math.abs(targetCam.panX - cam.panX) < 0.5 &&
+          Math.abs(targetCam.panY - cam.panY) < 0.5;
+        if (done) {
+          camRef.current = { ...targetCam };
+          targetCamRef.current = null;
+        }
+      } else if (!dragRef.current.active) {
+        if (Math.abs(velRef.current.vyaw) > 0.0001 || Math.abs(velRef.current.vpitch) > 0.0001) {
+          cam.yaw += velRef.current.vyaw;
+          cam.pitch = Math.max(-1.42, Math.min(1.42, cam.pitch + velRef.current.vpitch));
+          velRef.current.vyaw *= 0.91;
+          velRef.current.vpitch *= 0.91;
+        } else if (autoRotate && !hoveredNodeId && !hoveredDomainId && !activeDomainId) {
+          cam.yaw += 0.00075;
+        }
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // 0) 视差深空星云光晕（随相机旋转产生 3D 包裹纵深感）
+      const nebShiftX = Math.sin(cam.yaw) * 140;
+      const nebShiftY = Math.sin(cam.pitch) * 80;
+      const neb1 = ctx.createRadialGradient(
+        width * 0.28 - nebShiftX,
+        height * 0.34 - nebShiftY,
+        20,
+        width * 0.28 - nebShiftX,
+        height * 0.34 - nebShiftY,
+        width * 0.42,
+      );
+      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = neb1;
+      ctx.fillRect(0, 0, width, height);
+
+      const neb2 = ctx.createRadialGradient(
+        width * 0.74 + nebShiftX * 0.8,
+        height * 0.68 + nebShiftY * 0.8,
+        20,
+        width * 0.74 + nebShiftX * 0.8,
+        height * 0.68 + nebShiftY * 0.8,
+        width * 0.38,
+      );
+      neb2.addColorStop(0, 'rgba(245, 158, 11, 0.065)');
+      neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = neb2;
+      ctx.fillRect(0, 0, width, height);
+
+      // 1) 深空 3D 粒子星空（带轻微呼吸闪烁）
+      for (let si = 0; si < scene.stars.length; si += 1) {
+        const s = scene.stars[si];
+        const p = projectPoint3D(s.pos, cam, width, height);
+        if (!p.visible || p.sx < -10 || p.sx > width + 10 || p.sy < -10 || p.sy > height + 10) {
+          continue;
+        }
+        const twinkle = 0.75 + 0.25 * Math.sin(t * 1.4 + si * 0.7);
+        ctx.fillStyle = `rgba(186, 230, 253, ${(s.alpha * twinkle).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, Math.max(0.55, s.size * p.scale), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2) 3D 赤道全息星盘刻度 + 微弱旋转雷达扫描扇区
+      const gridY = 175;
+      const sweepBase = t * 0.28;
+      const sweepOrigin = projectPoint3D({ x: 0, y: gridY, z: 0 }, cam, width, height);
+      if (sweepOrigin.visible) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sweepOrigin.sx, sweepOrigin.sy);
+        for (let si = 0; si <= 14; si += 1) {
+          const sa = sweepBase + (si / 14) * 0.55;
+          const sp = projectPoint3D(
+            { x: Math.cos(sa) * 600, y: gridY, z: Math.sin(sa) * 600 },
+            cam,
+            width,
+            height,
+          );
+          if (sp.visible) ctx.lineTo(sp.sx, sp.sy);
+        }
+        ctx.closePath();
+        const sweepGrad = ctx.createRadialGradient(
+          sweepOrigin.sx,
+          sweepOrigin.sy,
+          10,
+          sweepOrigin.sx,
+          sweepOrigin.sy,
+          480 * sweepOrigin.scale,
+        );
+        sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+        sweepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = sweepGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.lineWidth = 1;
+      for (const r of [265, 535, 680]) {
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 72; i += 1) {
+          const a = (i / 72) * Math.PI * 2;
+          const p = projectPoint3D(
+            { x: Math.cos(a) * r, y: gridY, z: Math.sin(a) * r },
+            cam,
+            width,
+            height,
+          );
+          if (!p.visible) continue;
+          if (!started) {
+            ctx.moveTo(p.sx, p.sy);
+            started = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        }
+        ctx.strokeStyle =
+          r === 265
+            ? 'rgba(56, 189, 248, 0.22)'
+            : r === 535
+              ? 'rgba(148, 163, 184, 0.14)'
+              : 'rgba(148, 163, 184, 0.07)';
+        ctx.stroke();
+      }
+      for (let i = 0; i < 12; i += 1) {
+        const a = (i / 12) * Math.PI * 2;
+        const p0 = projectPoint3D({ x: Math.cos(a) * 180, y: gridY, z: Math.sin(a) * 180 }, cam, width, height);
+        const p1 = projectPoint3D(
+          { x: Math.cos(a) * 680, y: gridY, z: Math.sin(a) * 680 },
+          cam,
+          width,
+          height,
+        );
+        if (p0.visible && p1.visible) {
+          ctx.beginPath();
+          ctx.moveTo(p0.sx, p0.sy);
+          ctx.lineTo(p1.sx, p1.sy);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
+          ctx.stroke();
+        }
+      }
+
+      // 预计算所有领域和概念的 3D 投影
+      const domainProj = new Map<string, ReturnType<typeof projectPoint3D>>();
+      for (const d of scene.domains) {
+        domainProj.set(d.facet.id, projectPoint3D(d.pos, cam, width, height));
+      }
+      const conceptProj = new Map<string, ReturnType<typeof projectPoint3D>>();
+      for (const c of scene.concepts) {
+        conceptProj.set(c.node.id, projectPoint3D(c.pos, cam, width, height));
+      }
+
+      const hasFocus = Boolean(activeFocusId || hoveredDomainId || activeDomainId);
+
+      // 2.5) 赤道网格全息高度基准线 + 足迹光环（建立真实三维高度纵深感）
+      for (const d of scene.domains) {
+        const pCenter = domainProj.get(d.facet.id);
+        const pFoot = projectPoint3D({ x: d.pos.x, y: gridY, z: d.pos.z }, cam, width, height);
+        if (!pCenter?.visible || !pFoot.visible) continue;
+        const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
+        const pinAlpha = hasFocus ? (isDomHighlight ? 0.45 : 0.06) : d.isHub ? 0.24 : 0.16;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([2, 3]);
+        ctx.moveTo(pCenter.sx, pCenter.sy);
+        ctx.lineTo(pFoot.sx, pFoot.sy);
+        ctx.strokeStyle = hexA(d.facet.color, pinAlpha);
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        const footRx = Math.max(5, 11 * pFoot.scale);
+        ctx.beginPath();
+        ctx.ellipse(pFoot.sx, pFoot.sy, footRx, footRx * 0.42, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = hexA(d.facet.color, pinAlpha * 1.4);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3) 3D 空间连线（按中点深度排序）
+      const drawEdges: Array<{
+        depth: number;
+        edge: (typeof scene.edges)[number];
+        pA: ReturnType<typeof projectPoint3D>;
+        pB: ReturnType<typeof projectPoint3D>;
+        vA: Vec3;
+        vB: Vec3;
+      }> = [];
+
+      for (const e of scene.edges) {
+        const vA = scene.conceptMap.get(e.srcId)?.pos ?? scene.domainMap.get(e.srcId)?.pos;
+        const vB = scene.conceptMap.get(e.dstId)?.pos ?? scene.domainMap.get(e.dstId)?.pos;
+        const pA = conceptProj.get(e.srcId) ?? domainProj.get(e.srcId);
+        const pB = conceptProj.get(e.dstId) ?? domainProj.get(e.dstId);
+        if (!vA || !vB || !pA || !pB || !pA.visible || !pB.visible) continue;
+        drawEdges.push({ depth: (pA.depth + pB.depth) * 0.5, edge: e, pA, pB, vA, vB });
+      }
+      drawEdges.sort((a, b) => b.depth - a.depth);
+
+      for (const item of drawEdges) {
+        const { edge, pA, pB, vA, vB } = item;
+        const focusDomId = hoveredDomainId ?? activeDomainId;
+        const isRelated =
+          focusContext.peerIds.has(edge.srcId) && focusContext.peerIds.has(edge.dstId);
+        const isDomainFocus =
+          focusDomId &&
+          (edge.srcId === focusDomId ||
+            edge.dstId === focusDomId ||
+            scene.conceptMap.get(edge.srcId)?.facetId === focusDomId ||
+            scene.conceptMap.get(edge.dstId)?.facetId === focusDomId);
+
+        if (edge.kind === 'pillar-child') {
+          // 默认全景不绘制繁杂内部连线，聚焦或悬停领域/节点时再点亮，拒绝视觉嘈杂
+          if (!isRelated && !isDomainFocus) continue;
+          ctx.beginPath();
+          ctx.moveTo(pA.sx, pA.sy);
+          ctx.lineTo(pB.sx, pB.sy);
+          ctx.strokeStyle = hexA(edge.color, 0.56);
+          ctx.lineWidth = Math.max(0.8, 1.2 * ((pA.scale + pB.scale) * 0.5));
+          ctx.stroke();
+          continue;
+        }
+
+        // 3D 空间拱形弧线中点
+        const dist3d = Math.hypot(vB.x - vA.x, vB.y - vA.y, vB.z - vA.z);
+        const mid3d: Vec3 = {
+          x: (vA.x + vB.x) * 0.5,
+          y: (vA.y + vB.y) * 0.5 - Math.min(82, dist3d * 0.16),
+          z: (vA.z + vB.z) * 0.5,
+        };
+        const pMid = projectPoint3D(mid3d, cam, width, height);
+        if (!pMid.visible) continue;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pA.sx, pA.sy);
+        ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
+
+        if (edge.kind === 'cross-node') {
+          const active = Boolean(isRelated || isDomainFocus);
+          const alpha = hasFocus ? (active ? 0.94 : 0.05) : 0.42;
+
+          if (active) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = 6 * Math.max(0.65, pMid.scale);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.setLineDash(active ? [7, 3] : [4, 5]);
+          ctx.lineDashOffset = -t * 20;
+          ctx.strokeStyle = active ? `rgba(56, 189, 248, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
+          ctx.lineWidth = (active ? 2.2 : 1.1) * Math.max(0.65, pMid.scale);
+          ctx.stroke();
+
+          // 极简单点光粒（聚焦时配柔和尾迹）
+          if (!hasFocus || active) {
+            ctx.setLineDash([]);
+            const baseU = (t * 0.3 + (edge.srcId.length % 7) * 0.14) % 1;
+            const steps = active ? 3 : 0;
+            for (let tail = steps; tail >= 0; tail -= 1) {
+              const u = Math.max(0, baseU - tail * 0.02);
+              const omt = 1 - u;
+              const px = omt * omt * pA.sx + 2 * omt * u * pMid.sx + u * u * pB.sx;
+              const py = omt * omt * pA.sy + 2 * omt * u * pMid.sy + u * u * pB.sy;
+              const tAlpha = tail === 0 ? (active ? 0.96 : 0.72) : 0.4 - tail * 0.1;
+              const tRad = (tail === 0 ? (active ? 2.4 : 1.7) : 1.5 - tail * 0.3) * Math.max(0.65, pMid.scale);
+              ctx.fillStyle = `rgba(224, 242, 254, ${tAlpha})`;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(0.8, tRad), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          if (isRelated && edge.label) {
+            const mx = 0.25 * pA.sx + 0.5 * pMid.sx + 0.25 * pB.sx;
+            const my = 0.25 * pA.sy + 0.5 * pMid.sy + 0.25 * pB.sy;
+            ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+            const tw = ctx.measureText(edge.label).width + 12;
+            ctx.fillStyle = 'rgba(7, 13, 28, 0.92)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(mx - tw * 0.5, my - 9.5, tw, 19, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(edge.label, mx, my + 0.5);
+          }
+        } else {
+          // bridge-domain：静止态保持低噪克制透明度，聚焦时亮起
+          const active = Boolean(isRelated || isDomainFocus);
+          const alpha = hasFocus ? (active ? 0.85 : 0.04) : 0.22;
+          ctx.strokeStyle = hexA(edge.color, alpha);
+          ctx.lineWidth = (active ? 2.0 : 1.0) * Math.max(0.6, pMid.scale);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4) 画家算法汇总绘制 3D 实体：领域球体+倾斜轨道环 + 概念微球 + 八面体桥梁晶体
+      type Renderable3D =
+        | { kind: 'domain'; depth: number; d: (typeof scene.domains)[number]; p: ReturnType<typeof projectPoint3D> }
+        | { kind: 'concept'; depth: number; c: (typeof scene.concepts)[number]; p: ReturnType<typeof projectPoint3D> };
+
+      const renderables: Renderable3D[] = [];
+      for (const d of scene.domains) {
+        const p = domainProj.get(d.facet.id);
+        if (p?.visible) renderables.push({ kind: 'domain', depth: p.depth, d, p });
+      }
+      for (const c of scene.concepts) {
+        const p = conceptProj.get(c.node.id);
+        if (p?.visible) renderables.push({ kind: 'concept', depth: p.depth, c, p });
+      }
+      renderables.sort((a, b) => b.depth - a.depth);
+
+      for (const item of renderables) {
+        if (item.kind === 'domain') {
+          const { d, p } = item;
+          const r = d.radius * p.scale;
+          const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
+          const domAlpha = hasFocus ? (isDomHighlight ? 1 : 0.25) : 1;
+
+          // 3D 倾斜双层轨道环（按前后深度拆分，实现真实球体前后遮挡）
+          const ringPts = sampleOrbitRing3D(d.pos, d.orbitRadius, d.tiltX, d.tiltZ, 48);
+          const ringProj = ringPts.map((rp) => projectPoint3D(rp, cam, width, height));
+          const innerRingPts = d.isHub
+            ? []
+            : sampleOrbitRing3D(d.pos, d.orbitRadius * 0.68, d.tiltX, d.tiltZ, 36);
+          const innerRingProj = innerRingPts.map((rp) => projectPoint3D(rp, cam, width, height));
+
+          const drawRingHalf = (
+            pts: ReturnType<typeof projectPoint3D>[],
+            wantFront: boolean,
+            alphaScale: number,
+            lw: number,
+          ) => {
+            ctx.save();
+            ctx.lineWidth = lw;
+            for (let i = 0; i < pts.length; i += 1) {
+              const rp0 = pts[i];
+              const rp1 = pts[(i + 1) % pts.length];
+              if (!rp0.visible || !rp1.visible) continue;
+              const front = rp0.depth < p.depth;
+              if (front !== wantFront) continue;
+              ctx.beginPath();
+              ctx.moveTo(rp0.sx, rp0.sy);
+              ctx.lineTo(rp1.sx, rp1.sy);
+              ctx.strokeStyle = hexA(d.facet.color, (front ? 0.42 : 0.14) * alphaScale * domAlpha);
+              ctx.stroke();
+            }
+            ctx.restore();
+          };
+
+          // 后半环（位于球体背后）
+          drawRingHalf(ringProj, false, 1, Math.max(0.85, 1.2 * p.scale));
+          if (innerRingProj.length > 0) {
+            drawRingHalf(innerRingProj, false, 0.65, Math.max(0.65, 0.85 * p.scale));
+          }
+
+          // 3D 体积星云光晕 + 双形态核心（星门棱镜灯塔 vs 陀螺仪行星太阳）
+          ctx.save();
+          ctx.globalAlpha = domAlpha;
+          const nebulaR = r * (d.isHub ? 3.1 : 4.1);
+          const glow = ctx.createRadialGradient(p.sx, p.sy, r * 0.25, p.sx, p.sy, nebulaR);
+          glow.addColorStop(0, hexA(d.facet.color, isDomHighlight ? 0.56 : 0.34));
+          glow.addColorStop(0.45, hexA(d.facet.color, isDomHighlight ? 0.22 : 0.1));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, nebulaR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const sphereR = Math.max(4, r);
+          if (d.archetype === 'beacon') {
+            // 星门灯塔：旋转 3D 双锥晶体（主色调着色）
+            const beaconFaces = computeOctahedronFaces(
+              d.pos,
+              d.radius * 1.15,
+              -t * 0.6 + d.rankScore,
+              cam,
+              width,
+              height,
+            );
+            for (const bf of beaconFaces) {
+              ctx.beginPath();
+              ctx.moveTo(bf.pts[0].sx, bf.pts[0].sy);
+              ctx.lineTo(bf.pts[1].sx, bf.pts[1].sy);
+              ctx.lineTo(bf.pts[2].sx, bf.pts[2].sy);
+              ctx.closePath();
+              ctx.fillStyle = hexA(d.facet.color, 0.35 + bf.shade * 0.58);
+              ctx.fill();
+              ctx.strokeStyle = hexA('#ffffff', 0.45);
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+            ctx.strokeStyle = hexA(d.facet.color, 0.85);
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, Math.max(7, sphereR * 1.55), 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            const sphereGrad = ctx.createRadialGradient(
+              p.sx - sphereR * 0.36,
+              p.sy - sphereR * 0.36,
+              sphereR * 0.08,
+              p.sx,
+              p.sy,
+              sphereR,
+            );
+            sphereGrad.addColorStop(0, '#ffffff');
+            sphereGrad.addColorStop(0.22, d.facet.color);
+            sphereGrad.addColorStop(0.75, hexA(d.facet.color, 0.58));
+            sphereGrad.addColorStop(1, '#030712');
+            ctx.fillStyle = sphereGrad;
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, sphereR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 菲涅尔大气边缘轮廓光 + 精密星象仪表刻度弧
+            ctx.strokeStyle = hexA(d.facet.color, isDomHighlight ? 0.9 : 0.52);
+            ctx.lineWidth = Math.max(0.9, 1.25 * p.scale);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, sphereR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (d.archetype === 'constellation') {
+              // 垂直正交进动陀螺仪光环
+              const gymPts = sampleOrbitRing3D(
+                d.pos,
+                sphereR * 1.65 / Math.max(0.4, p.scale),
+                d.tiltX + Math.PI * 0.48,
+                d.tiltZ + t * 0.2,
+                32,
+              );
+              ctx.save();
+              ctx.beginPath();
+              let gStarted = false;
+              for (const gp of gymPts) {
+                const projG = projectPoint3D(gp, cam, width, height);
+                if (!projG.visible) continue;
+                if (!gStarted) {
+                  ctx.moveTo(projG.sx, projG.sy);
+                  gStarted = true;
+                } else {
+                  ctx.lineTo(projG.sx, projG.sy);
+                }
+              }
+              ctx.closePath();
+              ctx.strokeStyle = hexA(d.facet.color, isDomHighlight ? 0.55 : 0.24);
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const dialR = sphereR * 1.48;
+            const dialRot = t * 0.28 + d.rankScore * 0.1;
+            ctx.save();
+            ctx.strokeStyle = hexA(d.facet.color, isDomHighlight ? 0.65 : 0.28);
+            ctx.lineWidth = 0.9;
+            ctx.setLineDash([4, 5]);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, dialR, dialRot, dialRot + Math.PI * 1.35);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // 前半环（掠过球体前方）
+          drawRingHalf(ringProj, true, 1, Math.max(0.85, 1.25 * p.scale));
+          if (innerRingProj.length > 0) {
+            drawRingHalf(innerRingProj, true, 0.65, Math.max(0.65, 0.85 * p.scale));
+          }
+        } else {
+          // 节点用字表示：画布仅在聚焦或桥梁节点处绘制柔和光晕与呼吸脉冲环，不画遮挡文字的实心球
+          const { c, p } = item;
+          const isMatch = !normalizedQuery || c.node.label.toLowerCase().includes(normalizedQuery);
+          const isFocus = focusContext.peerIds.has(c.node.id);
+          const nodeAlpha =
+            (!isMatch ? 0.16 : 1) * (hasFocus ? (isFocus ? 1 : 0.22) : 1);
+
+          if (c.isBridge || isFocus) {
+            ctx.save();
+            ctx.globalAlpha = nodeAlpha;
+            const haloR = (c.isBridge ? 20 : 18) * p.scale;
+            const glowCol = c.isBridge ? '#fbbf24' : c.hasCrossEdge ? '#38bdf8' : c.color;
+            const gemGlow = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, haloR);
+            gemGlow.addColorStop(0, hexA(glowCol, isFocus ? 0.42 : 0.18));
+            gemGlow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gemGlow;
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (isFocus) {
+              const pulse = (t * 1.5) % 1;
+              ctx.strokeStyle = hexA(glowCol, (1 - pulse) * 0.8);
+              ctx.lineWidth = 1.35;
+              ctx.beginPath();
+              ctx.arc(p.sx, p.sy, (10 + pulse * 18) * p.scale, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      ctx.restore();
+
+      // 5) 节点直接以文字居中锚定在各自精确 3D 坐标上（零跳动、零引线、连线直达文字中心）
+      for (const d of scene.domains) {
+        const el = domainLabelRefs.current.get(d.facet.id);
+        const p = domainProj.get(d.facet.id);
+        if (!el || !p) continue;
+        if (!p.visible || p.sx < -120 || p.sx > width + 120 || p.sy < -80 || p.sy > height + 80) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+        const s = Math.max(0.94, Math.min(1.18, p.scale * 1.04));
+        const depthOpacity = Math.max(0.92, Math.min(1, 1.52 - p.depth / 2600));
+        const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
+        const finalOpacity = hasFocus ? (isDomHighlight ? 1 : activeDomainId ? 0.14 : 0.22) : depthOpacity;
+        el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        el.style.zIndex = String(Math.max(1, Math.round(2400 - p.depth)));
+        el.style.opacity = String(finalOpacity.toFixed(3));
+        el.style.pointerEvents = 'auto';
+      }
+
+      for (const c of scene.concepts) {
+        const el = conceptLabelRefs.current.get(c.node.id);
+        const p = conceptProj.get(c.node.id);
+        if (!el || !p) continue;
+        const isMatch = !normalizedQuery || c.node.label.toLowerCase().includes(normalizedQuery);
+        const isInHoverDomain = Boolean(
+          hoveredDomainId &&
+            (c.facetId === hoveredDomainId || c.node.facets.includes(hoveredDomainId)),
+        );
+        const isInActiveDomain = Boolean(
+          activeDomainId &&
+            (c.facetId === activeDomainId || c.node.facets.includes(activeDomainId)),
+        );
+        const isFocus = focusContext.peerIds.has(c.node.id) || isInActiveDomain || isInHoverDomain;
+        const shouldShowInSmart =
+          c.isBridge ||
+          c.hasCrossEdge ||
+          isFocus ||
+          (Boolean(normalizedQuery) && isMatch) ||
+          cam.zoom >= 1.25;
+
+        const visible =
+          p.visible &&
+          (labelMode === 'all' || shouldShowInSmart) &&
+          p.sx > 12 &&
+          p.sx < width - 12 &&
+          p.sy > 14 &&
+          p.sy < height - 14;
+
+        if (!visible) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+
+        const s = Math.max(0.92, Math.min(1.14, p.scale * 0.98));
+        const depthOpacity = Math.max(0.9, Math.min(1, 1.5 - p.depth / 2500));
+        const finalOpacity =
+          (!isMatch ? 0.14 : depthOpacity) *
+          (hasFocus ? (isFocus ? 1 : activeDomainId && labelMode === 'smart' ? 0 : 0.18) : 1);
+
+        el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        el.style.zIndex = String(
+          Math.max(1, Math.round(2100 - p.depth + (c.isBridge ? 120 : 0) + (isFocus ? 350 : 0))),
+        );
+        el.style.opacity = String(finalOpacity.toFixed(3));
+        el.style.pointerEvents = finalOpacity > 0.15 ? 'auto' : 'none';
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(rafId);
+  }, [scene, autoRotate, labelMode, activeFocusId, hoveredDomainId, activeDomainId, focusContext, normalizedQuery]);
+
+  // 鼠标拖拽旋转/平移 + 滚轮缩放
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, aside')) return;
+    targetCamRef.current = null;
+    const isPan = e.button === 2 || e.button === 1 || e.shiftKey;
+    dragRef.current = {
+      active: true,
+      mode: isPan ? 'pan' : 'orbit',
+      lastX: e.clientX,
+      lastY: e.clientY,
+      moved: false,
+    };
+    velRef.current = { vyaw: 0, vpitch: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    const dx = e.clientX - drag.lastX;
+    const dy = e.clientY - drag.lastY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) drag.moved = true;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+
+    if (drag.mode === 'orbit') {
+      const dyaw = dx * 0.0065;
+      const dpitch = dy * 0.0055;
+      camRef.current.yaw += dyaw;
+      camRef.current.pitch = Math.max(-1.42, Math.min(1.42, camRef.current.pitch + dpitch));
+      velRef.current = { vyaw: dyaw * 0.75, vpitch: dpitch * 0.75 };
+    } else {
+      camRef.current.panX += dx;
+      camRef.current.panY += dy;
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current.active) {
+      dragRef.current.active = false;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
       }
     }
-  }, [crossNodeEdges, crossNodes, facetById, getLocalRect, nodeById, normalizedQuery]);
+  };
 
-  useLayoutEffect(() => {
-    updateBridgeLayout();
-  }, [updateBridgeLayout]);
-
-  useLayoutEffect(() => {
-    recomputeBridges();
-    paintFocus();
-  }, [recomputeBridges, clusters, bridgeTopsVersion, paintFocus]);
-
-  useEffect(() => {
-    const board = boardRef.current;
-    if (!board) return;
-    const onResize = () => {
-      requestAnimationFrame(() => {
-        updateBridgeLayout();
-        recomputeBridges();
-      });
-    };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(board);
-    window.addEventListener('resize', onResize);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', onResize);
-    };
-  }, [recomputeBridges, updateBridgeLayout]);
+  const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    targetCamRef.current = null;
+    const factor = e.deltaY > 0 ? 0.91 : 1.09;
+    camRef.current.zoom = Math.max(0.42, Math.min(2.8, camRef.current.zoom * factor));
+  };
 
   const toggleFullscreen = useCallback(() => {
     const wrap = wrapRef.current;
@@ -636,10 +912,6 @@ export default function GalaxyView() {
       wrap.requestFullscreen().catch(() => {});
     }
   }, []);
-
-  useEffect(() => {
-    paintFocus();
-  }, [selectedNodeId, normalizedQuery, paintFocus]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(document.fullscreenElement === wrapRef.current);
@@ -657,229 +929,47 @@ export default function GalaxyView() {
   }, []);
 
   const totalConcepts = graph.nodes.length - graph.facets.length;
+  const bridgeCount = scene.concepts.filter((c) => c.isBridge).length;
 
-  const renderExclusiveChip = (n: GalaxyNode) => {
-    const isMatch = !normalizedQuery || n.label.toLowerCase().includes(normalizedQuery);
-
-    const wideCls = n.label.length > 14 ? ' is-wide-3' : n.label.length > 7 ? ' is-wide-2' : '';
-
-    return (
-      <button
-        key={n.id}
-        type="button"
-        data-galaxy-node-id={n.id}
-        ref={(el) => {
-          if (el) nodeRefs.current.set(n.id, el);
-          else nodeRefs.current.delete(n.id);
-        }}
-        className={`galaxy-chip${wideCls}${!isMatch ? ' is-dimmed' : ''}`}
-        onMouseEnter={() => { hoverRef.current = n.id; paintFocus(); }}
-        onMouseLeave={() => { hoverRef.current = null; paintFocus(); }}
-        onClick={() => handleSelectNode(n)}
-      >
-        <span className="galaxy-chip-label">{n.label}</span>
-      </button>
-    );
-  };
-
-  const renderBridgeNode = (bn: GalaxyNode) => {
-    const isSelected = selectedNodeId === bn.id;
-    const isMatch = !normalizedQuery || bn.label.toLowerCase().includes(normalizedQuery);
-    return (
-      <button
-        key={bn.id}
-        type="button"
-        data-galaxy-node-id={bn.id}
-        ref={(el) => {
-          if (el) nodeRefs.current.set(bn.id, el);
-          else nodeRefs.current.delete(bn.id);
-        }}
-        className={`galaxy-bridge-node${isSelected ? ' is-selected' : ''}${!isMatch ? ' is-dimmed' : ''}`}
-        aria-pressed={isSelected}
-        onMouseEnter={() => { hoverRef.current = bn.id; paintFocus(); }}
-        onMouseLeave={() => { hoverRef.current = null; paintFocus(); }}
-        onClick={() => handleSelectNode(bn)}
-      >
-        <b>{bn.label}</b>
-        <span className="galaxy-bridge-facets">
-          {bn.facets.map((fid) => facetById.get(fid)?.label ?? fid).join(' × ')}
-        </span>
-      </button>
-    );
-  };
-
-  const getDomainLayoutKind = (data: DomainExclusiveData): 'hub' | 'tree' | 'matrix' | 'orbit' => {
-    if (data.exclusiveCount === 0) return 'hub';
-    if (data.pillars.length >= 2 || (data.pillars.length === 1 && data.exclusiveCount >= 6)) {
-      return 'tree';
+  const activeFocusConcept = activeFocusId ? scene.conceptMap.get(activeFocusId) ?? null : null;
+  const activeFocusPeers = useMemo(() => {
+    if (!activeFocusConcept) return [];
+    const list: Array<{ id: string; label: string; relation?: string; color: string }> = [];
+    const seen = new Set<string>();
+    for (const e of scene.edges) {
+      if (e.kind === 'bridge-domain') continue;
+      const otherId =
+        e.srcId === activeFocusConcept.node.id
+          ? e.dstId
+          : e.dstId === activeFocusConcept.node.id
+            ? e.srcId
+            : null;
+      if (!otherId || seen.has(otherId)) continue;
+      const peer = scene.conceptMap.get(otherId);
+      if (!peer) continue;
+      seen.add(otherId);
+      list.push({
+        id: peer.node.id,
+        label: peer.node.label,
+        relation: e.label,
+        color: peer.color,
+      });
     }
-    if (data.pillars.length === 0 && data.exclusiveCount >= 16) {
-      return 'matrix';
-    }
-    return 'orbit';
-  };
-
-  const renderDomainCard = (data: DomainExclusiveData) => {
-    const { facet, pillars, flatItems, exclusiveCount, totalCount } = data;
-    const kind = getDomainLayoutKind(data);
-    const isLarge = exclusiveCount >= 18;
-    const isSymbolMatrix = kind === 'matrix' && facet.label.toLowerCase().includes('token');
-
-    if (kind === 'hub') {
-      return (
-        <article
-          key={facet.id}
-          data-galaxy-facet-id={facet.id}
-          ref={(el) => {
-            if (el) domainRefs.current.set(facet.id, el);
-            else domainRefs.current.delete(facet.id);
-          }}
-          className="galaxy-domain-card is-hub"
-          style={{ '--facet-color': facet.color } as React.CSSProperties}
-          title={`${facet.label} · 跨界枢纽域（关联 ${totalCount} 个跨界概念）`}
-        >
-          <span className="galaxy-hub-ring" aria-hidden="true" />
-          <span className="galaxy-domain-dot" style={{ background: facet.color }} />
-          <b className="galaxy-hub-title">{facet.label}</b>
-          <span className="galaxy-hub-badge">+{totalCount}</span>
-        </article>
-      );
-    }
-
-    return (
-      <article
-        key={facet.id}
-        data-galaxy-facet-id={facet.id}
-        ref={(el) => {
-          if (el) domainRefs.current.set(facet.id, el);
-          else domainRefs.current.delete(facet.id);
-        }}
-        className="galaxy-domain-card"
-        style={{ '--facet-color': facet.color } as React.CSSProperties}
-      >
-        <header className="galaxy-domain-head">
-          <span className="galaxy-domain-dot" style={{ background: facet.color }} />
-          <b>{facet.label}</b>
-          <span className="galaxy-domain-kind-tag">
-            {kind === 'tree' ? '树状' : kind === 'matrix' ? '矩阵' : '星轨'}
-          </span>
-          <span className="galaxy-domain-count" title={`独有 ${exclusiveCount} / 总成员 ${totalCount}`}>
-            {exclusiveCount === totalCount ? totalCount : `${exclusiveCount}+${totalCount - exclusiveCount}`}
-          </span>
-        </header>
-
-        {kind === 'tree' && (
-          <div className="galaxy-domain-body is-tree-body">
-            {pillars.map(({ pillar, children }) => (
-              <div key={pillar.id} className="galaxy-tree-branch">
-                <div className="galaxy-tree-stem">
-                  {renderExclusiveChip(pillar)}
-                </div>
-                <div className="galaxy-tree-leaves">
-                  {children.map((c) => renderExclusiveChip(c))}
-                </div>
-              </div>
-            ))}
-
-            {flatItems.length > 0 && (
-              <div className="galaxy-tree-base">
-                {flatItems.map((item) => renderExclusiveChip(item))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {kind === 'matrix' && (
-          <div className={`galaxy-domain-body is-matrix-body${isSymbolMatrix ? ' is-tokens' : ''}`}>
-            {flatItems.map((item) => renderExclusiveChip(item))}
-          </div>
-        )}
-
-        {kind === 'orbit' && (
-          <div className="galaxy-domain-body is-orbit-body">
-            <div className="galaxy-orbit-ring">
-              {pillars.map(({ pillar, children }) => (
-                <div key={pillar.id} className="galaxy-orbit-cluster">
-                  {renderExclusiveChip(pillar)}
-                  {children.map((c) => renderExclusiveChip(c))}
-                </div>
-              ))}
-              {flatItems.map((item) => renderExclusiveChip(item))}
-            </div>
-          </div>
-        )}
-      </article>
-    );
-  };
-
-  const renderCluster = (cluster: ClusterGroup, index: number) => {
-    const { left, right } = splitClusterDomains(cluster);
-    const key = clusterKeyOf(cluster);
-    const renderStack = (domains: DomainExclusiveData[], side: 'left' | 'right') => (
-      <div className={`galaxy-domain-stack is-${side}`}>
-        {domains.map((domain) => renderDomainCard(domain))}
-      </div>
-    );
-
-    return (
-      <section
-        key={key}
-        className="galaxy-cluster-block"
-        aria-label={`关联簇 ${index}`}
-        data-galaxy-cluster={key}
-      >
-        <div
-          className="galaxy-cluster-body"
-          ref={(el) => {
-            if (el) clusterBodyRefs.current.set(key, el);
-            else clusterBodyRefs.current.delete(key);
-          }}
-        >
-          {renderStack(left, 'left')}
-          <div className="galaxy-cluster-bridges is-rail" aria-label="跨界桥">
-            {cluster.bridges.map((bridge) => (
-              <div
-                key={bridge.id}
-                className="galaxy-bridge-slot"
-                ref={(el) => {
-                  if (el) slotTopRefs.current.set(bridge.id, el);
-                  else slotTopRefs.current.delete(bridge.id);
-                }}
-                style={{ top: '0px' }}
-              >
-                {renderBridgeNode(bridge)}
-              </div>
-            ))}
-          </div>
-          {renderStack(right, 'right')}
-        </div>
-      </section>
-    );
-  };
+    return list.slice(0, 8);
+  }, [activeFocusConcept, scene]);
 
   return (
     <div className={`galaxy-wrap${isFullscreen ? ' is-fullscreen' : ''}`} ref={wrapRef}>
       <header className="galaxy-header">
         <div className="galaxy-title">
           <span className="galaxy-title-icon">
-            <GitBranch size={14} />
+            <Box size={14} />
           </span>
-          <b>Python 本体 · 唯一节点关系图</b>
+          <b>Python 本体 · 3D 星系模型</b>
           <div className="galaxy-stats">
             <span className="galaxy-stat-pill">领域 {graph.facets.length}</span>
             <span className="galaxy-stat-pill">概念 {totalConcepts}（不重复）</span>
-            <span className="galaxy-stat-pill is-amber">跨界桥梁 {crossNodes.length}</span>
-          </div>
-          <div className="galaxy-legend" aria-label="连线图例">
-            <span className="galaxy-legend-item">
-              <i className="galaxy-legend-line is-node" />
-              概念直连
-            </span>
-            <span className="galaxy-legend-item">
-              <i className="galaxy-legend-line is-bridge" />
-              桥接所属领域
-            </span>
-            <span className="galaxy-legend-hint">悬停节点高亮连接</span>
+            <span className="galaxy-stat-pill is-amber">3D 晶体桥梁 {bridgeCount}</span>
           </div>
         </div>
 
@@ -907,12 +997,42 @@ export default function GalaxyView() {
 
           <button
             type="button"
-            className={`galaxy-btn${is3D ? ' is-on' : ''}`}
-            onClick={() => setIs3D((v) => !v)}
-            title="切换 3D 立体纵深视角"
+            className={`galaxy-btn${autoRotate ? ' is-on' : ''}`}
+            onClick={() => setAutoRotate((v) => !v)}
+            title="开启/暂停 3D 自转"
           >
-            <Box size={13} />
-            <span>{is3D ? '3D 立体' : '2D 平面'}</span>
+            {autoRotate ? <Pause size={13} /> : <Play size={13} />}
+            <span>{autoRotate ? '自转中' : '已暂停'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`galaxy-btn${labelMode === 'all' ? ' is-on' : ''}`}
+            onClick={() => setLabelMode((m) => (m === 'smart' ? 'all' : 'smart'))}
+            title="简洁全景只显示领域与关键桥梁；全量模式显示全部概念标签"
+          >
+            <Eye size={13} />
+            <span>{labelMode === 'all' ? '全量概念' : '简洁全景'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="galaxy-btn"
+            onClick={() => setViewPreset('top')}
+            title="3D 俯视图"
+          >
+            <Compass size={13} />
+            <span>俯视</span>
+          </button>
+
+          <button
+            type="button"
+            className="galaxy-btn"
+            onClick={() => setViewPreset('iso')}
+            title="重置 3D 视角"
+          >
+            <RotateCcw size={13} />
+            <span>重置</span>
           </button>
 
           <button
@@ -927,96 +1047,161 @@ export default function GalaxyView() {
         </div>
       </header>
 
-      <main
-        className="galaxy-board-scroll"
-        onMouseMove={(e) => {
-          if (!is3D) return;
-          // rAF 节流 + CSS 变量直写：不再为每次鼠标移动重渲染整棵树
-          const nx = (e.clientX - (boardRef.current?.getBoundingClientRect().left ?? 0)) / Math.max(1, boardRef.current?.offsetWidth ?? 1) - 0.5;
-          const ny = (e.clientY - (boardRef.current?.getBoundingClientRect().top ?? 0)) / Math.max(1, boardRef.current?.offsetHeight ?? 1) - 0.5;
-          if (tiltRafRef.current) return;
-          tiltRafRef.current = requestAnimationFrame(() => {
-            tiltRafRef.current = 0;
-            const board = boardRef.current;
-            if (!board) return;
-            board.style.setProperty('--tilt-rx', `${(7 - ny * 5).toFixed(2)}deg`);
-            board.style.setProperty('--tilt-ry', `${(nx * 6).toFixed(2)}deg`);
-          });
-        }}
-        onMouseLeave={() => {
-          if (!is3D) return;
-          if (tiltRafRef.current) { cancelAnimationFrame(tiltRafRef.current); tiltRafRef.current = 0; }
-          boardRef.current?.style.setProperty('--tilt-rx', '7deg');
-          boardRef.current?.style.setProperty('--tilt-ry', '0deg');
-        }}
+      <div
+        className="galaxy-3d-stage"
+        ref={stageRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onWheel={onWheel}
+        onContextMenu={(e) => e.preventDefault()}
       >
-        <div className="galaxy-board-clip">
-        <div
-          className={`galaxy-board${is3D ? ' is-3d' : ''}`}
-          ref={boardRef}
-        >
-          <svg className="galaxy-bridge-svg" aria-hidden="true">
-            {bridgeEdges.map((e) => (
-              <g
-                key={e.id}
+        <canvas ref={canvasRef} className="galaxy-3d-canvas" />
+
+        <div className="galaxy-3d-labels">
+          {scene.domains.map((d) => (
+            <div
+              key={d.facet.id}
+              ref={(el) => {
+                if (el) domainLabelRefs.current.set(d.facet.id, el);
+                else domainLabelRefs.current.delete(d.facet.id);
+              }}
+              className={`galaxy-3d-domain-label${d.isHub ? ' is-hub' : ''}${focusContext.peerDomainIds.has(d.facet.id) ? ' is-highlight' : ''}`}
+              style={{ '--facet-color': d.facet.color } as React.CSSProperties}
+              onMouseEnter={() => setHoveredDomainId(d.facet.id)}
+              onMouseLeave={() => setHoveredDomainId(null)}
+              onClick={() => focusDomain(d.facet.id)}
+              title="点击聚焦放大该领域"
+            >
+              <span className="galaxy-domain-dot" style={{ background: d.facet.color }} />
+              <b>{d.facet.label}</b>
+              <span className="galaxy-3d-count">{d.totalCount}</span>
+            </div>
+          ))}
+
+          {scene.concepts.map((c) => {
+            const isSelected = selectedNodeId === c.node.id;
+            const isPeer = focusContext.peerIds.has(c.node.id);
+            return (
+              <button
+                key={c.node.id}
+                type="button"
                 ref={(el) => {
-                  if (el) edgeGroupRefs.current.set(e.id, el);
-                  else edgeGroupRefs.current.delete(e.id);
+                  if (el) conceptLabelRefs.current.set(c.node.id, el);
+                  else conceptLabelRefs.current.delete(c.node.id);
                 }}
-                className={`galaxy-edge is-${e.kind}`}
+                className={`galaxy-3d-node-label${c.isBridge ? ' is-bridge' : ''}${c.hasCrossEdge ? ' is-linked' : ''}${c.isPillar ? ' is-pillar' : ''}${isSelected || isPeer ? ' is-selected' : ''}`}
+                style={{ '--facet-color': c.color } as React.CSSProperties}
+                onMouseEnter={() => setHoveredNodeId(c.node.id)}
+                onMouseLeave={() => setHoveredNodeId(null)}
+                onClick={() => handleSelectNode(c.node.id)}
               >
-                <path
-                  className="galaxy-edge-halo"
-                  d={e.d}
-                  fill="none"
-                  stroke={e.kind === 'bridge' ? '#fbbf24' : e.color}
-                  strokeWidth={e.active ? 9 : e.kind === 'node' ? 5 : 6}
-                  strokeOpacity={e.dimmed ? 0 : e.active ? 0.26 : e.kind === 'node' ? 0.13 : 0.15}
-                />
-                <path
-                  className="galaxy-edge-line"
-                  d={e.d}
-                  fill="none"
-                  stroke={e.color}
-                  strokeWidth={e.active ? 2.6 : e.kind === 'node' ? 1.8 : 1.6}
-                  strokeDasharray={e.kind === 'bridge' ? '6 4' : undefined}
-                  strokeOpacity={e.dimmed ? 0.06 : e.active ? 0.98 : e.kind === 'node' ? 0.68 : 0.58}
-                />
-                {e.anchor && (
-                  <circle
-                    className="galaxy-edge-anchor"
-                    cx={e.anchor.x}
-                    cy={e.anchor.y}
-                    r={e.active ? 3.4 : 2.2}
-                    fill={e.active ? '#fde68a' : e.color}
-                    stroke="#0b1120"
-                    strokeWidth="1"
-                    opacity={e.dimmed ? 0.06 : e.active ? 1 : 0.8}
-                  />
+                <span>
+                  {c.isBridge && <em className="galaxy-3d-bridge-diamond">◆ </em>}
+                  {c.node.label}
+                </span>
+                {c.isBridge && (
+                  <small className="galaxy-3d-bridge-tag">
+                    ×{c.node.facets.length}
+                  </small>
                 )}
-              </g>
-            ))}
-          </svg>
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="galaxy-clusters">
-            {/* 主舞台：最大连通簇铺满左侧，内部领域分居桥轨两侧 */}
-            <div className="galaxy-cluster-col is-hero">
-              {clusters.connectedClusters.slice(0, 1).map((cluster, idx) => renderCluster(cluster, idx + 1))}
-            </div>
-
-            {/* 副舞台：其余连通簇与独立领域纵向归拢，填满右侧留白 */}
-            <div className="galaxy-cluster-col is-side">
-              {clusters.connectedClusters.slice(1).map((cluster, idx) => renderCluster(cluster, idx + 2))}
-              {clusters.standalone.length > 0 && (
-                <section className="galaxy-cluster-domains is-standalone" aria-label="独立领域">
-                  {clusters.standalone.map((d) => renderDomainCard(d))}
-                </section>
-              )}
-            </div>
+        {/* 左侧星座雷达导航：一键 3D 滑翔聚焦 */}
+        <aside className={`galaxy-3d-dock${dockCollapsed ? ' is-collapsed' : ''}`}>
+          <div className="galaxy-3d-dock-head">
+            <span>{dockCollapsed ? '星域' : '星域导航'}</span>
+            <button
+              type="button"
+              className="galaxy-3d-dock-toggle"
+              onClick={() => setDockCollapsed((v) => !v)}
+              title={dockCollapsed ? '展开星域导航' : '收起星域导航'}
+            >
+              {dockCollapsed ? '▸' : '◂'}
+            </button>
           </div>
+          {!dockCollapsed && (
+            <div className="galaxy-3d-dock-list">
+              <button
+                type="button"
+                className={`galaxy-3d-dock-item${!activeDomainId ? ' is-active' : ''}`}
+                onClick={() => setViewPreset('iso')}
+              >
+                <span className="galaxy-domain-dot" style={{ background: '#38bdf8' }} />
+                <span className="galaxy-3d-dock-name">全景星系</span>
+                <span className="galaxy-3d-count">{totalConcepts}</span>
+              </button>
+              {scene.domains.map((d) => (
+                <button
+                  key={d.facet.id}
+                  type="button"
+                  className={`galaxy-3d-dock-item${activeDomainId === d.facet.id ? ' is-active' : ''}`}
+                  onMouseEnter={() => setHoveredDomainId(d.facet.id)}
+                  onMouseLeave={() => setHoveredDomainId(null)}
+                  onClick={() => focusDomain(d.facet.id)}
+                >
+                  <span className="galaxy-domain-dot" style={{ background: d.facet.color }} />
+                  <span className="galaxy-3d-dock-name">{d.facet.label}</span>
+                  <span className="galaxy-3d-dock-type" title={d.isHub ? '跨界星门灯塔' : '主星系'}>
+                    {d.isHub ? '◆' : '●'}
+                  </span>
+                  <span className="galaxy-3d-count">{d.totalCount}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </aside>
+
+        {activeFocusConcept && (
+          <aside className="galaxy-3d-inspector">
+            <div className="galaxy-3d-inspector-head">
+              <span
+                className="galaxy-domain-dot"
+                style={{ background: activeFocusConcept.color }}
+              />
+              <b>{activeFocusConcept.node.label}</b>
+              <span className="galaxy-3d-inspector-facets">
+                {activeFocusConcept.node.facets
+                  .map((fid) => facetById.get(fid)?.label ?? fid)
+                  .join(' × ')}
+              </span>
+            </div>
+            {activeFocusPeers.length > 0 && (
+              <div className="galaxy-3d-inspector-peers">
+                {activeFocusPeers.map((peer) => (
+                  <button
+                    key={peer.id}
+                    type="button"
+                    className="galaxy-3d-peer-pill"
+                    onClick={() => handleSelectNode(peer.id, true)}
+                    title="点击飞向并选中该关联节点"
+                  >
+                    {peer.relation && <em>{peer.relation}</em>}
+                    <span>{peer.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
+
+        <div className="galaxy-3d-hud">
+          <span>左键拖拽：360° 旋转</span>
+          <span>滚轮：缩放景深</span>
+          <span>右键 / Shift+拖拽：平移</span>
+          <span>点击领域：聚焦放大</span>
+          <span className="galaxy-3d-legend">
+            <i className="is-cyan" /> 节点直连
+          </span>
+          <span className="galaxy-3d-legend">
+            <i className="is-amber" /> 3D 晶体桥梁
+          </span>
         </div>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
