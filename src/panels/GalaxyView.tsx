@@ -7,12 +7,17 @@ import {
 } from 'react';
 import {
   Box,
+  ChevronLeft,
+  ChevronRight,
   Compass,
+  Crosshair,
   Eye,
   Maximize2,
   Minimize2,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   Search,
   X,
@@ -22,10 +27,17 @@ import { buildGalaxyGraph } from '../knowledge/galaxy';
 import {
   buildGalaxyScene3D,
   computeOctahedronFaces,
+  computeVisibleConceptLabels,
+  estimateLabelDimensions,
   hexA,
+  hitTestGalaxy3D,
   projectPoint3D,
   sampleOrbitRing3D,
+  zoomCameraAtPoint,
   type Camera3D,
+  type HitTestTarget,
+  type LabelCandidate,
+  type LabelObstacle,
   type Vec3,
 } from '../knowledge/galaxy3d';
 import { loadConceptBlocks } from '../knowledge/conceptBlocksPersistence';
@@ -33,6 +45,9 @@ import {
   PYTHON_CORE_ONTOLOGY_BLOCKS,
   PYTHON_CORE_ONTOLOGY_CONNECTIONS,
 } from './pythonOntologyData';
+
+const MIN_ZOOM = 0.35;
+const MAX_ZOOM = 3.2;
 
 const DEFAULT_CAMERA: Camera3D = {
   yaw: 0.52,
@@ -45,6 +60,8 @@ const DEFAULT_CAMERA: Camera3D = {
 
 export default function GalaxyView() {
   const nodePool = useGraphStore((s) => s.nodePool);
+  const storeSelectedNodeId = useGraphStore((s) => s.selectedNodeId);
+  const ensureNodeContent = useGraphStore((s) => s.ensureNodeContent);
   const addNotification = useGraphStore((s) => s.addNotification);
   const setSelectedNodeOnly = useGraphStore((s) => s.setSelectedNodeOnly);
   const openCard = useGraphStore((s) => s.openCard);
@@ -54,14 +71,18 @@ export default function GalaxyView() {
   const [hoveredDomainId, setHoveredDomainId] = useState<string | null>(null);
   const [activeDomainId, setActiveDomainId] = useState<string | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockQuery, setDockQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [matchCursor, setMatchCursor] = useState(0);
   const [autoRotate, setAutoRotate] = useState(false);
   const [labelMode, setLabelMode] = useState<'smart' | 'all'>('all');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [zoomPct, setZoomPct] = useState(Math.round(DEFAULT_CAMERA.zoom * 100));
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const domainLabelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const conceptLabelRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const labelOffsetRef = useRef<Map<string, { dx: number; dy: number }>>(new Map());
@@ -72,10 +93,27 @@ export default function GalaxyView() {
   const dragRef = useRef<{
     active: boolean;
     mode: 'orbit' | 'pan';
+    startX: number;
+    startY: number;
     lastX: number;
     lastY: number;
     moved: boolean;
-  }>({ active: false, mode: 'orbit', lastX: 0, lastY: 0, moved: false });
+  }>({ active: false, mode: 'orbit', startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false });
+
+  const lastHitTargetsRef = useRef<{
+    domains: HitTestTarget[];
+    concepts: HitTestTarget[];
+  }>({ domains: [], concepts: [] });
+
+  const scheduleRenderRef = useRef<() => void>(() => {});
+  const lastZoomPctRef = useRef(Math.round(DEFAULT_CAMERA.zoom * 100));
+  const syncZoomBadge = useCallback((zoom: number) => {
+    const pct = Math.round(zoom * 100);
+    if (pct !== lastZoomPctRef.current) {
+      lastZoomPctRef.current = pct;
+      setZoomPct(pct);
+    }
+  }, []);
 
   // 底册 = 积木画布真源
   const [substrate, setSubstrate] = useState({
@@ -141,6 +179,55 @@ export default function GalaxyView() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  // canonical nodeId -> 星系概念块 id（用于与右栏反向同步）
+  const blockIdByNodeId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of scene.concepts) {
+      if (c.node.nodeId && !map.has(c.node.nodeId)) {
+        map.set(c.node.nodeId, c.node.id);
+      }
+    }
+    return map;
+  }, [scene.concepts]);
+
+  useEffect(() => {
+    if (!storeSelectedNodeId) {
+      setSelectedNodeId((prev) => {
+        if (!prev) return prev;
+        const c = scene.conceptMap.get(prev);
+        return c?.node.nodeId ? null : prev;
+      });
+      return;
+    }
+    const matchedBlockId = blockIdByNodeId.get(storeSelectedNodeId);
+    if (matchedBlockId) {
+      setSelectedNodeId((prev) => (prev === matchedBlockId ? prev : matchedBlockId));
+    }
+  }, [storeSelectedNodeId, blockIdByNodeId, scene.conceptMap]);
+
+  // 搜索匹配列表（精确/前缀优先，其次包含与节点权重）
+  const matchedConcepts = useMemo(() => {
+    if (!normalizedQuery) return [];
+    const list: Array<{ id: string; score: number }> = [];
+    for (const c of scene.concepts) {
+      const label = c.node.label.toLowerCase();
+      if (!label.includes(normalizedQuery)) continue;
+      const exact = label === normalizedQuery ? 3000 : label.startsWith(normalizedQuery) ? 1500 : 0;
+      list.push({ id: c.node.id, score: exact + c.rankScore });
+    }
+    list.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+    return list.map((item) => item.id);
+  }, [normalizedQuery, scene.concepts]);
+
+  const matchedIdSet = useMemo(() => new Set(matchedConcepts), [matchedConcepts]);
+  const activeMatchId = matchedConcepts.length > 0
+    ? matchedConcepts[Math.min(matchCursor, matchedConcepts.length - 1)]
+    : null;
+
+  useEffect(() => {
+    setMatchCursor(0);
+  }, [normalizedQuery]);
+
   const flyToWorldPos = useCallback((pos: Vec3, targetZoom = 1.48) => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -160,6 +247,7 @@ export default function GalaxyView() {
       probeCam.panY = stage.clientHeight * 0.5 - p.sy;
     }
     targetCamRef.current = probeCam;
+    scheduleRenderRef.current();
   }, []);
 
   const handleSelectNode = useCallback(
@@ -174,13 +262,42 @@ export default function GalaxyView() {
       const facetNames = c.node.facets.map((f) => facetById.get(f)?.label ?? f);
       if (c.node.nodeId && nodePool[c.node.nodeId]) {
         setSelectedNodeOnly(c.node.nodeId);
+        void ensureNodeContent(c.node.nodeId);
         openCard(c.node.nodeId);
         addNotification(`已选中「${c.node.label}」，右侧解释卡可查看详情`, 'info');
       } else {
         addNotification(`概念「${c.node.label}」（${facetNames.join(' × ')}）`, 'info');
       }
+      scheduleRenderRef.current();
     },
-    [scene.conceptMap, facetById, nodePool, setSelectedNodeOnly, openCard, addNotification, flyToWorldPos],
+    [
+      scene.conceptMap,
+      facetById,
+      nodePool,
+      setSelectedNodeOnly,
+      ensureNodeContent,
+      openCard,
+      addNotification,
+      flyToWorldPos,
+    ],
+  );
+
+  const clearSelection = useCallback(() => {
+    setSelectedNodeId(null);
+    setActiveDomainId(null);
+    if (storeSelectedNodeId) openCard(null);
+    scheduleRenderRef.current();
+  }, [storeSelectedNodeId, openCard]);
+
+  const stepSearchMatch = useCallback(
+    (delta: number) => {
+      if (matchedConcepts.length === 0) return;
+      const nextIdx =
+        (matchCursor + delta + matchedConcepts.length) % matchedConcepts.length;
+      setMatchCursor(nextIdx);
+      handleSelectNode(matchedConcepts[nextIdx], true);
+    },
+    [matchedConcepts, matchCursor, handleSelectNode],
   );
 
   const setViewPreset = useCallback((preset: 'iso' | 'top' | 'front') => {
@@ -193,7 +310,30 @@ export default function GalaxyView() {
     } else {
       targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 0.08, zoom: 0.85, panX: 0, panY: 0 };
     }
+    scheduleRenderRef.current();
   }, []);
+
+  const zoomBy = useCallback(
+    (factor: number) => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      targetCamRef.current = null;
+      const next = zoomCameraAtPoint(
+        camRef.current,
+        factor,
+        stage.clientWidth * 0.5,
+        stage.clientHeight * 0.5,
+        stage.clientWidth,
+        stage.clientHeight,
+        MIN_ZOOM,
+        MAX_ZOOM,
+      );
+      camRef.current = next;
+      syncZoomBadge(next.zoom);
+      scheduleRenderRef.current();
+    },
+    [syncZoomBadge],
+  );
 
   const focusDomain = useCallback(
     (facetId: string) => {
@@ -202,6 +342,7 @@ export default function GalaxyView() {
       setActiveDomainId((prev) => {
         if (prev === facetId) {
           targetCamRef.current = { ...DEFAULT_CAMERA };
+          scheduleRenderRef.current();
           return null;
         }
         setAutoRotate(false);
@@ -212,19 +353,19 @@ export default function GalaxyView() {
     [scene.domainMap, flyToWorldPos],
   );
 
-  // 60fps 3D 渲染循环：Canvas 立体模型 + 同步 DOM 3D 投影标签
+  // 3D 渲染循环（按需调度：静止且无动画时自动停帧，节省 CPU/GPU）
   useEffect(() => {
     let rafId = 0;
     let startTime = performance.now();
+    let disposed = false;
 
     const renderFrame = (now: number) => {
+      rafId = 0;
+      if (disposed) return;
       const t = (now - startTime) * 0.001;
       const stage = stageRef.current;
       const canvas = canvasRef.current;
-      if (!stage || !canvas) {
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
+      if (!stage || !canvas) return;
 
       const width = stage.clientWidth || 1200;
       const height = stage.clientHeight || 720;
@@ -235,15 +376,14 @@ export default function GalaxyView() {
       }
 
       const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
+      if (!ctx) return;
 
       // 更新相机平滑飞跃插值、惯性与自动旋转
       const cam = camRef.current;
       const targetCam = targetCamRef.current;
+      let isAnimating = false;
       if (!dragRef.current.active && targetCam) {
+        isAnimating = true;
         const lerp = 0.14;
         cam.yaw += (targetCam.yaw - cam.yaw) * lerp;
         cam.pitch += (targetCam.pitch - cam.pitch) * lerp;
@@ -259,17 +399,23 @@ export default function GalaxyView() {
         if (done) {
           camRef.current = { ...targetCam };
           targetCamRef.current = null;
+          isAnimating = false;
         }
       } else if (!dragRef.current.active) {
         if (Math.abs(velRef.current.vyaw) > 0.0001 || Math.abs(velRef.current.vpitch) > 0.0001) {
+          isAnimating = true;
           cam.yaw += velRef.current.vyaw;
           cam.pitch = Math.max(-1.42, Math.min(1.42, cam.pitch + velRef.current.vpitch));
           velRef.current.vyaw *= 0.91;
           velRef.current.vpitch *= 0.91;
         } else if (autoRotate && !hoveredNodeId && !hoveredDomainId && !activeDomainId) {
+          isAnimating = true;
           cam.yaw += 0.00075;
         }
+      } else {
+        isAnimating = true;
       }
+      syncZoomBadge(cam.zoom);
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -772,7 +918,11 @@ export default function GalaxyView() {
 
       ctx.restore();
 
-      // 5) 节点直接以文字居中锚定在各自精确 3D 坐标上（零跳动、零引线、连线直达文字中心）
+      // 5) 屏幕碰撞避让 + 同步 DOM 标签 + 未展标签的概念退化为可点击星点
+      const domainObstacles: LabelObstacle[] = [];
+      const domainHitTargets: HitTestTarget[] = [];
+      const conceptHitTargets: HitTestTarget[] = [];
+
       for (const d of scene.domains) {
         const el = domainLabelRefs.current.get(d.facet.id);
         const p = domainProj.get(d.facet.id);
@@ -790,12 +940,29 @@ export default function GalaxyView() {
         el.style.zIndex = String(Math.max(1, Math.round(2400 - p.depth)));
         el.style.opacity = String(finalOpacity.toFixed(3));
         el.style.pointerEvents = 'auto';
+
+        const est = estimateLabelDimensions(d.facet.label, false);
+        domainObstacles.push({ sx: p.sx, sy: p.sy, w: (est.w + 32) * s, h: 28 * s });
+        domainHitTargets.push({
+          id: d.facet.id,
+          sx: p.sx,
+          sy: p.sy,
+          depth: p.depth,
+          hitRadius: Math.max(16, d.radius * p.scale * 1.1),
+        });
       }
 
+      const labelCandidates: LabelCandidate[] = [];
+      const conceptMeta = new Map<
+        string,
+        { isMatch: boolean; isFocus: boolean; p: ReturnType<typeof projectPoint3D>; forceVisible: boolean }
+      >();
+
       for (const c of scene.concepts) {
-        const el = conceptLabelRefs.current.get(c.node.id);
         const p = conceptProj.get(c.node.id);
-        if (!el || !p) continue;
+        if (!p || !p.visible || p.sx <= 12 || p.sx >= width - 12 || p.sy <= 14 || p.sy >= height - 14) {
+          continue;
+        }
         const isMatch = !normalizedQuery || c.node.label.toLowerCase().includes(normalizedQuery);
         const isInHoverDomain = Boolean(
           hoveredDomainId &&
@@ -813,20 +980,80 @@ export default function GalaxyView() {
           (Boolean(normalizedQuery) && isMatch) ||
           cam.zoom >= 1.25;
 
-        const visible =
-          p.visible &&
-          (labelMode === 'all' || shouldShowInSmart) &&
-          p.sx > 12 &&
-          p.sx < width - 12 &&
-          p.sy > 14 &&
-          p.sy < height - 14;
+        const forceVisible =
+          c.node.id === activeFocusId ||
+          c.node.id === activeMatchId ||
+          (Boolean(normalizedQuery) && isMatch && matchedConcepts.length <= 16) ||
+          focusContext.peerIds.has(c.node.id);
 
-        if (!visible) {
+        conceptMeta.set(c.node.id, { isMatch, isFocus, p, forceVisible });
+        conceptHitTargets.push({
+          id: c.node.id,
+          sx: p.sx,
+          sy: p.sy,
+          depth: p.depth,
+          hitRadius: c.isBridge ? 11 : 9,
+        });
+
+        if (labelMode === 'smart' && !shouldShowInSmart) continue;
+        if (normalizedQuery && !isMatch && !focusContext.peerIds.has(c.node.id)) continue;
+
+        const { w, h } = estimateLabelDimensions(c.node.label, c.isBridge);
+        const s = Math.max(0.92, Math.min(1.14, p.scale * 0.98));
+        labelCandidates.push({
+          id: c.node.id,
+          sx: p.sx,
+          sy: p.sy,
+          w: w * s,
+          h: h * s,
+          priority:
+            (c.isBridge ? 600 : 0) +
+            (c.hasCrossEdge ? 240 : 0) +
+            c.rankScore * 2 -
+            p.depth * 0.08,
+          forceVisible,
+        });
+      }
+
+      const visibleLabelIds = computeVisibleConceptLabels(
+        labelCandidates,
+        width,
+        height,
+        64,
+        domainObstacles,
+      );
+
+      // 5.5) 为被碰撞避让隐藏标签的概念在 Canvas 上绘制高可读微星点
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      for (const c of scene.concepts) {
+        const meta = conceptMeta.get(c.node.id);
+        if (!meta) continue;
+        if (visibleLabelIds.has(c.node.id)) continue;
+        const { p, isMatch, isFocus } = meta;
+        const alpha =
+          (!isMatch ? 0.14 : 0.78) *
+          (hasFocus ? (isFocus ? 0.95 : 0.18) : 1);
+        const dotR = (c.isBridge ? 3.2 : 2.1) * Math.max(0.75, Math.min(1.35, p.scale));
+        ctx.fillStyle = hexA(c.isBridge ? '#fbbf24' : c.color, alpha);
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      lastHitTargetsRef.current = { domains: domainHitTargets, concepts: conceptHitTargets };
+
+      for (const c of scene.concepts) {
+        const el = conceptLabelRefs.current.get(c.node.id);
+        const meta = conceptMeta.get(c.node.id);
+        if (!el) continue;
+        if (!meta || !visibleLabelIds.has(c.node.id)) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
           continue;
         }
-
+        const { p, isMatch, isFocus } = meta;
         const s = Math.max(0.92, Math.min(1.14, p.scale * 0.98));
         const depthOpacity = Math.max(0.9, Math.min(1, 1.5 - p.depth / 2500));
         const finalOpacity =
@@ -835,58 +1062,136 @@ export default function GalaxyView() {
 
         el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
         el.style.zIndex = String(
-          Math.max(1, Math.round(2100 - p.depth + (c.isBridge ? 120 : 0) + (isFocus ? 350 : 0))),
+          Math.max(
+            1,
+            Math.round(
+              2100 -
+                p.depth +
+                (c.isBridge ? 120 : 0) +
+                (isFocus ? 350 : 0) +
+                (c.node.id === activeMatchId ? 420 : 0),
+            ),
+          ),
         );
         el.style.opacity = String(finalOpacity.toFixed(3));
         el.style.pointerEvents = finalOpacity > 0.15 ? 'auto' : 'none';
       }
 
-      rafId = requestAnimationFrame(renderFrame);
+      const needsNext = isAnimating || hasFocus;
+      stage.dataset.renderState = needsNext ? 'active' : 'idle';
+      if (needsNext) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(rafId);
-  }, [scene, autoRotate, labelMode, activeFocusId, hoveredDomainId, activeDomainId, focusContext, normalizedQuery]);
+    const scheduleRender = () => {
+      if (disposed || rafId) return;
+      rafId = requestAnimationFrame(renderFrame);
+    };
+    scheduleRenderRef.current = scheduleRender;
 
-  // 鼠标拖拽旋转/平移 + 滚轮缩放
+    const ro = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => scheduleRender())
+      : null;
+    if (ro && stageRef.current) ro.observe(stageRef.current);
+
+    scheduleRender();
+    return () => {
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, [
+    scene,
+    autoRotate,
+    labelMode,
+    activeFocusId,
+    activeMatchId,
+    matchedConcepts.length,
+    hoveredNodeId,
+    hoveredDomainId,
+    activeDomainId,
+    focusContext,
+    normalizedQuery,
+    syncZoomBadge,
+  ]);
+
+  // 鼠标拖拽旋转/平移 + Canvas 星点拾取 + 滚轮缩放
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, aside')) return;
+    if ((e.target as HTMLElement).closest('button, aside, input')) return;
     targetCamRef.current = null;
     const isPan = e.button === 2 || e.button === 1 || e.shiftKey;
     dragRef.current = {
       active: true,
       mode: isPan ? 'pan' : 'orbit',
+      startX: e.clientX,
+      startY: e.clientY,
       lastX: e.clientX,
       lastY: e.clientY,
       moved: false,
     };
     velRef.current = { vyaw: 0, vpitch: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
+    scheduleRenderRef.current();
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
-    if (!drag.active) return;
-    const dx = e.clientX - drag.lastX;
-    const dy = e.clientY - drag.lastY;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) drag.moved = true;
-    drag.lastX = e.clientX;
-    drag.lastY = e.clientY;
+    if (drag.active) {
+      const dx = e.clientX - drag.lastX;
+      const dy = e.clientY - drag.lastY;
+      if (Math.abs(e.clientX - drag.startX) > 3 || Math.abs(e.clientY - drag.startY) > 3) {
+        drag.moved = true;
+      }
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
 
-    if (drag.mode === 'orbit') {
-      const dyaw = dx * 0.0065;
-      const dpitch = dy * 0.0055;
-      camRef.current.yaw += dyaw;
-      camRef.current.pitch = Math.max(-1.42, Math.min(1.42, camRef.current.pitch + dpitch));
-      velRef.current = { vyaw: dyaw * 0.75, vpitch: dpitch * 0.75 };
+      if (drag.mode === 'orbit') {
+        const dyaw = dx * 0.0065;
+        const dpitch = dy * 0.0055;
+        camRef.current.yaw += dyaw;
+        camRef.current.pitch = Math.max(-1.42, Math.min(1.42, camRef.current.pitch + dpitch));
+        velRef.current = { vyaw: dyaw * 0.75, vpitch: dpitch * 0.75 };
+      } else {
+        camRef.current.panX += dx;
+        camRef.current.panY += dy;
+      }
+      scheduleRenderRef.current();
+      return;
+    }
+
+    const stage = stageRef.current;
+    if (!stage) return;
+    if ((e.target as HTMLElement).closest('button, aside, input, .galaxy-3d-domain-label')) {
+      stage.style.cursor = '';
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const hit = hitTestGalaxy3D(
+      mx,
+      my,
+      lastHitTargetsRef.current.domains,
+      lastHitTargetsRef.current.concepts,
+    );
+    stage.style.cursor = hit ? 'pointer' : '';
+    if (hit?.kind === 'concept') {
+      if (hoveredNodeId !== hit.id) setHoveredNodeId(hit.id);
+      if (hoveredDomainId !== null) setHoveredDomainId(null);
+    } else if (hit?.kind === 'domain') {
+      if (hoveredDomainId !== hit.id) setHoveredDomainId(hit.id);
+      if (hoveredNodeId !== null) setHoveredNodeId(null);
     } else {
-      camRef.current.panX += dx;
-      camRef.current.panY += dy;
+      if (hoveredNodeId !== null) setHoveredNodeId(null);
+      if (hoveredDomainId !== null) setHoveredDomainId(null);
     }
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current.active) {
+    const wasActive = dragRef.current.active;
+    const wasMoved = dragRef.current.moved;
+    if (wasActive) {
       dragRef.current.active = false;
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -894,13 +1199,50 @@ export default function GalaxyView() {
         // ignore
       }
     }
+
+    if (wasActive && !wasMoved && e.button === 0) {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = hitTestGalaxy3D(
+        mx,
+        my,
+        lastHitTargetsRef.current.domains,
+        lastHitTargetsRef.current.concepts,
+      );
+      if (hit?.kind === 'concept') {
+        handleSelectNode(hit.id);
+      } else if (hit?.kind === 'domain') {
+        focusDomain(hit.id);
+      } else {
+        clearSelection();
+      }
+    }
   };
 
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
+    const stage = stageRef.current;
+    if (!stage) return;
     targetCamRef.current = null;
+    const rect = stage.getBoundingClientRect();
+    const cursorX = e.clientX - rect.left;
+    const cursorY = e.clientY - rect.top;
     const factor = e.deltaY > 0 ? 0.91 : 1.09;
-    camRef.current.zoom = Math.max(0.42, Math.min(2.8, camRef.current.zoom * factor));
+    const next = zoomCameraAtPoint(
+      camRef.current,
+      factor,
+      cursorX,
+      cursorY,
+      stage.clientWidth,
+      stage.clientHeight,
+      MIN_ZOOM,
+      MAX_ZOOM,
+    );
+    camRef.current = next;
+    syncZoomBadge(next.zoom);
+    scheduleRenderRef.current();
   };
 
   const toggleFullscreen = useCallback(() => {
@@ -916,8 +1258,27 @@ export default function GalaxyView() {
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(document.fullscreenElement === wrapRef.current);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        Boolean(target?.isContentEditable);
+
+      if (e.key === '/' && !isInput) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (target === searchInputRef.current && searchQuery) {
+          setSearchQuery('');
+        } else {
+          clearSelection();
+        }
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
@@ -926,7 +1287,15 @@ export default function GalaxyView() {
       document.removeEventListener('fullscreenchange', onFsChange);
       window.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [clearSelection, searchQuery]);
+
+  const normalizedDockQuery = dockQuery.trim().toLowerCase();
+  const filteredDomains = useMemo(() => {
+    if (!normalizedDockQuery) return scene.domains;
+    return scene.domains.filter((d) =>
+      d.facet.label.toLowerCase().includes(normalizedDockQuery),
+    );
+  }, [scene.domains, normalizedDockQuery]);
 
   const totalConcepts = graph.nodes.length - graph.facets.length;
   const bridgeCount = scene.concepts.filter((c) => c.isBridge).length;
@@ -977,12 +1346,46 @@ export default function GalaxyView() {
           <label className="galaxy-search" aria-label="搜索概念">
             <Search size={12} className="galaxy-search-icon" />
             <input
+              ref={searchInputRef}
               type="text"
               className="galaxy-search-input"
-              placeholder="搜索概念..."
+              placeholder="搜索概念 (/ 聚焦, Enter 跳转)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && matchedConcepts.length > 0) {
+                  e.preventDefault();
+                  stepSearchMatch(e.shiftKey ? -1 : 1);
+                }
+              }}
             />
+            {normalizedQuery && (
+              <span className="galaxy-search-count" title="匹配数量">
+                {matchedConcepts.length > 0
+                  ? `${matchCursor + 1}/${matchedConcepts.length}`
+                  : '0'}
+              </span>
+            )}
+            {normalizedQuery && matchedConcepts.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="galaxy-search-nav"
+                  onClick={() => stepSearchMatch(-1)}
+                  title="上一个匹配 (Shift+Enter)"
+                >
+                  <ChevronLeft size={12} />
+                </button>
+                <button
+                  type="button"
+                  className="galaxy-search-nav"
+                  onClick={() => stepSearchMatch(1)}
+                  title="下一个匹配 (Enter)"
+                >
+                  <ChevronRight size={12} />
+                </button>
+              </>
+            )}
             {searchQuery && (
               <button
                 type="button"
@@ -1009,10 +1412,10 @@ export default function GalaxyView() {
             type="button"
             className={`galaxy-btn${labelMode === 'all' ? ' is-on' : ''}`}
             onClick={() => setLabelMode((m) => (m === 'smart' ? 'all' : 'smart'))}
-            title="简洁全景只显示领域与关键桥梁；全量模式显示全部概念标签"
+            title="全量防重叠：自动隐藏重叠标签；简洁全景：只显示领域与关键桥梁"
           >
             <Eye size={13} />
-            <span>{labelMode === 'all' ? '全量概念' : '简洁全景'}</span>
+            <span>{labelMode === 'all' ? '全量防重叠' : '简洁全景'}</span>
           </button>
 
           <button
@@ -1125,34 +1528,44 @@ export default function GalaxyView() {
             </button>
           </div>
           {!dockCollapsed && (
-            <div className="galaxy-3d-dock-list">
-              <button
-                type="button"
-                className={`galaxy-3d-dock-item${!activeDomainId ? ' is-active' : ''}`}
-                onClick={() => setViewPreset('iso')}
-              >
-                <span className="galaxy-domain-dot" style={{ background: '#38bdf8' }} />
-                <span className="galaxy-3d-dock-name">全景星系</span>
-                <span className="galaxy-3d-count">{totalConcepts}</span>
-              </button>
-              {scene.domains.map((d) => (
+            <>
+              <div className="galaxy-3d-dock-filter">
+                <input
+                  type="text"
+                  placeholder="筛选星域..."
+                  value={dockQuery}
+                  onChange={(e) => setDockQuery(e.target.value)}
+                />
+              </div>
+              <div className="galaxy-3d-dock-list">
                 <button
-                  key={d.facet.id}
                   type="button"
-                  className={`galaxy-3d-dock-item${activeDomainId === d.facet.id ? ' is-active' : ''}`}
-                  onMouseEnter={() => setHoveredDomainId(d.facet.id)}
-                  onMouseLeave={() => setHoveredDomainId(null)}
-                  onClick={() => focusDomain(d.facet.id)}
+                  className={`galaxy-3d-dock-item${!activeDomainId ? ' is-active' : ''}`}
+                  onClick={() => setViewPreset('iso')}
                 >
-                  <span className="galaxy-domain-dot" style={{ background: d.facet.color }} />
-                  <span className="galaxy-3d-dock-name">{d.facet.label}</span>
-                  <span className="galaxy-3d-dock-type" title={d.isHub ? '跨界星门灯塔' : '主星系'}>
-                    {d.isHub ? '◆' : '●'}
-                  </span>
-                  <span className="galaxy-3d-count">{d.totalCount}</span>
+                  <span className="galaxy-domain-dot" style={{ background: '#38bdf8' }} />
+                  <span className="galaxy-3d-dock-name">全景星系</span>
+                  <span className="galaxy-3d-count">{totalConcepts}</span>
                 </button>
-              ))}
-            </div>
+                {filteredDomains.map((d) => (
+                  <button
+                    key={d.facet.id}
+                    type="button"
+                    className={`galaxy-3d-dock-item${activeDomainId === d.facet.id ? ' is-active' : ''}`}
+                    onMouseEnter={() => setHoveredDomainId(d.facet.id)}
+                    onMouseLeave={() => setHoveredDomainId(null)}
+                    onClick={() => focusDomain(d.facet.id)}
+                  >
+                    <span className="galaxy-domain-dot" style={{ background: d.facet.color }} />
+                    <span className="galaxy-3d-dock-name">{d.facet.label}</span>
+                    <span className="galaxy-3d-dock-type" title={d.isHub ? '跨界星门灯塔' : '主星系'}>
+                      {d.isHub ? '◆' : '●'}
+                    </span>
+                    <span className="galaxy-3d-count">{d.totalCount}</span>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </aside>
 
@@ -1169,6 +1582,22 @@ export default function GalaxyView() {
                   .map((fid) => facetById.get(fid)?.label ?? fid)
                   .join(' × ')}
               </span>
+              <button
+                type="button"
+                className="galaxy-3d-inspector-action"
+                onClick={() => handleSelectNode(activeFocusConcept.node.id, true)}
+                title="飞向并居中聚焦"
+              >
+                <Crosshair size={12} />
+              </button>
+              <button
+                type="button"
+                className="galaxy-3d-inspector-action"
+                onClick={clearSelection}
+                title="取消选中 (Esc)"
+              >
+                <X size={12} />
+              </button>
             </div>
             {activeFocusPeers.length > 0 && (
               <div className="galaxy-3d-inspector-peers">
@@ -1189,17 +1618,41 @@ export default function GalaxyView() {
           </aside>
         )}
 
-        <div className="galaxy-3d-hud">
-          <span>左键拖拽：360° 旋转</span>
-          <span>滚轮：缩放景深</span>
-          <span>右键 / Shift+拖拽：平移</span>
-          <span>点击领域：聚焦放大</span>
-          <span className="galaxy-3d-legend">
-            <i className="is-cyan" /> 节点直连
-          </span>
-          <span className="galaxy-3d-legend">
-            <i className="is-amber" /> 3D 晶体桥梁
-          </span>
+        <div className="galaxy-3d-bottom-bar">
+          <div className="galaxy-3d-hud">
+            <span>左键拖拽：旋转</span>
+            <span>滚轮：光标缩放</span>
+            <span className="galaxy-3d-hud-extra">右键 / Shift+拖拽：平移</span>
+            <span className="galaxy-3d-hud-extra">点空白：取消选中</span>
+            <span className="galaxy-3d-legend">
+              <i className="is-cyan" /> 节点直连
+            </span>
+            <span className="galaxy-3d-legend">
+              <i className="is-amber" /> 3D 晶体桥梁
+            </span>
+          </div>
+
+          <div className="galaxy-3d-controls">
+            <button type="button" onClick={() => zoomBy(0.8)} title="缩小">
+              <Minus size={13} />
+            </button>
+            <span className="galaxy-3d-zoom">{zoomPct}%</span>
+            <button type="button" onClick={() => zoomBy(1.25)} title="放大">
+              <Plus size={13} />
+            </button>
+            <span className="galaxy-3d-ctrl-sep" />
+            <button type="button" onClick={() => setViewPreset('top')} title="3D 俯视图">
+              <Compass size={12} />
+              <span>俯视</span>
+            </button>
+            <button type="button" onClick={() => setViewPreset('front')} title="3D 平视切片">
+              <span>平视</span>
+            </button>
+            <button type="button" onClick={() => setViewPreset('iso')} title="重置 3D 视角">
+              <RotateCcw size={12} />
+              <span>重置</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

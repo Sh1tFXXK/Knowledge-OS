@@ -704,3 +704,180 @@ export function buildGalaxyScene3D(
 
   return { domains, domainMap, concepts, conceptMap, edges, stars };
 }
+
+/**
+ * 以光标位置为缩放中心调整相机 zoom，保证焦点平面上光标处世界点不漂移
+ */
+export function zoomCameraAtPoint(
+  cam: Camera3D,
+  factor: number,
+  cursorX: number,
+  cursorY: number,
+  width: number,
+  height: number,
+  minZoom = 0.28,
+  maxZoom = 3.2,
+): Camera3D {
+  const nextZoom = Math.max(minZoom, Math.min(maxZoom, cam.zoom * factor));
+  const actualRatio = nextZoom / Math.max(0.001, cam.zoom);
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+  return {
+    ...cam,
+    zoom: nextZoom,
+    panX: cursorX - cx - (cursorX - cx - cam.panX) * actualRatio,
+    panY: cursorY - cy - (cursorY - cy - cam.panY) * actualRatio,
+  };
+}
+
+export interface LabelCandidate {
+  id: string;
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  priority: number;
+  forceVisible: boolean;
+}
+
+export interface LabelObstacle {
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+}
+
+/** 估算概念胶囊标签的屏幕宽高 */
+export function estimateLabelDimensions(label: string, isBridge: boolean): { w: number; h: number } {
+  let units = 0;
+  for (let i = 0; i < label.length; i += 1) {
+    units += label.charCodeAt(i) > 255 ? 11.5 : 6.8;
+  }
+  const bridgeExtra = isBridge ? 36 : 0;
+  return {
+    w: Math.max(40, Math.min(200, Math.round(units + 18 + bridgeExtra))),
+    h: isBridge ? 24 : 21,
+  };
+}
+
+/**
+ * 基于空间哈希的 2D 屏幕标签碰撞避让：
+ * - 先注册领域胶囊占区（obstacles），再落位强制显示项（焦点/命中/搜索），普通标签自动让开；
+ * - 其余按优先级贪心占位，互不遮挡；
+ * - 被避让的节点退化为 Canvas 星点，仍可悬浮/点击。
+ */
+export function computeVisibleConceptLabels(
+  candidates: readonly LabelCandidate[],
+  width: number,
+  height: number,
+  cellSize = 64,
+  obstacles: readonly LabelObstacle[] = [],
+): Set<string> {
+  const visible = new Set<string>();
+  const ordered = [...candidates].sort(
+    (a, b) => Number(b.forceVisible) - Number(a.forceVisible) || b.priority - a.priority,
+  );
+
+  interface Box {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  }
+  const grid = new Map<string, Box[]>();
+  const padX = 5;
+  const padY = 4;
+
+  const overlaps = (box: Box): boolean => {
+    const c0 = Math.floor(box.x0 / cellSize);
+    const c1 = Math.floor(box.x1 / cellSize);
+    const r0 = Math.floor(box.y0 / cellSize);
+    const r1 = Math.floor(box.y1 / cellSize);
+    for (let cx = c0; cx <= c1; cx += 1) {
+      for (let cy = r0; cy <= r1; cy += 1) {
+        const list = grid.get(`${cx}:${cy}`);
+        if (!list) continue;
+        for (const other of list) {
+          if (box.x0 < other.x1 && box.x1 > other.x0 && box.y0 < other.y1 && box.y1 > other.y0) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  const insert = (box: Box) => {
+    const c0 = Math.floor(box.x0 / cellSize);
+    const c1 = Math.floor(box.x1 / cellSize);
+    const r0 = Math.floor(box.y0 / cellSize);
+    const r1 = Math.floor(box.y1 / cellSize);
+    for (let cx = c0; cx <= c1; cx += 1) {
+      for (let cy = r0; cy <= r1; cy += 1) {
+        const key = `${cx}:${cy}`;
+        const list = grid.get(key) ?? [];
+        list.push(box);
+        grid.set(key, list);
+      }
+    }
+  };
+
+  for (const obs of obstacles) {
+    insert({
+      x0: obs.sx - obs.w * 0.5 - padX,
+      y0: obs.sy - obs.h * 0.5 - padY,
+      x1: obs.sx + obs.w * 0.5 + padX,
+      y1: obs.sy + obs.h * 0.5 + padY,
+    });
+  }
+
+  for (const item of ordered) {
+    if (item.sx < 16 || item.sx > width - 16 || item.sy < 16 || item.sy > height - 16) {
+      continue;
+    }
+    const box: Box = {
+      x0: item.sx - item.w * 0.5 - padX,
+      y0: item.sy - item.h * 0.5 - padY,
+      x1: item.sx + item.w * 0.5 + padX,
+      y1: item.sy + item.h * 0.5 + padY,
+    };
+    if (item.forceVisible || !overlaps(box)) {
+      visible.add(item.id);
+      insert(box);
+    }
+  }
+  return visible;
+}
+
+export interface HitTestTarget {
+  id: string;
+  sx: number;
+  sy: number;
+  depth: number;
+  hitRadius: number;
+}
+
+/** 拾取 Canvas 上的退化星点或领域球体（近景优先） */
+export function hitTestGalaxy3D(
+  mx: number,
+  my: number,
+  domains: readonly HitTestTarget[],
+  concepts: readonly HitTestTarget[],
+): { kind: 'domain' | 'concept'; id: string } | null {
+  let bestConcept: HitTestTarget | null = null;
+  for (const c of concepts) {
+    if (Math.hypot(mx - c.sx, my - c.sy) <= c.hitRadius) {
+      if (!bestConcept || c.depth < bestConcept.depth) bestConcept = c;
+    }
+  }
+  if (bestConcept) return { kind: 'concept', id: bestConcept.id };
+
+  let bestDomain: HitTestTarget | null = null;
+  for (const d of domains) {
+    if (Math.hypot(mx - d.sx, my - d.sy) <= d.hitRadius) {
+      if (!bestDomain || d.depth < bestDomain.depth) bestDomain = d;
+    }
+  }
+  if (bestDomain) return { kind: 'domain', id: bestDomain.id };
+  return null;
+}
