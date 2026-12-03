@@ -36,11 +36,18 @@ export interface ProjectedPoint {
   rz: number;
 }
 
+export interface PillarNest3D {
+  id: string;
+  pos: Vec3;
+  radius: number;
+}
+
 export interface Domain3D {
   facet: GalaxyFacet;
   pos: Vec3;
   radius: number;
   orbitRadius: number;
+  shellRadius: number;
   tiltX: number;
   tiltZ: number;
   rankScore: number;
@@ -48,6 +55,7 @@ export interface Domain3D {
   totalCount: number;
   isHub: boolean;
   archetype: 'beacon' | 'constellation' | 'ring';
+  pillarNests: PillarNest3D[];
 }
 
 export interface Concept3D {
@@ -66,9 +74,10 @@ export interface Edge3D {
   id: string;
   srcId: string;
   dstId: string;
-  kind: 'cross-node' | 'bridge-domain' | 'pillar-child';
+  kind: 'cross-node' | 'bridge-domain' | 'pillar-child' | 'intra-node' | 'domain-link';
   color: string;
   label?: string;
+  bundleMid?: Vec3;
 }
 
 export interface GalaxyScene3D {
@@ -301,6 +310,13 @@ export function buildGalaxyScene3D(
     }
   }
 
+  const govToGovEdges = connections.filter(
+    (c) => governorIds.has(c.sourceBlockId) && governorIds.has(c.targetBlockId) && c.sourceBlockId !== c.targetBlockId,
+  );
+  for (const c of govToGovEdges) {
+    addPairWeight(c.sourceBlockId, c.targetBlockId, 3.0);
+  }
+
   // 统计每个领域的独有概念数
   const exclusiveByFacet = new Map<string, GalaxyNode[]>();
   for (const f of graph.facets) exclusiveByFacet.set(f.id, []);
@@ -316,86 +332,175 @@ export function buildGalaxyScene3D(
   const rankedFacets = [...graph.facets].sort((a, b) => {
     const scoreA = (domainCrossScore.get(a.id) ?? 0) * 5 + a.members.length * 0.4;
     const scoreB = (domainCrossScore.get(b.id) ?? 0) * 5 + b.members.length * 0.4;
-    return scoreB - scoreA;
+    return scoreB - scoreA || a.id.localeCompare(b.id);
   });
 
-  // 1) 将领域分为「主星系（有独有成员）」与「枢纽灯塔（0 独有跨界中继）」，用秩序三层星盘排列（不混乱）
-  const mainFacets = rankedFacets.filter((f) => (exclusiveByFacet.get(f.id)?.length ?? 0) > 0);
-  const hubFacets = rankedFacets.filter((f) => (exclusiveByFacet.get(f.id)?.length ?? 0) === 0);
+  // 预计算每个领域的嵌套壳半径（严格包裹内部概念）
+  const shellRadiusMap = new Map<string, number>();
+  const orbitRadiusMap = new Map<string, number>();
+  for (const f of rankedFacets) {
+    const exc = exclusiveByFacet.get(f.id) ?? [];
+    const isHub = exc.length === 0;
+    const orbitR = isHub ? 52 : Math.max(125, 98 + Math.sqrt(exc.length) * 32);
+    const shellR = isHub ? 62 : Math.round(orbitR * 1.22);
+    orbitRadiusMap.set(f.id, orbitR);
+    shellRadiusMap.set(f.id, shellR);
+  }
 
-  // 贪心邻接链：让连线最强的主星系在环上彼此相邻
-  const orderedMain: GalaxyFacet[] = [];
-  const remainingMain = new Set(mainFacets.map((f) => f.id));
-  if (mainFacets.length > 0) {
-    let cur = mainFacets[0];
-    orderedMain.push(cur);
-    remainingMain.delete(cur.id);
-    while (remainingMain.size > 0) {
-      let best: GalaxyFacet | null = null;
-      let bestWeight = -1;
-      for (const cand of mainFacets) {
-        if (!remainingMain.has(cand.id)) continue;
-        const key = cur.id < cand.id ? `${cur.id}|${cand.id}` : `${cand.id}|${cur.id}`;
-        const w = domainPairWeight.get(key) ?? 0;
-        if (w > bestWeight) {
-          bestWeight = w;
-          best = cand;
+  // 1) 真实内连驱动的 3D 力导向布局：用 3D Fibonacci 球面做确定性初值，按真实连线权重聚拢并消除重叠
+  const posMap = new Map<string, Vec3>();
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const totalFacets = Math.max(1, rankedFacets.length);
+  rankedFacets.forEach((f, idx) => {
+    const t = totalFacets === 1 ? 0 : idx / (totalFacets - 1);
+    const yNorm = 1 - t * 2;
+    const rHoriz = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+    const theta = goldenAngle * idx;
+    const seedR = 320 + (idx / totalFacets) * 380;
+    posMap.set(f.id, {
+      x: Math.cos(theta) * rHoriz * seedR,
+      y: yNorm * seedR * 0.58,
+      z: Math.sin(theta) * rHoriz * seedR,
+    });
+  });
+
+  const disp = new Map<string, Vec3>();
+  for (const f of rankedFacets) disp.set(f.id, { x: 0, y: 0, z: 0 });
+
+  for (let iter = 0; iter < 110; iter += 1) {
+    const temp = 42 * Math.pow(0.975, iter);
+    for (const f of rankedFacets) {
+      const d = disp.get(f.id)!;
+      d.x = 0;
+      d.y = 0;
+      d.z = 0;
+    }
+
+    // 领域间斥力（保证嵌套壳之间留有明确空间间隙，永不穿插）
+    for (let i = 0; i < rankedFacets.length; i += 1) {
+      const fA = rankedFacets[i];
+      const pA = posMap.get(fA.id)!;
+      const rA = shellRadiusMap.get(fA.id)!;
+      for (let j = i + 1; j < rankedFacets.length; j += 1) {
+        const fB = rankedFacets[j];
+        const pB = posMap.get(fB.id)!;
+        const rB = shellRadiusMap.get(fB.id)!;
+        const dx = pB.x - pA.x;
+        const dy = pB.y - pA.y;
+        const dz = pB.z - pA.z;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        const minDist = rA + rB + 130;
+        if (dist < minDist * 1.45) {
+          const rep = dist < minDist
+            ? (minDist - dist) * 0.72 + 12
+            : ((minDist * 1.45 - dist) / minDist) * 14;
+          const fx = (dx / dist) * rep;
+          const fy = (dy / dist) * rep;
+          const fz = (dz / dist) * rep;
+          disp.get(fA.id)!.x -= fx;
+          disp.get(fA.id)!.y -= fy;
+          disp.get(fA.id)!.z -= fz;
+          disp.get(fB.id)!.x += fx;
+          disp.get(fB.id)!.y += fy;
+          disp.get(fB.id)!.z += fz;
         }
       }
-      cur = best ?? mainFacets.find((f) => remainingMain.has(f.id))!;
-      orderedMain.push(cur);
-      remainingMain.delete(cur.id);
+    }
+
+    // 基于真实跨界连线 & 桥梁共享的引力弹簧（相连即相邻）
+    for (const [key, weight] of domainPairWeight.entries()) {
+      const [idA, idB] = key.split('|');
+      const pA = posMap.get(idA);
+      const pB = posMap.get(idB);
+      if (!pA || !pB) continue;
+      const rA = shellRadiusMap.get(idA)!;
+      const rB = shellRadiusMap.get(idB)!;
+      const dx = pB.x - pA.x;
+      const dy = pB.y - pA.y;
+      const dz = pB.z - pA.z;
+      const dist = Math.hypot(dx, dy, dz) || 0.1;
+      const ideal = rA + rB + Math.max(110, 240 - Math.min(120, weight * 14));
+      if (dist > ideal) {
+        const pull = Math.min(48, (dist - ideal) * 0.048 * Math.min(3.5, 0.7 + weight * 0.25));
+        const fx = (dx / dist) * pull;
+        const fy = (dy / dist) * pull;
+        const fz = (dz / dist) * pull;
+        disp.get(idA)!.x += fx;
+        disp.get(idA)!.y += fy;
+        disp.get(idA)!.z += fz;
+        disp.get(idB)!.x -= fx;
+        disp.get(idB)!.y -= fy;
+        disp.get(idB)!.z -= fz;
+      }
+    }
+
+    // 柔和向心引力 + 适度 Y 轴压缩保持观感舒展
+    for (const f of rankedFacets) {
+      const p = posMap.get(f.id)!;
+      const d = disp.get(f.id)!;
+      d.x -= p.x * 0.032;
+      d.y -= p.y * 0.055;
+      d.z -= p.z * 0.032;
+
+      const dLen = Math.hypot(d.x, d.y, d.z) || 1;
+      const step = Math.min(dLen, temp);
+      p.x += (d.x / dLen) * step;
+      p.y += (d.y / dLen) * step;
+      p.z += (d.z / dLen) * step;
     }
   }
 
-  const posMap = new Map<string, Vec3>();
-  // 上层内环（核心 3~4 颗最高权重星系，高位错落） + 中层主环（其余主星系）
-  const innerCount = Math.min(3, orderedMain.length);
-  orderedMain.forEach((f, idx) => {
-    if (idx < innerCount) {
-      const theta = (idx / Math.max(1, innerCount)) * Math.PI * 2 - Math.PI * 0.25;
-      const r = 265;
-      const y = -92 + (idx % 2) * 32;
-      posMap.set(f.id, { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r });
-    } else {
-      const outerIdx = idx - innerCount;
-      const outerTotal = Math.max(1, orderedMain.length - innerCount);
-      const theta = (outerIdx / outerTotal) * Math.PI * 2 + 0.22;
-      const r = 535;
-      const y = -10 + ((outerIdx % 3) - 1) * 30;
-      posMap.set(f.id, { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r });
-    }
-  });
-
-  // 下层外环：跨界枢纽灯塔放在与关联主星系方向一致的对应扇区，并做角度防重合
-  const usedHubAngles: number[] = [];
-  hubFacets.forEach((f, idx) => {
-    let sx = 0;
-    let sz = 0;
-    let cnt = 0;
-    for (const [key, w] of domainPairWeight.entries()) {
-      const [a, b] = key.split('|');
-      const other = a === f.id ? b : b === f.id ? a : null;
-      if (other && posMap.has(other)) {
-        const op = posMap.get(other)!;
-        sx += op.x * w;
-        sz += op.z * w;
-        cnt += w;
+  // 最终硬约束分离：确保任意两领域嵌套壳绝不交叉重叠，并整体居中到原点
+  for (let pass = 0; pass < 30; pass += 1) {
+    let anyPush = false;
+    for (let i = 0; i < rankedFacets.length; i += 1) {
+      const fA = rankedFacets[i];
+      const pA = posMap.get(fA.id)!;
+      const rA = shellRadiusMap.get(fA.id)!;
+      for (let j = i + 1; j < rankedFacets.length; j += 1) {
+        const fB = rankedFacets[j];
+        const pB = posMap.get(fB.id)!;
+        const rB = shellRadiusMap.get(fB.id)!;
+        const dx = pB.x - pA.x;
+        const dy = pB.y - pA.y;
+        const dz = pB.z - pA.z;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        const minDist = rA + rB + 110;
+        if (dist < minDist) {
+          anyPush = true;
+          const push = ((minDist - dist) / dist) * 0.52;
+          pA.x -= dx * push;
+          pA.y -= dy * push;
+          pA.z -= dz * push;
+          pB.x += dx * push;
+          pB.y += dy * push;
+          pB.z += dz * push;
+        }
       }
     }
-    let ang = cnt > 0 ? Math.atan2(sz, sx) : (idx / Math.max(1, hubFacets.length)) * Math.PI * 2;
-    for (let attempt = 0; attempt < 16; attempt += 1) {
-      const conflict = usedHubAngles.some((ua) => {
-        const diff = Math.atan2(Math.sin(ang - ua), Math.cos(ang - ua));
-        return Math.abs(diff) < 0.48;
-      });
-      if (!conflict) break;
-      ang += 0.44;
+    if (!anyPush) break;
+  }
+
+  if (rankedFacets.length > 0) {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (const f of rankedFacets) {
+      const p = posMap.get(f.id)!;
+      cx += p.x;
+      cy += p.y;
+      cz += p.z;
     }
-    usedHubAngles.push(ang);
-    const r = 645;
-    posMap.set(f.id, { x: Math.cos(ang) * r, y: 90, z: Math.sin(ang) * r });
-  });
+    cx /= rankedFacets.length;
+    cy /= rankedFacets.length;
+    cz /= rankedFacets.length;
+    for (const f of rankedFacets) {
+      const p = posMap.get(f.id)!;
+      p.x -= cx;
+      p.y -= cy;
+      p.z -= cz;
+    }
+  }
 
   // 构建 Domain3D 列表
   const domains: Domain3D[] = rankedFacets.map((facet, idx) => {
@@ -413,26 +518,30 @@ export function buildGalaxyScene3D(
         : 'ring';
     const pos = posMap.get(facet.id)!;
     const rankScore = (domainCrossScore.get(facet.id) ?? 0) * 5 + facet.members.length * 0.4;
-    const orbitRadius = isHub ? 52 : Math.max(135, 110 + Math.sqrt(exc.length) * 34);
+    const orbitRadius = orbitRadiusMap.get(facet.id)!;
+    const shellRadius = shellRadiusMap.get(facet.id)!;
     return {
       facet,
       pos,
       radius: isHub ? 17 : Math.min(28, 16 + Math.sqrt(exc.length) * 1.6),
       orbitRadius,
-      tiltX: ((idx % 5) - 2) * 0.28 + 0.22,
-      tiltZ: (((idx * 3) % 5) - 2) * 0.22,
+      shellRadius,
+      tiltX: ((idx % 5) - 2) * 0.24 + 0.18,
+      tiltZ: (((idx * 3) % 5) - 2) * 0.18,
       rankScore,
       exclusiveCount: exc.length,
       totalCount: facet.members.length,
       isHub,
       archetype,
+      pillarNests: [],
     };
   });
   const domainMap = new Map(domains.map((d) => [d.facet.id, d]));
 
-  // 生成概念 3D 坐标 + 内部父子边
+  // 生成概念 3D 坐标 + 嵌套支柱壳 + 全部真实内部/外部关系边
   const concepts: Concept3D[] = [];
   const edges: Edge3D[] = [];
+  const existingConceptEdgePairs = new Set<string>();
 
   for (const d of domains) {
     const exc = exclusiveByFacet.get(d.facet.id) ?? [];
@@ -446,10 +555,18 @@ export function buildGalaxyScene3D(
       }
     }
 
-    // 计算内部邻接归属支柱
+    // 真实同域概念边
+    const intraConns = connections.filter(
+      (c) =>
+        !governorIds.has(c.sourceBlockId) &&
+        !governorIds.has(c.targetBlockId) &&
+        excSet.has(c.sourceBlockId) &&
+        excSet.has(c.targetBlockId) &&
+        c.sourceBlockId !== c.targetBlockId,
+    );
+
     const adj = new Map<string, string[]>();
-    for (const c of connections) {
-      if (!excSet.has(c.sourceBlockId) || !excSet.has(c.targetBlockId)) continue;
+    for (const c of intraConns) {
       if (!adj.has(c.sourceBlockId)) adj.set(c.sourceBlockId, []);
       if (!adj.has(c.targetBlockId)) adj.set(c.targetBlockId, []);
       adj.get(c.sourceBlockId)!.push(c.targetBlockId);
@@ -472,7 +589,6 @@ export function buildGalaxyScene3D(
       }
     }
 
-    // 排序：有跨界连线的、支柱节点、度数高的排在前面/内环
     const sortedExc = [...exc].sort((a, b) => {
       const da = (nodeCrossDegree.get(a.id) ?? 0) * 10 + (directIds.has(a.id) ? 4 : 0);
       const db = (nodeCrossDegree.get(b.id) ?? 0) * 10 + (directIds.has(b.id) ? 4 : 0);
@@ -482,9 +598,10 @@ export function buildGalaxyScene3D(
     const innerNodes = sortedExc.filter((n) => directIds.has(n.id) || (nodeCrossDegree.get(n.id) ?? 0) > 0);
     const outerNodes = sortedExc.filter((n) => !directIds.has(n.id) && (nodeCrossDegree.get(n.id) ?? 0) === 0);
 
-    // 记录支柱角度并按扇区归簇子节点，让「主干 → 枝叶」在 3D 空间物理相邻
+    const pillarPosMap = new Map<string, Vec3>();
     const pillarAngle = new Map<string, number>();
     const pillarChildCounts = new Map<string, number>();
+    const startIdx = concepts.length;
 
     const placeNodeOnOrbit = (
       n: GalaxyNode,
@@ -498,6 +615,7 @@ export function buildGalaxyScene3D(
       const targets = nodeCrossTargetFacets.get(n.id);
       const pid = ownerPillar.get(n.id);
       let angle = (idx / Math.max(1, total)) * Math.PI * 2;
+      let worldPos: Vec3 | null = null;
 
       if (targets && targets.size > 0) {
         let tx = 0;
@@ -513,33 +631,55 @@ export function buildGalaxyScene3D(
         }
         if (count > 0) {
           const baseAngle = Math.atan2(tz, tx);
-          angle = baseAngle + ((idx % 5) - 2) * 0.22;
+          angle = baseAngle + ((idx % 5) - 2) * 0.2;
         }
-      } else if (!isInner && pid && pillarAngle.has(pid)) {
+      } else if (!isInner && pid && pillarPosMap.has(pid)) {
+        // 子概念真实嵌套环绕在所属支柱周围
+        const pCenter = pillarPosMap.get(pid)!;
         const subIdx = pillarChildCounts.get(pid) ?? 0;
         pillarChildCounts.set(pid, subIdx + 1);
-        const spread = ((subIdx % 5) - 2) * 0.17 + Math.floor(subIdx / 5) * 0.08;
-        angle = pillarAngle.get(pid)! + spread;
+        const subAng = (pillarAngle.get(pid) ?? 0) + (subIdx * 1.15 - 0.6);
+        const subR = 46 + (subIdx % 3) * 14;
+        const subOff = rotateOrbitOffset(
+          Math.cos(subAng) * subR,
+          ((subIdx % 3) - 1) * 14,
+          Math.sin(subAng) * subR,
+          d.tiltX,
+          d.tiltZ,
+        );
+        worldPos = {
+          x: pCenter.x + subOff.x,
+          y: pCenter.y + subOff.y,
+          z: pCenter.z + subOff.z,
+        };
+      }
+
+      if (!worldPos) {
+        const ringR = rMin + ((idx % 4) / 3) * (rMax - rMin);
+        const localY = yLayer + ((idx % 7) - 3) * 12;
+        const off = rotateOrbitOffset(
+          Math.cos(angle) * ringR,
+          localY,
+          Math.sin(angle) * ringR,
+          d.tiltX,
+          d.tiltZ,
+        );
+        worldPos = {
+          x: d.pos.x + off.x,
+          y: d.pos.y + off.y,
+          z: d.pos.z + off.z,
+        };
       }
 
       if (directIds.has(n.id)) {
         pillarAngle.set(n.id, angle);
+        pillarPosMap.set(n.id, worldPos);
       }
-
-      const ringR = rMin + ((idx % 4) / 3) * (rMax - rMin);
-      const localY = yLayer + ((idx % 7) - 3) * 14;
-      const off = rotateOrbitOffset(
-        Math.cos(angle) * ringR,
-        localY,
-        Math.sin(angle) * ringR,
-        d.tiltX,
-        d.tiltZ,
-      );
 
       const hasCross = (nodeCrossDegree.get(n.id) ?? 0) > 0;
       concepts.push({
         node: n,
-        pos: { x: d.pos.x + off.x, y: d.pos.y + off.y, z: d.pos.z + off.z },
+        pos: worldPos,
         facetId: d.facet.id,
         pillarId: pid && pid !== n.id ? pid : undefined,
         isBridge: false,
@@ -550,16 +690,16 @@ export function buildGalaxyScene3D(
       });
     };
 
-    const startIdx = concepts.length;
     innerNodes.forEach((n, idx) =>
-      placeNodeOnOrbit(n, idx, innerNodes.length, d.orbitRadius * 0.56, d.orbitRadius * 0.8, -14, true),
+      placeNodeOnOrbit(n, idx, innerNodes.length, d.orbitRadius * 0.58, d.orbitRadius * 0.92, -8, true),
     );
     outerNodes.forEach((n, idx) =>
-      placeNodeOnOrbit(n, idx, outerNodes.length, d.orbitRadius * 0.9, d.orbitRadius * 1.32, 16, false),
+      placeNodeOnOrbit(n, idx, outerNodes.length, d.orbitRadius * 0.78, d.orbitRadius * 1.06, 16, false),
     );
 
-    // 同领域内部 3D 最小间距松弛：在三维空间直接拉开文字节点，既不互相遮挡又保证转动零跳动
+    // 同领域内部 3D 最小间距松弛 + 严格嵌套约束（保持所有成员落在领域包围壳内）
     const domainNodes = concepts.slice(startIdx);
+    const maxLocalR = d.shellRadius * 0.92;
     for (let pass = 0; pass < 24; pass += 1) {
       for (let i = 0; i < domainNodes.length; i += 1) {
         for (let j = i + 1; j < domainNodes.length; j += 1) {
@@ -569,9 +709,9 @@ export function buildGalaxyScene3D(
           const dy = b.y - a.y;
           const dz = b.z - a.z;
           const dist = Math.hypot(dx, dy, dz) || 0.1;
-          const minGap = 62;
+          const minGap = 54;
           if (dist < minGap) {
-            const push = ((minGap - dist) / dist) * 0.25;
+            const push = ((minGap - dist) / dist) * 0.24;
             a.x -= dx * push;
             a.y -= dy * push;
             a.z -= dz * push;
@@ -581,24 +721,92 @@ export function buildGalaxyScene3D(
           }
         }
       }
+      for (const dn of domainNodes) {
+        const dx = dn.pos.x - d.pos.x;
+        const dy = dn.pos.y - d.pos.y;
+        const dz = dn.pos.z - d.pos.z;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        if (dist > maxLocalR) {
+          const scale = maxLocalR / dist;
+          dn.pos.x = d.pos.x + dx * scale;
+          dn.pos.y = d.pos.y + dy * scale;
+          dn.pos.z = d.pos.z + dz * scale;
+        }
+      }
     }
 
-    // 内部支柱 → 子概念 3D 微连线
+    // 计算每个支柱的嵌套子壳（当支柱拥有 ≥ 2 个子节点时展示局部嵌套边界）
+    const domainNodeById = new Map(domainNodes.map((dn) => [dn.node.id, dn]));
+    for (const pid of directIds) {
+      const pNode = domainNodeById.get(pid);
+      if (!pNode) continue;
+      const children = domainNodes.filter((dn) => dn.pillarId === pid && dn.node.id !== pid);
+      if (children.length < 2) continue;
+      let maxChildDist = 36;
+      for (const ch of children) {
+        const cd = Math.hypot(
+          ch.pos.x - pNode.pos.x,
+          ch.pos.y - pNode.pos.y,
+          ch.pos.z - pNode.pos.z,
+        );
+        if (cd + 14 > maxChildDist) maxChildDist = cd + 14;
+      }
+      d.pillarNests.push({
+        id: pid,
+        pos: pNode.pos,
+        radius: Math.min(d.shellRadius * 0.45, maxChildDist),
+      });
+    }
+
+    // 保留全部真实同域概念边（带语义 Bundling 控制点，贴合领域中心避免杂乱）
+    for (const c of intraConns) {
+      const pairKey = c.sourceBlockId < c.targetBlockId
+        ? `${c.sourceBlockId}|${c.targetBlockId}`
+        : `${c.targetBlockId}|${c.sourceBlockId}`;
+      existingConceptEdgePairs.add(pairKey);
+      const pA = domainNodeById.get(c.sourceBlockId)?.pos;
+      const pB = domainNodeById.get(c.targetBlockId)?.pos;
+      let bundleMid: Vec3 | undefined;
+      if (pA && pB) {
+        const mx = (pA.x + pB.x) * 0.5;
+        const my = (pA.y + pB.y) * 0.5;
+        const mz = (pA.z + pB.z) * 0.5;
+        bundleMid = {
+          x: mx * 0.78 + d.pos.x * 0.22,
+          y: my * 0.78 + d.pos.y * 0.22 - 14,
+          z: mz * 0.78 + d.pos.z * 0.22,
+        };
+      }
+      edges.push({
+        id: `intra-${c.id}`,
+        srcId: c.sourceBlockId,
+        dstId: c.targetBlockId,
+        kind: 'intra-node',
+        color: d.facet.color,
+        label: c.label,
+        bundleMid,
+      });
+    }
+
+    // 补全未被同域边直接覆盖的「支柱 → 子概念」嵌套归属丝
     for (const n of exc) {
       const pid = ownerPillar.get(n.id);
       if (pid && pid !== n.id) {
-        edges.push({
-          id: `in-${pid}-${n.id}`,
-          srcId: pid,
-          dstId: n.id,
-          kind: 'pillar-child',
-          color: d.facet.color,
-        });
+        const pairKey = pid < n.id ? `${pid}|${n.id}` : `${n.id}|${pid}`;
+        if (!existingConceptEdgePairs.has(pairKey)) {
+          edges.push({
+            id: `in-${pid}-${n.id}`,
+            srcId: pid,
+            dstId: n.id,
+            kind: 'pillar-child',
+            color: d.facet.color,
+          });
+        }
       }
     }
   }
 
-  // 跨界桥梁节点放在关联领域的上层悬浮空间重心，并做间距斥力分离，避免堆叠成串
+  // 跨界桥梁节点放在关联宿主领域包围壳的交界重心处，并做间距斥力分离
   const bridgePositions: Array<{ cn: GalaxyNode; pos: Vec3 }> = crossNodes.map((cn, idx) => {
     let sx = 0;
     let sy = 0;
@@ -614,12 +822,12 @@ export function buildGalaxyScene3D(
       }
     }
     const cx = count > 0 ? sx / count : 0;
-    const cy = (count > 0 ? sy / count : 0) - 52 - (idx % 3) * 20;
+    const cy = (count > 0 ? sy / count : 0) - 24 - (idx % 3) * 14;
     const cz = count > 0 ? sz / count : 0;
     return { cn, pos: { x: cx, y: cy, z: cz } };
   });
 
-  for (let pass = 0; pass < 18; pass += 1) {
+  for (let pass = 0; pass < 20; pass += 1) {
     for (let i = 0; i < bridgePositions.length; i += 1) {
       for (let j = i + 1; j < bridgePositions.length; j += 1) {
         const a = bridgePositions[i].pos;
@@ -632,10 +840,10 @@ export function buildGalaxyScene3D(
         if (dist < minGap) {
           const push = ((minGap - dist) / dist) * 0.35;
           a.x -= dx * push;
-          a.y -= dy * push * 0.5;
+          a.y -= dy * push * 0.6;
           a.z -= dz * push;
           b.x += dx * push;
-          b.y += dy * push * 0.5;
+          b.y += dy * push * 0.6;
           b.z += dz * push;
         }
       }
@@ -665,8 +873,37 @@ export function buildGalaxyScene3D(
     }
   });
 
-  // 节点级跨领域连线
+  const conceptPosMap = new Map(concepts.map((c) => [c.node.id, c]));
+
+  // 节点级跨领域连线（按两端宿主域中点合流 Bundling，形成清晰星际航道）
   for (const c of crossNodeEdges) {
+    const cA = conceptPosMap.get(c.sourceBlockId);
+    const cB = conceptPosMap.get(c.targetBlockId);
+    let bundleMid: Vec3 | undefined;
+    if (cA && cB) {
+      const dA = domainMap.get(cA.facetId);
+      const dB = domainMap.get(cB.facetId);
+      const mx = (cA.pos.x + cB.pos.x) * 0.5;
+      const my = (cA.pos.y + cB.pos.y) * 0.5;
+      const mz = (cA.pos.z + cB.pos.z) * 0.5;
+      const dist3d = Math.hypot(cB.pos.x - cA.pos.x, cB.pos.y - cA.pos.y, cB.pos.z - cA.pos.z);
+      if (dA && dB && dA !== dB) {
+        const domMidX = (dA.pos.x + dB.pos.x) * 0.5;
+        const domMidY = (dA.pos.y + dB.pos.y) * 0.5;
+        const domMidZ = (dA.pos.z + dB.pos.z) * 0.5;
+        bundleMid = {
+          x: mx * 0.52 + domMidX * 0.48,
+          y: my * 0.52 + domMidY * 0.48 - Math.min(72, dist3d * 0.14),
+          z: mz * 0.52 + domMidZ * 0.48,
+        };
+      } else {
+        bundleMid = {
+          x: mx,
+          y: my - Math.min(68, dist3d * 0.15),
+          z: mz,
+        };
+      }
+    }
     edges.push({
       id: `n2n-${c.id}`,
       srcId: c.sourceBlockId,
@@ -674,10 +911,32 @@ export function buildGalaxyScene3D(
       kind: 'cross-node',
       color: '#38bdf8',
       label: c.label,
+      bundleMid,
     });
   }
 
-  const conceptMap = new Map(concepts.map((c) => [c.node.id, c]));
+  // 领域级管辖/关联连线（gov -> gov）
+  for (const c of govToGovEdges) {
+    const dA = domainMap.get(c.sourceBlockId);
+    const dB = domainMap.get(c.targetBlockId);
+    if (!dA || !dB) continue;
+    const dist3d = Math.hypot(dB.pos.x - dA.pos.x, dB.pos.y - dA.pos.y, dB.pos.z - dA.pos.z);
+    edges.push({
+      id: `dom-${c.id}`,
+      srcId: c.sourceBlockId,
+      dstId: c.targetBlockId,
+      kind: 'domain-link',
+      color: dA.facet.color,
+      label: c.label,
+      bundleMid: {
+        x: (dA.pos.x + dB.pos.x) * 0.5,
+        y: (dA.pos.y + dB.pos.y) * 0.5 - Math.min(90, dist3d * 0.18),
+        z: (dA.pos.z + dB.pos.z) * 0.5,
+      },
+    });
+  }
+
+  const conceptMap = conceptPosMap;
 
   // 背景 3D 深空粒子（确定性伪随机，不抖动）
   const stars: Array<{ pos: Vec3; size: number; alpha: number }> = [];

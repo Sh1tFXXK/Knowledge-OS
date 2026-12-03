@@ -51,10 +51,10 @@ const MAX_ZOOM = 3.2;
 
 const DEFAULT_CAMERA: Camera3D = {
   yaw: 0.52,
-  pitch: 0.44,
-  zoom: 0.68,
-  panX: 90,
-  panY: -10,
+  pitch: 0.72,
+  zoom: 0.5,
+  panX: 60,
+  panY: 0,
   fov: 880,
 };
 
@@ -88,6 +88,8 @@ export default function GalaxyView() {
   const labelOffsetRef = useRef<Map<string, { dx: number; dy: number }>>(new Map());
 
   const camRef = useRef<Camera3D>({ ...DEFAULT_CAMERA });
+  const fittedCamRef = useRef<Camera3D | null>(null);
+  const autoFitRef = useRef(true);
   const targetCamRef = useRef<Camera3D | null>(null);
   const velRef = useRef({ vyaw: 0, vpitch: 0 });
   const dragRef = useRef<{
@@ -304,7 +306,7 @@ export default function GalaxyView() {
     velRef.current = { vyaw: 0, vpitch: 0 };
     setActiveDomainId(null);
     if (preset === 'iso') {
-      targetCamRef.current = { ...DEFAULT_CAMERA };
+      targetCamRef.current = { ...(fittedCamRef.current ?? DEFAULT_CAMERA) };
     } else if (preset === 'top') {
       targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 1.38, zoom: 0.76, panX: 0, panY: 0 };
     } else {
@@ -341,12 +343,12 @@ export default function GalaxyView() {
       if (!d) return;
       setActiveDomainId((prev) => {
         if (prev === facetId) {
-          targetCamRef.current = { ...DEFAULT_CAMERA };
+          targetCamRef.current = { ...(fittedCamRef.current ?? DEFAULT_CAMERA) };
           scheduleRenderRef.current();
           return null;
         }
         setAutoRotate(false);
-        flyToWorldPos(d.pos, d.isHub ? 1.38 : 1.48);
+        flyToWorldPos(d.pos, d.isHub ? 1.15 : 0.86);
         return facetId;
       });
     },
@@ -380,6 +382,50 @@ export default function GalaxyView() {
 
       // 更新相机平滑飞跃插值、惯性与自动旋转
       const cam = camRef.current;
+
+      // 首帧自动取景：以真实概念点云为包围盒，把星系完整、居中地装进舞台
+      if (autoFitRef.current && width > 320 && height > 240) {
+        autoFitRef.current = false;
+        const probe: Camera3D = { ...cam, panX: 0, panY: 0 };
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (const c of scene.concepts) {
+          const p = projectPoint3D(c.pos, probe, width, height);
+          if (!p.visible) continue;
+          minX = Math.min(minX, p.sx);
+          minY = Math.min(minY, p.sy);
+          maxX = Math.max(maxX, p.sx);
+          maxY = Math.max(maxY, p.sy);
+        }
+        for (const d of scene.domains) {
+          const p = projectPoint3D(d.pos, probe, width, height);
+          if (!p.visible) continue;
+          minX = Math.min(minX, p.sx);
+          minY = Math.min(minY, p.sy);
+          maxX = Math.max(maxX, p.sx);
+          maxY = Math.max(maxY, p.sy);
+        }
+        if (Number.isFinite(minX) && maxX - minX > 40 && maxY - minY > 40) {
+          const dockGutter = width > 980 ? Math.min(220, width * 0.14) : 0;
+          const targetW = Math.max(420, width - dockGutter - 90);
+          const targetH = Math.max(280, height - 130);
+          const ratio = Math.max(
+            0.55,
+            Math.min(1.65, Math.min(targetW / (maxX - minX), targetH / (maxY - minY))),
+          );
+          cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom * ratio));
+          const centerX = (minX + maxX) * 0.5;
+          const centerY = (minY + maxY) * 0.5;
+          const nextCenterX = width * 0.5 + (centerX - width * 0.5) * ratio;
+          const nextCenterY = height * 0.5 + (centerY - height * 0.5) * ratio;
+          cam.panX = width * 0.5 + dockGutter * 0.5 - nextCenterX;
+          cam.panY = height * 0.5 - 6 - nextCenterY;
+          fittedCamRef.current = { ...cam };
+        }
+      }
+
       const targetCam = targetCamRef.current;
       let isAnimating = false;
       if (!dragRef.current.active && targetCam) {
@@ -464,85 +510,7 @@ export default function GalaxyView() {
         ctx.fill();
       }
 
-      // 2) 3D 赤道全息星盘刻度 + 微弱旋转雷达扫描扇区
-      const gridY = 175;
-      const sweepBase = t * 0.28;
-      const sweepOrigin = projectPoint3D({ x: 0, y: gridY, z: 0 }, cam, width, height);
-      if (sweepOrigin.visible) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(sweepOrigin.sx, sweepOrigin.sy);
-        for (let si = 0; si <= 14; si += 1) {
-          const sa = sweepBase + (si / 14) * 0.55;
-          const sp = projectPoint3D(
-            { x: Math.cos(sa) * 600, y: gridY, z: Math.sin(sa) * 600 },
-            cam,
-            width,
-            height,
-          );
-          if (sp.visible) ctx.lineTo(sp.sx, sp.sy);
-        }
-        ctx.closePath();
-        const sweepGrad = ctx.createRadialGradient(
-          sweepOrigin.sx,
-          sweepOrigin.sy,
-          10,
-          sweepOrigin.sx,
-          sweepOrigin.sy,
-          480 * sweepOrigin.scale,
-        );
-        sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
-        sweepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = sweepGrad;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      ctx.lineWidth = 1;
-      for (const r of [265, 535, 680]) {
-        ctx.beginPath();
-        let started = false;
-        for (let i = 0; i <= 72; i += 1) {
-          const a = (i / 72) * Math.PI * 2;
-          const p = projectPoint3D(
-            { x: Math.cos(a) * r, y: gridY, z: Math.sin(a) * r },
-            cam,
-            width,
-            height,
-          );
-          if (!p.visible) continue;
-          if (!started) {
-            ctx.moveTo(p.sx, p.sy);
-            started = true;
-          } else {
-            ctx.lineTo(p.sx, p.sy);
-          }
-        }
-        ctx.strokeStyle =
-          r === 265
-            ? 'rgba(56, 189, 248, 0.22)'
-            : r === 535
-              ? 'rgba(148, 163, 184, 0.14)'
-              : 'rgba(148, 163, 184, 0.07)';
-        ctx.stroke();
-      }
-      for (let i = 0; i < 12; i += 1) {
-        const a = (i / 12) * Math.PI * 2;
-        const p0 = projectPoint3D({ x: Math.cos(a) * 180, y: gridY, z: Math.sin(a) * 180 }, cam, width, height);
-        const p1 = projectPoint3D(
-          { x: Math.cos(a) * 680, y: gridY, z: Math.sin(a) * 680 },
-          cam,
-          width,
-          height,
-        );
-        if (p0.visible && p1.visible) {
-          ctx.beginPath();
-          ctx.moveTo(p0.sx, p0.sy);
-          ctx.lineTo(p1.sx, p1.sy);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
-          ctx.stroke();
-        }
-      }
+      // 2) 布局由真实内连驱动，不再绘制固定赤道星盘；深空只保留星云与粒子
 
       // 预计算所有领域和概念的 3D 投影
       const domainProj = new Map<string, ReturnType<typeof projectPoint3D>>();
@@ -556,31 +524,240 @@ export default function GalaxyView() {
 
       const hasFocus = Boolean(activeFocusId || hoveredDomainId || activeDomainId);
 
-      // 2.5) 赤道网格全息高度基准线 + 足迹光环（建立真实三维高度纵深感）
+      // 2.5) 领域标签锚点：基于屏幕空间贪心避让，把标签放到壳边缘并保持彼此可读
+      interface DomainLabelBox {
+        x0: number;
+        y0: number;
+        x1: number;
+        y1: number;
+      }
+      const domainLabelPos = new Map<
+        string,
+        { sx: number; sy: number; scale: number; depth: number }
+      >();
+      const domainLabelBoxes: DomainLabelBox[] = [];
+      const labelOverlapArea = (a: DomainLabelBox, b: DomainLabelBox) =>
+        Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) *
+        Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+      const staticLabelObstacles: DomainLabelBox[] = [
+        { x0: 0, y0: 0, x1: 206, y1: Math.min(height, 480) },
+      ];
+      if (activeFocusId) {
+        staticLabelObstacles.push({ x0: width - 372, y0: 0, x1: width, y1: 196 });
+      }
+
+      const labelDomainOrder = [...scene.domains].sort((a, b) => {
+        const pa = domainProj.get(a.facet.id);
+        const pb = domainProj.get(b.facet.id);
+        const ha = focusContext.peerDomainIds.has(a.facet.id) ? 1 : 0;
+        const hb = focusContext.peerDomainIds.has(b.facet.id) ? 1 : 0;
+        if (ha !== hb) return hb - ha;
+        if (a.totalCount !== b.totalCount) return b.totalCount - a.totalCount;
+        return (pa?.depth ?? 0) - (pb?.depth ?? 0);
+      });
+
+      for (const d of labelDomainOrder) {
+        const p = domainProj.get(d.facet.id);
+        if (!p?.visible) continue;
+        // 低倍全景里先隐藏无独有成员的抽象领域标签，避免核心区标签打架；
+        // 拉近、悬停或聚焦后自动浮现，星域导航始终可直达。
+        if (
+          d.isHub &&
+          cam.zoom < 0.9 &&
+          !focusContext.peerDomainIds.has(d.facet.id) &&
+          activeDomainId !== d.facet.id
+        ) {
+          continue;
+        }
+        const est = estimateLabelDimensions(d.facet.label, false);
+        const scale = Math.max(0.82, Math.min(1.1, 0.72 + p.scale * 0.28));
+        const bw = (est.w + 16) * scale;
+        const bh = 26 * scale;
+        const shellPx = d.shellRadius * p.scale;
+        const outward =
+          Math.abs(p.sx - width * 0.5) < 24 && Math.abs(p.sy - height * 0.5) < 24
+            ? -Math.PI / 2
+            : Math.atan2(p.sy - height * 0.5, p.sx - width * 0.5);
+        const maxR = Math.max(240, Math.min(310, Math.min(width, height) * 0.42));
+        const radii = [
+          Math.max(30, shellPx * 0.55),
+          Math.max(58, shellPx * 0.78),
+          Math.max(90, shellPx * 0.98),
+          Math.max(130, shellPx * 1.18),
+          Math.max(180, shellPx * 1.42),
+          maxR,
+        ].map((r) => Math.min(r, maxR));
+
+        let best: { sx: number; sy: number; score: number } | null = null;
+        for (let ri = 0; ri < radii.length; ri += 1) {
+          for (let ai = 0; ai < 16; ai += 1) {
+            const ang = outward + (ai / 16) * Math.PI * 2;
+            const sx = Math.max(60, Math.min(width - 60, p.sx + Math.cos(ang) * radii[ri]));
+            const sy = Math.max(24, Math.min(height - 24, p.sy + Math.sin(ang) * radii[ri]));
+            const box: DomainLabelBox = {
+              x0: sx - bw * 0.5,
+              y0: sy - bh * 0.5,
+              x1: sx + bw * 0.5,
+              y1: sy + bh * 0.5,
+            };
+            const angleDiff = Math.abs(
+              Math.atan2(Math.sin(ang - outward), Math.cos(ang - outward)),
+            );
+            let score = ri * 8 + angleDiff * 12;
+            for (const other of domainLabelBoxes) {
+              const overlap = labelOverlapArea(box, other);
+              if (overlap > 0) score += 1e7 + overlap * 12;
+            }
+            for (const other of staticLabelObstacles) {
+              const overlap = labelOverlapArea(box, other);
+              if (overlap > 0) score += 1e8 + overlap * 20;
+            }
+            if (box.x0 < 8) score += 1e6 + (8 - box.x0) * 30;
+            if (box.x1 > width - 8) score += 1e6 + (box.x1 - width + 8) * 30;
+            if (box.y0 < 8) score += 1e6 + (8 - box.y0) * 30;
+            if (box.y1 > height - 8) score += 1e6 + (box.y1 - height + 8) * 30;
+            if (box.x0 < p.sx + 14 && box.x1 > p.sx - 14 && box.y0 < p.sy + 14 && box.y1 > p.sy - 14) {
+              score += 18;
+            }
+            if (!best || score < best.score) best = { sx, sy, score };
+          }
+        }
+        if (!best) continue;
+        domainLabelPos.set(d.facet.id, {
+          sx: best.sx,
+          sy: best.sy,
+          scale,
+          depth: p.depth,
+        });
+        domainLabelBoxes.push({
+          x0: best.sx - bw * 0.5,
+          y0: best.sy - bh * 0.5,
+          x1: best.sx + bw * 0.5,
+          y1: best.sy + bh * 0.5,
+        });
+      }
+
+      const shellRingProj = new Map<string, Array<Array<ReturnType<typeof projectPoint3D>>>>();
       for (const d of scene.domains) {
-        const pCenter = domainProj.get(d.facet.id);
-        const pFoot = projectPoint3D({ x: d.pos.x, y: gridY, z: d.pos.z }, cam, width, height);
-        if (!pCenter?.visible || !pFoot.visible) continue;
-        const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
-        const pinAlpha = hasFocus ? (isDomHighlight ? 0.45 : 0.06) : d.isHub ? 0.24 : 0.16;
+        const rings = [
+          sampleOrbitRing3D(d.pos, d.shellRadius, 0.14, d.tiltZ * 0.6, 56),
+          sampleOrbitRing3D(d.pos, d.shellRadius, Math.PI * 0.5, d.tiltZ + 0.42, 56),
+          sampleOrbitRing3D(d.pos, d.shellRadius, Math.PI * 0.44, Math.PI * 0.5 - 0.22, 56),
+        ];
+        shellRingProj.set(
+          d.facet.id,
+          rings.map((ring) => ring.map((rp) => projectPoint3D(rp, cam, width, height))),
+        );
+      }
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([2, 3]);
-        ctx.moveTo(pCenter.sx, pCenter.sy);
-        ctx.lineTo(pFoot.sx, pFoot.sy);
-        ctx.strokeStyle = hexA(d.facet.color, pinAlpha);
-        ctx.lineWidth = 0.9;
-        ctx.stroke();
+      const shellDim = (facetId: string) => {
+        if (!hasFocus) return 1;
+        return focusContext.peerDomainIds.has(facetId) ? 1.65 : 0.14;
+      };
 
-        ctx.setLineDash([]);
-        const footRx = Math.max(5, 11 * pFoot.scale);
+      const drawShellHalf = (
+        d: (typeof scene.domains)[number],
+        p: ReturnType<typeof projectPoint3D>,
+        wantFront: boolean,
+      ) => {
+        const rings = shellRingProj.get(d.facet.id);
+        if (!rings) return;
+        const dim = shellDim(d.facet.id);
+        const baseAlpha = wantFront ? 0.19 : 0.095;
+        const ringWeights = [1, 0.72, 0.54];
+        for (let ri = 0; ri < rings.length; ri += 1) {
+          const ring = rings[ri];
+          ctx.beginPath();
+          let drew = false;
+          for (let i = 0; i < ring.length; i += 1) {
+            const rp0 = ring[i];
+            const rp1 = ring[(i + 1) % ring.length];
+            if (!rp0.visible || !rp1.visible) continue;
+            if ((rp0.depth < p.depth) !== wantFront) continue;
+            ctx.moveTo(rp0.sx, rp0.sy);
+            ctx.lineTo(rp1.sx, rp1.sy);
+            drew = true;
+          }
+          if (!drew) continue;
+          ctx.strokeStyle = hexA(d.facet.color, baseAlpha * (ringWeights[ri] ?? 0.6) * dim);
+          ctx.lineWidth = Math.max(0.62, (wantFront ? 1.18 : 0.95) * p.scale);
+          ctx.stroke();
+        }
+      };
+
+      const shellOrder = [...scene.domains].sort(
+        (a, b) => (domainProj.get(b.facet.id)?.depth ?? 0) - (domainProj.get(a.facet.id)?.depth ?? 0),
+      );
+
+      for (const d of shellOrder) {
+        const p = domainProj.get(d.facet.id);
+        if (!p?.visible) continue;
+        const dim = shellDim(d.facet.id);
+        const shellPx = d.shellRadius * p.scale;
+        if (shellPx < 10) continue;
+
+        // 壳内星云填充：成员概念浸泡在领域空间里，而不是悬在空壳外
+        const fill = ctx.createRadialGradient(
+          p.sx,
+          p.sy - shellPx * 0.08,
+          shellPx * 0.06,
+          p.sx,
+          p.sy,
+          shellPx,
+        );
+        fill.addColorStop(0, hexA(d.facet.color, 0.075 * dim));
+        fill.addColorStop(0.55, hexA(d.facet.color, 0.03 * dim));
+        fill.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = fill;
         ctx.beginPath();
-        ctx.ellipse(pFoot.sx, pFoot.sy, footRx, footRx * 0.42, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = hexA(d.facet.color, pinAlpha * 1.4);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
+        ctx.arc(p.sx, p.sy, shellPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawShellHalf(d, p, false);
+
+        // 领域标签与核心之间的微弱引力丝
+        const pLabel = domainLabelPos.get(d.facet.id);
+        if (pLabel && shellPx > 26) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([2, 5]);
+          ctx.moveTo(pLabel.sx, pLabel.sy);
+          ctx.lineTo(p.sx, p.sy);
+          ctx.strokeStyle = hexA(d.facet.color, 0.26 * dim);
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 嵌套支柱子壳（支柱拥有 ≥2 个子概念时才出现）
+        const showNest = hasFocus ? focusContext.peerDomainIds.has(d.facet.id) : cam.zoom >= 1.02;
+        if (showNest) {
+          for (const nest of d.pillarNests) {
+            const nestRings = [
+              sampleOrbitRing3D(nest.pos, nest.radius, d.tiltX, d.tiltZ, 28),
+              sampleOrbitRing3D(nest.pos, nest.radius, Math.PI * 0.5, d.tiltZ + 0.5, 28),
+            ];
+            for (let ri = 0; ri < nestRings.length; ri += 1) {
+              const proj = nestRings[ri].map((np) => projectPoint3D(np, cam, width, height));
+              ctx.beginPath();
+              let started = false;
+              for (const np of proj) {
+                if (!np.visible) continue;
+                if (!started) {
+                  ctx.moveTo(np.sx, np.sy);
+                  started = true;
+                } else {
+                  ctx.lineTo(np.sx, np.sy);
+                }
+              }
+              if (!started) continue;
+              ctx.closePath();
+              ctx.strokeStyle = hexA(d.facet.color, (ri === 0 ? 0.26 : 0.17) * dim);
+              ctx.lineWidth = Math.max(0.6, 0.8 * p.scale);
+              ctx.stroke();
+            }
+          }
+        }
       }
 
       // 3) 3D 空间连线（按中点深度排序）
@@ -608,34 +785,70 @@ export default function GalaxyView() {
         const focusDomId = hoveredDomainId ?? activeDomainId;
         const isRelated =
           focusContext.peerIds.has(edge.srcId) && focusContext.peerIds.has(edge.dstId);
-        const isDomainFocus =
+        const isDomainFocus = Boolean(
           focusDomId &&
-          (edge.srcId === focusDomId ||
-            edge.dstId === focusDomId ||
-            scene.conceptMap.get(edge.srcId)?.facetId === focusDomId ||
-            scene.conceptMap.get(edge.dstId)?.facetId === focusDomId);
+            (edge.srcId === focusDomId ||
+              edge.dstId === focusDomId ||
+              scene.conceptMap.get(edge.srcId)?.facetId === focusDomId ||
+              scene.conceptMap.get(edge.dstId)?.facetId === focusDomId),
+        );
+        const active = Boolean(isRelated || isDomainFocus);
+        const scaleMid = Math.max(0.6, (pA.scale + pB.scale) * 0.5);
 
         if (edge.kind === 'pillar-child') {
-          // 默认全景不绘制繁杂内部连线，聚焦或悬停领域/节点时再点亮，拒绝视觉嘈杂
-          if (!isRelated && !isDomainFocus) continue;
+          // 嵌套归属丝：全景隐藏，聚焦领域 / 拉近相机时点亮
+          if (!active && cam.zoom < 1.12) continue;
           ctx.beginPath();
           ctx.moveTo(pA.sx, pA.sy);
           ctx.lineTo(pB.sx, pB.sy);
-          ctx.strokeStyle = hexA(edge.color, 0.56);
-          ctx.lineWidth = Math.max(0.8, 1.2 * ((pA.scale + pB.scale) * 0.5));
+          ctx.strokeStyle = hexA(edge.color, active ? 0.5 : 0.12);
+          ctx.lineWidth = Math.max(0.7, 1.05 * scaleMid);
           ctx.stroke();
           continue;
         }
 
-        // 3D 空间拱形弧线中点
-        const dist3d = Math.hypot(vB.x - vA.x, vB.y - vA.y, vB.z - vA.z);
-        const mid3d: Vec3 = {
-          x: (vA.x + vB.x) * 0.5,
-          y: (vA.y + vB.y) * 0.5 - Math.min(82, dist3d * 0.16),
-          z: (vA.z + vB.z) * 0.5,
-        };
+        // 优先使用布局层算好的语义 bundling 控制点，其次回落到 3D 拱形弧线
+        let mid3d: Vec3;
+        if (edge.bundleMid) {
+          mid3d = edge.bundleMid;
+        } else {
+          const dist3d = Math.hypot(vB.x - vA.x, vB.y - vA.y, vB.z - vA.z);
+          mid3d = {
+            x: (vA.x + vB.x) * 0.5,
+            y: (vA.y + vB.y) * 0.5 - Math.min(82, dist3d * 0.16),
+            z: (vA.z + vB.z) * 0.5,
+          };
+        }
         const pMid = projectPoint3D(mid3d, cam, width, height);
         if (!pMid.visible) continue;
+
+        if (edge.kind === 'domain-link') {
+          // 领域治理/关联弧：宽而淡的背景航道，聚焦时缓慢流动
+          const alpha = hasFocus ? (active ? 0.55 : 0.035) : 0.14;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pA.sx, pA.sy);
+          ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
+          ctx.setLineDash([2, 7]);
+          ctx.lineDashOffset = -t * 10;
+          ctx.strokeStyle = hexA(edge.color, alpha);
+          ctx.lineWidth = (active ? 2.2 : 1.1) * scaleMid;
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+
+        if (edge.kind === 'intra-node') {
+          // 同域真实概念边：极细星丝，只在聚焦域或选中节点时显形
+          const alpha = hasFocus ? (active ? 0.52 : 0.015) : 0.075;
+          ctx.beginPath();
+          ctx.moveTo(pA.sx, pA.sy);
+          ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
+          ctx.strokeStyle = hexA(edge.color, alpha);
+          ctx.lineWidth = (active ? 1.15 : 0.72) * scaleMid;
+          ctx.stroke();
+          continue;
+        }
 
         ctx.save();
         ctx.beginPath();
@@ -643,14 +856,13 @@ export default function GalaxyView() {
         ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
 
         if (edge.kind === 'cross-node') {
-          const active = Boolean(isRelated || isDomainFocus);
-          const alpha = hasFocus ? (active ? 0.94 : 0.05) : 0.42;
+          const alpha = hasFocus ? (active ? 0.94 : 0.04) : 0.4;
 
           if (active) {
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-            ctx.lineWidth = 6 * Math.max(0.65, pMid.scale);
+            ctx.lineWidth = 6 * scaleMid;
             ctx.stroke();
             ctx.restore();
           }
@@ -658,7 +870,7 @@ export default function GalaxyView() {
           ctx.setLineDash(active ? [7, 3] : [4, 5]);
           ctx.lineDashOffset = -t * 20;
           ctx.strokeStyle = active ? `rgba(56, 189, 248, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
-          ctx.lineWidth = (active ? 2.2 : 1.1) * Math.max(0.65, pMid.scale);
+          ctx.lineWidth = (active ? 2.2 : 1.1) * scaleMid;
           ctx.stroke();
 
           // 极简单点光粒（聚焦时配柔和尾迹）
@@ -698,17 +910,18 @@ export default function GalaxyView() {
             ctx.fillText(edge.label, mx, my + 0.5);
           }
         } else {
-          // bridge-domain：静止态保持低噪克制透明度，聚焦时亮起
-          const active = Boolean(isRelated || isDomainFocus);
-          const alpha = hasFocus ? (active ? 0.85 : 0.04) : 0.22;
+          // bridge-domain：桥梁向各宿主领域发射的归属光丝
+          const alpha = hasFocus ? (active ? 0.82 : 0.03) : 0.2;
+          ctx.setLineDash([2, 4]);
+          ctx.lineDashOffset = -t * 14;
           ctx.strokeStyle = hexA(edge.color, alpha);
-          ctx.lineWidth = (active ? 2.0 : 1.0) * Math.max(0.6, pMid.scale);
+          ctx.lineWidth = (active ? 2.0 : 1.0) * scaleMid;
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 4) 画家算法汇总绘制 3D 实体：领域球体+倾斜轨道环 + 概念微球 + 八面体桥梁晶体
+      // 4) 画家算法汇总绘制 3D 实体：领域核 + 概念星点 + 八面体桥梁晶体
       type Renderable3D =
         | { kind: 'domain'; depth: number; d: (typeof scene.domains)[number]; p: ReturnType<typeof projectPoint3D> }
         | { kind: 'concept'; depth: number; c: (typeof scene.concepts)[number]; p: ReturnType<typeof projectPoint3D> };
@@ -730,43 +943,6 @@ export default function GalaxyView() {
           const r = d.radius * p.scale;
           const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
           const domAlpha = hasFocus ? (isDomHighlight ? 1 : 0.25) : 1;
-
-          // 3D 倾斜双层轨道环（按前后深度拆分，实现真实球体前后遮挡）
-          const ringPts = sampleOrbitRing3D(d.pos, d.orbitRadius, d.tiltX, d.tiltZ, 48);
-          const ringProj = ringPts.map((rp) => projectPoint3D(rp, cam, width, height));
-          const innerRingPts = d.isHub
-            ? []
-            : sampleOrbitRing3D(d.pos, d.orbitRadius * 0.68, d.tiltX, d.tiltZ, 36);
-          const innerRingProj = innerRingPts.map((rp) => projectPoint3D(rp, cam, width, height));
-
-          const drawRingHalf = (
-            pts: ReturnType<typeof projectPoint3D>[],
-            wantFront: boolean,
-            alphaScale: number,
-            lw: number,
-          ) => {
-            ctx.save();
-            ctx.lineWidth = lw;
-            for (let i = 0; i < pts.length; i += 1) {
-              const rp0 = pts[i];
-              const rp1 = pts[(i + 1) % pts.length];
-              if (!rp0.visible || !rp1.visible) continue;
-              const front = rp0.depth < p.depth;
-              if (front !== wantFront) continue;
-              ctx.beginPath();
-              ctx.moveTo(rp0.sx, rp0.sy);
-              ctx.lineTo(rp1.sx, rp1.sy);
-              ctx.strokeStyle = hexA(d.facet.color, (front ? 0.42 : 0.14) * alphaScale * domAlpha);
-              ctx.stroke();
-            }
-            ctx.restore();
-          };
-
-          // 后半环（位于球体背后）
-          drawRingHalf(ringProj, false, 1, Math.max(0.85, 1.2 * p.scale));
-          if (innerRingProj.length > 0) {
-            drawRingHalf(innerRingProj, false, 0.65, Math.max(0.65, 0.85 * p.scale));
-          }
 
           // 3D 体积星云光晕 + 双形态核心（星门棱镜灯塔 vs 陀螺仪行星太阳）
           ctx.save();
@@ -876,12 +1052,6 @@ export default function GalaxyView() {
             ctx.restore();
           }
           ctx.restore();
-
-          // 前半环（掠过球体前方）
-          drawRingHalf(ringProj, true, 1, Math.max(0.85, 1.25 * p.scale));
-          if (innerRingProj.length > 0) {
-            drawRingHalf(innerRingProj, true, 0.65, Math.max(0.65, 0.85 * p.scale));
-          }
         } else {
           // 节点用字表示：画布仅在聚焦或桥梁节点处绘制柔和光晕与呼吸脉冲环，不画遮挡文字的实心球
           const { c, p } = item;
@@ -916,6 +1086,13 @@ export default function GalaxyView() {
         }
       }
 
+      // 4.5) 壳前半球：覆盖在成员星点之上，形成真正的空间包裹
+      for (const d of shellOrder) {
+        const p = domainProj.get(d.facet.id);
+        if (!p?.visible) continue;
+        drawShellHalf(d, p, true);
+      }
+
       ctx.restore();
 
       // 5) 屏幕碰撞避让 + 同步 DOM 标签 + 未展标签的概念退化为可点击星点
@@ -925,19 +1102,25 @@ export default function GalaxyView() {
 
       for (const d of scene.domains) {
         const el = domainLabelRefs.current.get(d.facet.id);
-        const p = domainProj.get(d.facet.id);
-        if (!el || !p) continue;
-        if (!p.visible || p.sx < -120 || p.sx > width + 120 || p.sy < -80 || p.sy > height + 80) {
+        const p = domainLabelPos.get(d.facet.id);
+        const coreP = domainProj.get(d.facet.id);
+        if (!el || !coreP) continue;
+        if (!p) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
           continue;
         }
-        const s = Math.max(0.94, Math.min(1.18, p.scale * 1.04));
-        const depthOpacity = Math.max(0.92, Math.min(1, 1.52 - p.depth / 2600));
+        if (p.sx < -120 || p.sx > width + 120 || p.sy < -80 || p.sy > height + 80) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+        const s = p.scale;
+        const depthOpacity = Math.max(0.92, Math.min(1, 1.52 - coreP.depth / 2600));
         const isDomHighlight = focusContext.peerDomainIds.has(d.facet.id);
         const finalOpacity = hasFocus ? (isDomHighlight ? 1 : activeDomainId ? 0.14 : 0.22) : depthOpacity;
         el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
-        el.style.zIndex = String(Math.max(1, Math.round(2400 - p.depth)));
+        el.style.zIndex = String(Math.max(1, Math.round(2400 - coreP.depth)));
         el.style.opacity = String(finalOpacity.toFixed(3));
         el.style.pointerEvents = 'auto';
 
@@ -945,10 +1128,10 @@ export default function GalaxyView() {
         domainObstacles.push({ sx: p.sx, sy: p.sy, w: (est.w + 32) * s, h: 28 * s });
         domainHitTargets.push({
           id: d.facet.id,
-          sx: p.sx,
-          sy: p.sy,
-          depth: p.depth,
-          hitRadius: Math.max(16, d.radius * p.scale * 1.1),
+          sx: coreP.sx,
+          sy: coreP.sy,
+          depth: coreP.depth,
+          hitRadius: Math.max(18, Math.min(150, d.shellRadius * coreP.scale * 0.62)),
         });
       }
 
@@ -1625,10 +1808,13 @@ export default function GalaxyView() {
             <span className="galaxy-3d-hud-extra">右键 / Shift+拖拽：平移</span>
             <span className="galaxy-3d-hud-extra">点空白：取消选中</span>
             <span className="galaxy-3d-legend">
-              <i className="is-cyan" /> 节点直连
+              <i className="is-cyan" /> 跨界航道
             </span>
             <span className="galaxy-3d-legend">
-              <i className="is-amber" /> 3D 晶体桥梁
+              <i className="is-amber" /> 桥梁晶体
+            </span>
+            <span className="galaxy-3d-legend">
+              <i className="is-shell" /> 领域引力壳
             </span>
           </div>
 
