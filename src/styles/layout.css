@@ -1362,11 +1362,6 @@ body.is-resizing-right-panel {
   50% { opacity: 0.7; }
 }
 
-@keyframes glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.3); }
-  50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); }
-}
-
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
@@ -1378,8 +1373,30 @@ body.is-resizing-right-panel {
 }
 
 /* Apply animations to specific elements */
+/*
+ * 光晕呼吸改用伪元素的 opacity 动画：opacity 由合成器处理，不再逐帧重绘 box-shadow。
+ * 旧写法 `animation: glow` 每帧重算 28px 元素的阴影并触发整层 paint，
+ * 实测无头浏览器下常驻占用 ~78% CPU（空闲时也不例外）。
+ */
 .header-logo-icon {
-  animation: glow 3s ease-in-out infinite;
+  position: relative;
+  animation: none;
+}
+
+.header-logo-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+  opacity: 0;
+  animation: glow-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
 }
 
 .perspective-orb.active {

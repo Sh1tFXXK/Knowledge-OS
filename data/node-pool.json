@@ -450723,5 +450723,388 @@
       "tabs": [],
       "rootContent": "函数签名里的裸 *；右侧参数只能按关键字传。\n\n```python\ndef f(*, x):\n    pass\nf(x=1)  # 正确\nf(1)    # TypeError\n```"
     }
+  },
+  "k_galaxy_oop_multi_inheritance": {
+    "id": "k_galaxy_oop_multi_inheritance",
+    "label": "多继承 (Multiple Inheritance)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "多继承 (Multiple Inheritance)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_oop_multi_inheritance",
+      "title": "多继承 (Multiple Inheritance)",
+      "tabs": [],
+      "rootContent": "一个子类同时继承多个基类，依赖 MRO 解决查找顺序"
+    }
+  },
+  "k_galaxy_method_magic": {
+    "id": "k_galaxy_method_magic",
+    "label": "魔术协议方法",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "魔术协议方法",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_method_magic",
+      "title": "魔术协议方法",
+      "tabs": [],
+      "rootContent": "双下划线特殊方法协议 (__xxx__)"
+    }
+  },
+  "k_galaxy_lex_pattern": {
+    "id": "k_galaxy_lex_pattern",
+    "label": "模式 (Pattern)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "模式 (Pattern)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_lex_pattern",
+      "title": "模式 (Pattern)",
+      "tabs": [],
+      "rootContent": "描述某类 Token 构成规则的正则表达式（如 [a-zA-Z_][a-zA-Z0-9_]*）"
+    }
+  },
+  "k_galaxy_lex_lexeme": {
+    "id": "k_galaxy_lex_lexeme",
+    "label": "词素 (Lexeme)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "词素 (Lexeme)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_lex_lexeme",
+      "title": "词素 (Lexeme)",
+      "tabs": [],
+      "rootContent": "源码字符切片；可按文法角色、拼写固定性(封闭/开放)、编译去留等不同维度分类"
+    }
+  },
+  "k_galaxy_dim_grammar": {
+    "id": "k_galaxy_dim_grammar",
+    "label": "语言规范分类 (5大类)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "语言规范分类 (5大类)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_dim_grammar",
+      "title": "语言规范分类 (5大类)",
+      "tabs": [],
+      "rootContent": "从语言设计角度将词素与 Token 划分为关键字、标识符、字面量、运算符、分隔符"
+    }
+  },
+  "k_galaxy_dim_tokenize": {
+    "id": "k_galaxy_dim_tokenize",
+    "label": "tokenize 输出枚举",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "tokenize 输出枚举",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_dim_tokenize",
+      "title": "tokenize 输出枚举",
+      "tabs": [],
+      "rootContent": "从 Python 词法扫描器实现角度输出的底层 Token 枚举与行结构虚拟记号"
+    }
+  },
+  "k_galaxy_lex_whitespace": {
+    "id": "k_galaxy_lex_whitespace",
+    "label": "空白 (Whitespace)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "空白 (Whitespace)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_lex_whitespace",
+      "title": "空白 (Whitespace)",
+      "tabs": [],
+      "rootContent": "空格、制表符与换行等空白词素：缩进参与语法，其余通常丢弃"
+    }
+  },
+  "k_galaxy_lex_tok_literal": {
+    "id": "k_galaxy_lex_tok_literal",
+    "label": "字面量 (Literal)",
+    "role": "plain",
+    "dimensions": [
+      "python",
+      "syntax"
+    ],
+    "tags": [
+      "字面量 (Literal)",
+      "python",
+      "星系概念"
+    ],
+    "card": {
+      "nodeId": "k_galaxy_lex_tok_literal",
+      "title": "字面量 (Literal)",
+      "tabs": [],
+      "rootContent": "固定值的直接表示，如 42、3.14、'hello'、True"
+    }
+  },
+  "k_oop_mro": {
+    "id": "k_oop_mro",
+    "label": "MRO（方法解析顺序）",
+    "tags": [
+      "MRO",
+      "方法解析顺序",
+      "面向对象"
+    ],
+    "canonicalKey": "object-oriented-programming:method-resolution-order",
+    "kind": "concept",
+    "role": "plain",
+    "aliases": [
+      "Method Resolution Order"
+    ],
+    "dimensions": [],
+    "viewDimensions": [],
+    "shared": true,
+    "card": {
+      "nodeId": "k_oop_mro",
+      "title": "MRO（方法解析顺序）",
+      "tabs": [],
+      "rootContent": "多继承体系中确定属性与方法查找顺序的机制。不同语言采用不同算法，例如 C3 线性化；它决定同名成员从哪个父类解析，以及 super 沿哪条链委托。"
+    }
+  },
+  "k_oop_multi_inheritance": {
+    "id": "k_oop_multi_inheritance",
+    "label": "多继承",
+    "tags": [
+      "多继承",
+      "面向对象",
+      "继承"
+    ],
+    "canonicalKey": "object-oriented-programming:multiple-inheritance",
+    "kind": "concept",
+    "role": "plain",
+    "aliases": [
+      "Multiple Inheritance"
+    ],
+    "dimensions": [],
+    "viewDimensions": [],
+    "shared": true,
+    "card": {
+      "nodeId": "k_oop_multi_inheritance",
+      "title": "多继承",
+      "tabs": [],
+      "rootContent": "一个类同时继承多个基类。需要处理父类成员同名时的解析顺序和菱形继承问题，常见方案是 MRO / C3 线性化；部分语言只允许接口多继承。"
+    }
+  },
+  "k_oop_duck_typing": {
+    "id": "k_oop_duck_typing",
+    "label": "鸭子类型",
+    "tags": [
+      "鸭子类型",
+      "面向对象",
+      "动态类型"
+    ],
+    "canonicalKey": "object-oriented-programming:duck-typing",
+    "kind": "concept",
+    "role": "plain",
+    "aliases": [
+      "Duck Typing"
+    ],
+    "dimensions": [],
+    "viewDimensions": [],
+    "shared": true,
+    "card": {
+      "nodeId": "k_oop_duck_typing",
+      "title": "鸭子类型",
+      "tabs": [],
+      "rootContent": "不要求对象显式继承某个基类，只要求它具备所需的方法或行为；调用方按行为而非类型来使用对象，常见于动态类型语言。"
+    }
+  },
+  "k_oop_abc": {
+    "id": "k_oop_abc",
+    "label": "抽象基类",
+    "tags": [
+      "抽象基类",
+      "抽象类",
+      "面向对象"
+    ],
+    "canonicalKey": "object-oriented-programming:abstract-base-class",
+    "kind": "concept",
+    "role": "plain",
+    "aliases": [
+      "ABC",
+      "Abstract Base Class"
+    ],
+    "dimensions": [],
+    "viewDimensions": [],
+    "shared": true,
+    "card": {
+      "nodeId": "k_oop_abc",
+      "title": "抽象基类",
+      "tabs": [],
+      "rootContent": "不能被直接实例化的类，用于定义子类必须实现的抽象方法契约。不同语言通过 abstract、interface 或 ABC 等机制支持；具体类必须实现全部抽象成员后才能实例化。"
+    }
+  },
+  "k_py_ch_token": {
+    "id": "k_py_ch_token",
+    "label": "Token",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "Token",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_token",
+      "title": "Token",
+      "tabs": [],
+      "rootContent": "Token 是词法分析产出的记号单元：NAME、NUMBER、STRING、OP、NEWLINE、INDENT/DEDENT、ENDMARKER 等类型构成 Python 源码的最小语法单元流。"
+    }
+  },
+  "k_py_ch_keywords": {
+    "id": "k_py_ch_keywords",
+    "label": "关键字",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "关键字",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_keywords",
+      "title": "关键字",
+      "tabs": [],
+      "rootContent": "关键字是语言保留、有固定含义的词，不能当标识符。本域覆盖 Python 全部软硬关键字及其语义（if/for/def/class/try/with/match 等）。"
+    }
+  },
+  "k_py_ch_functions": {
+    "id": "k_py_ch_functions",
+    "label": "函数",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "函数",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_functions",
+      "title": "函数",
+      "tabs": [],
+      "rootContent": "函数是 def 或 lambda 创建的可调用对象。本域覆盖函数对象、参数体系（形参/实参/默认值/*args/**kwargs）、返回值与作用域。"
+    }
+  },
+  "k_py_ch_data_model": {
+    "id": "k_py_ch_data_model",
+    "label": "数据模型",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "数据模型",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_data_model",
+      "title": "数据模型",
+      "tabs": [],
+      "rootContent": "Python 数据模型：对象三要素（身份/类型/值）、可变性契约、dunder 协议（__init__/__repr__/__eq__ 等）、property、描述符、dataclass 与 Enum。"
+    }
+  },
+  "k_py_ch_modules": {
+    "id": "k_py_ch_modules",
+    "label": "模块系统",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "模块系统",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_modules",
+      "title": "模块系统",
+      "tabs": [],
+      "rootContent": "模块系统覆盖 import 语法、模块与包对象、sys.modules/sys.path、查找器与加载器、importlib、循环导入与命名空间包。"
+    }
+  },
+  "k_py_ch_builtin_types": {
+    "id": "k_py_ch_builtin_types",
+    "label": "数据类型",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "数据类型",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_builtin_types",
+      "title": "数据类型",
+      "tabs": [],
+      "rootContent": "内置类型体系：数值（int/float/complex/bool）、序列（str/bytes/list/tuple/range）、集合（set/frozenset/dict）与映射、类型工具（type/isinstance）。"
+    }
+  },
+  "k_py_ch_exceptions": {
+    "id": "k_py_ch_exceptions",
+    "label": "异常体系",
+    "dimensions": [
+      "python"
+    ],
+    "tags": [
+      "异常体系",
+      "python",
+      "星系领域"
+    ],
+    "card": {
+      "nodeId": "k_py_ch_exceptions",
+      "title": "异常体系",
+      "tabs": [],
+      "rootContent": "异常体系覆盖异常类继承树（BaseException→Exception→具体异常）、raise/try/except/finally、异常组、上下文管理（with/__exit__）与断言。"
+    }
   }
 }

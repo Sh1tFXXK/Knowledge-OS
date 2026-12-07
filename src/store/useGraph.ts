@@ -53,6 +53,7 @@ import {
   cloneTree,
   cloneTreeWithNewIds,
   collectTreeNodes,
+  collectTreeReferencesByNodeRef,
   detachKnowledgeBinding,
   findTreeParent,
   findTreeNodeById,
@@ -91,6 +92,10 @@ import {
   subscribeDataFileChanges,
 } from '../knowledge/dataFileSync';
 import { removeNodeRefsFromViewDimensions } from '../knowledge/projection';
+import {
+  planGalaxyTreeImport,
+  type GalaxyTreeImportItem,
+} from '../knowledge/galaxyTreeImport';
 import type { LinkImportJob } from '../knowledge/linkImport';
 import {
   hasDirectTypeRelation,
@@ -365,6 +370,13 @@ interface GraphState {
   setSelectedNodeOnly: (id: string | null) => void;
   /** @alias setSelectedNodeOnly */
   openCard: (id: string | null) => void;
+  /**
+   * 选中知识节点并同步目录树定位，不切换当前视图。
+   * 星系点击、后续的关系网络等入口共用这一条写入路径。
+   */
+  focusKnowledgeNode: (nodeId: string, source?: 'tree' | 'galaxy' | 'other') => void;
+  /** 将星系知识点按所属领域挂到目录树；共享概念会在多个领域各留一条引用。返回新挂载数量。 */
+  importGalaxyTreeNodes: (items: readonly GalaxyTreeImportItem[]) => number;
   setSelectedQuestion: (id: string | null) => void;
   setActiveExplanationSelection: (selection: ExplanationSelection | null) => void;
   applyExplanationIndexOperation: (
@@ -1243,6 +1255,36 @@ export const useGraphStore = create<GraphState>((set, get) => {
       });
     },
 
+    focusKnowledgeNode: (nodeId, source = 'other') => {
+      const state = get();
+      const node = state.nodePool[nodeId];
+      if (!node) return;
+
+      // 一个知识节点可能在目录里被多处挂载：优先保持当前行，否则落到第一条。
+      const references = collectTreeReferencesByNodeRef(state.treeData, nodeId);
+      const preferred =
+        references.find((reference) => reference.treeNodeId === state.selectedTreeNodeId) ??
+        references[0] ??
+        null;
+
+      get().openCard(nodeId);
+      set({ selectedTreeNodeId: preferred?.treeNodeId ?? null });
+
+      if (!preferred && source === 'galaxy') {
+        get().addNotification(`「${node.label}」尚未挂载到目录树`, 'info');
+      }
+    },
+
+    importGalaxyTreeNodes: (items) => {
+      const state = get();
+      const validItems = items.filter((item) => Boolean(state.nodePool[item.nodeId]));
+      const plan = planGalaxyTreeImport(state.treeData, validItems, () => genId('tree'));
+      if (!plan.changed) return 0;
+      set({ treeData: plan.tree });
+      persist();
+      return plan.importedNodeIds.length;
+    },
+
     setSelectedQuestion: (id) => set({ selectedQuestionId: id }),
 
     setActiveExplanationSelection: (selection) =>
@@ -1348,7 +1390,11 @@ export const useGraphStore = create<GraphState>((set, get) => {
       });
 
       set({
-        activeView: state.activeView === 'mechanism' ? 'mechanism' : 'index',
+        // 星系里点目录树是「就地联动」，不应该把用户踢回索引视图。
+        activeView:
+          state.activeView === 'mechanism' || state.activeView === 'galaxy'
+            ? state.activeView
+            : 'index',
         selectedTreeNodeId: treeNodeId,
         selectedNodeId: nodeId,
         focusNodeId: focusNodeId,

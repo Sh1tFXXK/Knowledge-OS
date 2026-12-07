@@ -153,6 +153,7 @@ const TreeItem = memo(({
   onToggleSelection,
   searchQuery,
   searchAncestorIds,
+  revealAncestorIds,
   onAddChild,
   onRename,
   onDelete,
@@ -183,6 +184,10 @@ const TreeItem = memo(({
    *  ⇒ 祖先若不展开，命中项一个都看不见。实测（10-03）搜 `net` 只挂出
    *  「知识宇宙 / 计算机科学」两行，用户报「搜索 net 没看到」。 */
   searchAncestorIds: ReadonlySet<string>;
+  /** 星系/右栏联动跳转目标的**祖先路径** id 集合（选中联动激活时非空）。
+   *  与 searchAncestorIds 同一套派生展开机制：折叠态不挂载子树，
+   *  逐帧 toggle 的 revealTreeNode 每层要等下一层挂载（深层 3.6s），派生展开一帧到位。 */
+  revealAncestorIds: ReadonlySet<string>;
   onAddChild: (parentId: string) => void;
   onRename: (nodeId: string) => void;
   onDelete: (nodeId: string, label: string) => void;
@@ -223,7 +228,8 @@ const TreeItem = memo(({
   //   用派生而非 effect 的好处：清空搜索词后展开态**自动还原**，不会留下一片
   //   「搜索时顺手摊开、之后再也收不回去」的噪音节点。
   const searchForcedOpen = !!(searchQuery && searchAncestorIds.has(node.id));
-  const effectiveOpen = isOpen || searchForcedOpen;
+  const revealForcedOpen = revealAncestorIds.has(node.id);
+  const effectiveOpen = isOpen || searchForcedOpen || revealForcedOpen;
   const isDragging = draggingTreeNodeId === node.id;
   // 光标只可能落在本行或其后代：往下传时，若光标不在本子树就传 null，
   // 于是 memo 只会重渲染「根 → 光标」这条路径，而不是整棵树
@@ -415,7 +421,7 @@ const TreeItem = memo(({
       onRegisterToggle={onRegisterToggle}
       onSelect={onSelect}
       onToggleSelection={onToggleSelection}
-      searchQuery={searchQuery} searchAncestorIds={searchAncestorIds} onAddChild={onAddChild}
+      searchQuery={searchQuery} searchAncestorIds={searchAncestorIds} revealAncestorIds={revealAncestorIds} onAddChild={onAddChild}
       onAddQuestion={onAddQuestion}
       onRename={onRename} onDelete={onDelete} onMove={onMove} onCopy={onCopy}
       draggingTreeNodeId={draggingTreeNodeId}
@@ -666,6 +672,7 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
 
 /* ---- Main Component ---- */export default function UniverseTree({ isCollapsed, onToggleCollapsed }: UniverseTreeProps) {
   const treeData = useGraphStore(s => s.treeData);
+  const selectedTreeNodeId = useGraphStore(s => s.selectedTreeNodeId);
   const selectTreeEntry = useGraphStore(s => s.selectTreeEntry);
   const addNotification = useGraphStore(s => s.addNotification);
   const addQuestion = useGraphStore(s => s.addQuestion);
@@ -772,6 +779,28 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
     }, 260);
     return () => window.clearTimeout(t);
   }, [debouncedSearch, searchAncestorIds]);
+
+  // ★ 星系/右栏联动跳转目标的**祖先路径**（严格祖先，不含目标自己）。
+  //   与 searchAncestorIds 同一套「派生展开」：折叠态不挂载子树，
+  //   revealTreeNode 的逐帧 toggle 每层要等下一层挂载（深层目标实测 3.6s），
+  //   派生展开让整条祖先链一帧挂载，联动跳转即时可见。
+  const revealAncestorIds = useMemo(() => {
+    const out = new Set<string>();
+    if (!selectedTreeNodeId) return out;
+    const walk = (n: TreeNode, path: string[]): boolean => {
+      if (n.id === selectedTreeNodeId) {
+        for (const id of path) out.add(id);
+        return true;
+      }
+      const next = path.length ? [...path, n.id] : [n.id];
+      for (const c of n.children || []) {
+        if (walk(c, next)) return true;
+      }
+      return false;
+    };
+    walk(treeData, []);
+    return out;
+  }, [selectedTreeNodeId, treeData]);
 
   const selectedTreeIds = useMemo(
     () => normalizeSelectedTreeIds(treeData, [...selectedTreeNodeIds]),
@@ -1091,25 +1120,59 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
     if (!walk(treeData, [])) return false;
 
     let step = 0;
-    const expandNext = () => {
+    const expandNext = (retry = 0) => {
       if (step >= chain.length) {
         moveTreeCursor(nodeId);
         return;
       }
       const ancestorId = chain[step];
-      step += 1;
       const toggle = toggleRegistryRef.current.get(ancestorId);
       if (toggle) {
-        toggle();
-        requestAnimationFrame(expandNext);
+        step += 1;
+        // 祖先可能已经被之前的联动展开过；再 toggle 会把它收起来。
+        // 只补开折叠层，已展开的直接往下走。
+        if (!isTreeNodeExpanded(ancestorId)) toggle();
+        requestAnimationFrame(() => expandNext(0));
         return;
       }
-      // 还没挂载/不可展开：跳过这一层继续往下试
-      expandNext();
+      // 行挂载和 toggle 注册不在同一帧：注册表还没拿到时多等几帧，
+      // 不要立刻跳过，否则深层目标会在中途停下。展开大子树后布局较重，
+      // 60 帧（约 1 秒）比原来的 8 帧更能覆盖慢机器/大目录的情况。
+      if (retry < 60) {
+        requestAnimationFrame(() => expandNext(retry + 1));
+        return;
+      }
+      step += 1;
+      requestAnimationFrame(() => expandNext(0));
     };
-    requestAnimationFrame(expandNext);
+    requestAnimationFrame(() => expandNext(0));
     return chain.length > 0;
-  }, [moveTreeCursor, treeRowElement, treeData]);
+  }, [moveTreeCursor, treeRowElement, treeData, isTreeNodeExpanded]);
+
+  // 星系 / 其他视图选中知识点后，目录树跟随展开祖先链并滚到对应行。
+  // 展开由 revealAncestorIds 派生（一帧挂载整条链）；这里只负责把目标行滚进视野。
+  // 目标行此刻可能还没挂载（selectedTreeNodeId 与派生展开同一渲染周期生效），
+  // 交给 rAF 等一帧；再不行才落到 revealTreeNode 的逐帧展开兜底。
+  useEffect(() => {
+    if (!selectedTreeNodeId || isCollapsed) return;
+    let raf = 0;
+    let tries = 0;
+    const tryScroll = () => {
+      const row = treeRowElement(selectedTreeNodeId);
+      if (row) {
+        row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        return;
+      }
+      if (tries < 8) {
+        tries += 1;
+        raf = requestAnimationFrame(tryScroll);
+        return;
+      }
+      revealTreeNode(selectedTreeNodeId);
+    };
+    raf = requestAnimationFrame(tryScroll);
+    return () => cancelAnimationFrame(raf);
+  }, [selectedTreeNodeId, isCollapsed, revealTreeNode, treeRowElement]);
 
   const handleTreeKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1385,7 +1448,7 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
           onRegisterToggle={registerTreeToggle}
           onSelect={handleSelect}
           onToggleSelection={handleToggleTreeSelection}
-          searchQuery={debouncedSearch} searchAncestorIds={searchAncestorIds} onAddChild={handleAddChild}
+          searchQuery={debouncedSearch} searchAncestorIds={searchAncestorIds} revealAncestorIds={revealAncestorIds} onAddChild={handleAddChild}
           onAddQuestion={handleAddQuestionToNode}
           onRename={handleRename} onDelete={handleDelete}
           onMove={handleOpenMoveDialog}

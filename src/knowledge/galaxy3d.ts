@@ -74,7 +74,7 @@ export interface Edge3D {
   id: string;
   srcId: string;
   dstId: string;
-  kind: 'cross-node' | 'bridge-domain' | 'pillar-child' | 'intra-node' | 'domain-link';
+  kind: 'cross-node' | 'bridge-domain' | 'pillar-child' | 'intra-node' | 'domain-link' | 'knowledge';
   color: string;
   label?: string;
   bundleMid?: Vec3;
@@ -850,6 +850,18 @@ export function buildGalaxyScene3D(
     }
   }
 
+  // 桥梁 → 宿主域的归属光丝带上语义文案：这条线为什么存在（如 with→内存管理=确定性资源清理）。
+  // 按桥梁块 × 宿主域查手工管辖边的标签，查不到的保持无文案（纯归属）。
+  const govLabelByPair = new Map<string, string>();
+  for (const c of connections) {
+    if (!(governorIds.has(c.sourceBlockId) || governorIds.has(c.targetBlockId))) continue;
+    if (governorIds.has(c.sourceBlockId)) {
+      govLabelByPair.set(`${c.targetBlockId}|${c.sourceBlockId}`, c.label);
+    } else {
+      govLabelByPair.set(`${c.sourceBlockId}|${c.targetBlockId}`, c.label);
+    }
+  }
+
   bridgePositions.forEach(({ cn, pos }) => {
     concepts.push({
       node: cn,
@@ -869,6 +881,7 @@ export function buildGalaxyScene3D(
         dstId: fid,
         kind: 'bridge-domain',
         color: facetById.get(fid)?.color ?? '#fbbf24',
+        label: govLabelByPair.get(`${cn.id}|${fid}`),
       });
     }
   });
@@ -933,6 +946,48 @@ export function buildGalaxyScene3D(
         y: (dA.pos.y + dB.pos.y) * 0.5 - Math.min(90, dist3d * 0.18),
         z: (dA.pos.z + dB.pos.z) * 0.5,
       },
+    });
+  }
+
+  // 系统连接：来自节点池知识边的概念级语义关系（支撑 / 需要 / 导致 / 依赖…）。
+  // 两端都在星系里的非隶属知识边已由投影层映射成 kind:'knowledge' 连线，
+  // 用紫色航道与跨域航道区分，聚焦时同样亮起并显示关系文案。
+  // 一端是概念、另一端是领域核心（如 with → 内存管理）的也在此渲染。
+  for (const c of connections) {
+    if (c.kind !== 'knowledge') continue;
+    const cA = conceptPosMap.get(c.sourceBlockId);
+    const cB = conceptPosMap.get(c.targetBlockId);
+    const dA = domainMap.get(c.sourceBlockId);
+    const dB = domainMap.get(c.targetBlockId);
+    // 支持概念↔概念与概念↔领域核心两种端型
+    let posA: Vec3 | undefined;
+    let posB: Vec3 | undefined;
+    if (cA && cB && cA !== cB) {
+      posA = cA.pos;
+      posB = cB.pos;
+    } else if (cA && dB) {
+      posA = cA.pos;
+      posB = dB.pos;
+    } else if (dA && cB) {
+      posA = dA.pos;
+      posB = cB.pos;
+    } else if (dA && dB && c.sourceBlockId !== c.targetBlockId) {
+      posA = dA.pos;
+      posB = dB.pos;
+    }
+    if (!posA || !posB) continue;
+    const mx = (posA.x + posB.x) * 0.5;
+    const my = (posA.y + posB.y) * 0.5;
+    const mz = (posA.z + posB.z) * 0.5;
+    const dist3d = Math.hypot(posB.x - posA.x, posB.y - posA.y, posB.z - posA.z);
+    edges.push({
+      id: `knowledgelink-${c.id}`,
+      srcId: c.sourceBlockId,
+      dstId: c.targetBlockId,
+      kind: 'knowledge',
+      color: c.color ?? '#c084fc',
+      label: c.label,
+      bundleMid: { x: mx, y: my - Math.min(64, dist3d * 0.14), z: mz },
     });
   }
 
@@ -1007,16 +1062,24 @@ export interface LabelObstacle {
 }
 
 /** 估算概念胶囊标签的屏幕宽高 */
+const labelDimCache = new Map<string, { w: number; h: number }>();
+
 export function estimateLabelDimensions(label: string, isBridge: boolean): { w: number; h: number } {
+  const key = isBridge ? `b${label}` : label;
+  const cached = labelDimCache.get(key);
+  if (cached) return cached;
   let units = 0;
   for (let i = 0; i < label.length; i += 1) {
     units += label.charCodeAt(i) > 255 ? 11.5 : 6.8;
   }
   const bridgeExtra = isBridge ? 36 : 0;
-  return {
+  const dims = {
     w: Math.max(40, Math.min(200, Math.round(units + 18 + bridgeExtra))),
     h: isBridge ? 24 : 21,
   };
+  if (labelDimCache.size > 4096) labelDimCache.clear();
+  labelDimCache.set(key, dims);
+  return dims;
 }
 
 /**

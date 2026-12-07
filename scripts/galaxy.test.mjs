@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildGalaxyGraph } from '../src/knowledge/galaxy.ts';
+import {
+  buildGalaxyGraph,
+  isMechanismBlock,
+  withoutMechanismBlocks,
+} from '../src/knowledge/galaxy.ts';
 
 const blk = (id, extra = {}) => ({ id, label: id, color: '#38bdf8', x: 0, y: 0, ...extra });
 const conn = (id, source, target) => ({ id, sourceBlockId: source, targetBlockId: target, label: '' });
@@ -65,6 +69,41 @@ test('无向归属补全：反向分支也可归队，循环边保持稳定', ()
     assert.deepEqual(node(g, id).facets, ['cat_a']);
   }
   assert.deepEqual(buildGalaxyGraph(blocks, conns), g, '同一输入的布局归属应确定');
+});
+
+test('星系图：过程 / 机制说明节点不上图，指向它的连线一并摘除', () => {
+  assert.equal(isMechanismBlock({ label: '异常处理的执行顺序' }), true);
+  assert.equal(isMechanismBlock({ label: '优化顺序' }), true);
+  assert.equal(isMechanismBlock({ label: '弃用流程' }), true);
+  assert.equal(isMechanismBlock({ label: 'MRO (方法解析顺序)' }), false);
+  assert.equal(isMechanismBlock({ label: 'try/except 结构' }), false);
+
+  const blocks = [
+    blk('cat_exc', { label: '异常体系' }),
+    blk('exc_try', { label: 'try/except 结构' }),
+    blk('exc_order', { label: '异常处理的执行顺序' }),
+    blk('exc_custom', { label: '自定义异常' }),
+  ];
+  const conns = [
+    conn('1', 'cat_exc', 'exc_try'),
+    conn('2', 'cat_exc', 'exc_order'),
+    conn('3', 'exc_try', 'exc_order'),
+    conn('4', 'cat_exc', 'exc_custom'),
+  ];
+  const visible = withoutMechanismBlocks(blocks, conns);
+  assert.deepEqual(visible.blocks.map((block) => block.id), ['cat_exc', 'exc_try', 'exc_custom']);
+  assert.deepEqual(visible.connections.map((connection) => connection.id), ['1', '4']);
+  const g = buildGalaxyGraph(visible.blocks, visible.connections);
+  assert.equal(node(g, 'exc_order'), undefined);
+  assert.deepEqual(facet(g, 'cat_exc').members, ['exc_try', 'exc_custom']);
+});
+
+test('星系块：手工块别名解析成节点池 id，目录树联动才能定位', () => {
+  const g = buildGalaxyGraph([blk('oop_mro', { label: 'MRO (方法解析顺序)' })], []);
+  assert.equal(node(g, 'oop_mro').nodeId, 'k_oop_mro');
+
+  const explicit = buildGalaxyGraph([blk('custom', { label: '自定义', nodeId: 'k_custom' })], []);
+  assert.equal(node(explicit, 'custom').nodeId, 'k_custom');
 });
 
 test('同前缀仅兜底孤立块，不覆盖显式归属，不吞并真孤块', () => {

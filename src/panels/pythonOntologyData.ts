@@ -458,7 +458,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_builtin_types",
-    "nodeId": "k_py_builtin_types",
+    "nodeId": "k_py_ch_builtin_types",
     "label": "数据类型",
     "desc": "Python 内置核心数据结构与单例类型 (17)",
     "kind": "type",
@@ -656,7 +656,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_data_model",
-    "nodeId": "k_py_data_model",
+    "nodeId": "k_py_ch_data_model",
     "label": "面向对象",
     "desc": "类、对象实例、属性与方法契约体系",
     "kind": "model",
@@ -668,7 +668,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "oop_class",
-    "nodeId": "k_py_n254",
+    "nodeId": "k_1782836111549_qetpvx",
     "label": "类 (Class)",
     "desc": "对象的蓝图、类命名空间与方法集合 (class)",
     "kind": "model",
@@ -679,7 +679,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "oop_attribute",
-    "nodeId": "k_py_n256",
+    "nodeId": "k_1784128568399_dmfdv7",
     "label": "属性 (Attribute)",
     "desc": "类属性与实例属性，对象的内部状态数据",
     "kind": "model",
@@ -690,7 +690,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "oop_instance",
-    "nodeId": "k_py_n255",
+    "nodeId": "k_1783238676302_ggr3kg",
     "label": "实例对象 (Instance)",
     "desc": "调用类实例化创建的具体个体",
     "kind": "model",
@@ -1086,7 +1086,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_functions_scope",
-    "nodeId": "k_py_functions_scope",
+    "nodeId": "k_py_ch_functions",
     "label": "函数",
     "desc": "函数抽象、形参规格、返回值与作用域闭包",
     "kind": "function",
@@ -1267,7 +1267,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_tokens",
-    "nodeId": "k_py_n001",
+    "nodeId": "k_py_ch_token",
     "label": "Token",
     "desc": "词法记号 <Token类型, 属性值>：算术、比较、位运算、赋值、字面量与定界符号",
     "kind": "token",
@@ -1976,6 +1976,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_protocol",
+    "nodeId": "k_py_a04_2",
     "label": "协议抽象",
     "desc": "以魔术方法契约与接口约定（迭代、序列、上下文管理等）驱动多态行为",
     "kind": "model",
@@ -1987,6 +1988,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_fp",
+    "nodeId": "k_py_a05",
     "label": "函数式编程",
     "desc": "一等函数、高阶组合、不可变性与惰性求值范式",
     "kind": "mechanism",
@@ -2017,6 +2019,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_modules",
+    "nodeId": "k_py_ch_modules",
     "label": "模块系统",
     "desc": "import 语法、模块与包对象、导入机制、模块工具链",
     "kind": "structure",
@@ -2225,6 +2228,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_exceptions",
+    "nodeId": "k_py_ch_exceptions",
     "label": "异常体系",
     "desc": "异常类继承树、抛出与捕获机制、异常组与实现",
     "kind": "structure",

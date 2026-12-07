@@ -3,6 +3,7 @@
  * node --test 可直接覆盖归属推断，UI 保持无单元测试。
  */
 import type { BlockConnection, BlockItem } from './conceptBlocks';
+import { resolveBlockNodeId } from './viewIndex';
 
 export interface GalaxyFacet {
   id: string;
@@ -26,6 +27,40 @@ export interface GalaxyNode {
 export interface GalaxyGraph {
   nodes: GalaxyNode[];
   facets: GalaxyFacet[];
+}
+
+/**
+ * 过程 / 机制说明型节点的标签：以「执行顺序」「优化流程」这类短语收尾。
+ *
+ * 它们描述的是「怎么做」，属于机制视图的素材，不是可独立检索的概念名词；
+ * 星系图只呈现概念，积木画布与节点池仍保留它们。
+ */
+const MECHANISM_LABEL = /(?:执行|处理|匹配|运行|调用|加载|初始化|优化|查找|遍历|回收|调度|编译|构建|发布|弃用)(?:顺序|流程|过程|步骤|阶段)$/;
+
+export function isMechanismBlock(block: Pick<BlockItem, 'label'>): boolean {
+  return MECHANISM_LABEL.test(block.label.trim());
+}
+
+/**
+ * 从星系底册里摘掉机制说明节点，并同步摘掉它们的连线。
+ *
+ * 只在渲染前过滤，不写回 data/concept-blocks.json；积木画布仍能看到这些块。
+ */
+export function withoutMechanismBlocks(
+  blocks: readonly BlockItem[],
+  connections: readonly BlockConnection[],
+): { blocks: BlockItem[]; connections: BlockConnection[] } {
+  const hiddenIds = new Set(blocks.filter(isMechanismBlock).map((block) => block.id));
+  if (hiddenIds.size === 0) {
+    return { blocks: [...blocks], connections: [...connections] };
+  }
+  return {
+    blocks: blocks.filter((block) => !hiddenIds.has(block.id)),
+    connections: connections.filter(
+      (connection) =>
+        !hiddenIds.has(connection.sourceBlockId) && !hiddenIds.has(connection.targetBlockId),
+    ),
+  };
 }
 
 /**
@@ -98,7 +133,8 @@ export function buildGalaxyGraph(
   const nodes: GalaxyNode[] = blocks.map((b) => ({
     id: b.id,
     label: b.label,
-    nodeId: b.nodeId,
+    // 手工块常常只写 blockId，节点池 id 藏在别名表里；联动定位需要解析后的 id。
+    nodeId: resolveBlockNodeId(b) ?? undefined,
     desc: b.desc,
     color: b.color,
     facets: facetOf.get(b.id) ?? [],

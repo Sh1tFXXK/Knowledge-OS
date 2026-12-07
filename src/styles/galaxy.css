@@ -65,6 +65,12 @@
   border-color: rgba(245, 158, 11, 0.28);
 }
 
+.galaxy-stat-pill.is-cyan {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
 .galaxy-legend {
   display: inline-flex;
   align-items: center;
@@ -407,8 +413,7 @@
   }
 
   /* 窄屏头部只留三项核心指标，避免标题与右侧动作重叠 */
-  .galaxy-stat-pill:nth-child(1),
-  .galaxy-stat-pill:nth-child(5) {
+  .galaxy-stat-pill.is-cyan {
     display: none;
   }
 }
@@ -1682,6 +1687,10 @@
   box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.4), 0 8px 20px rgba(2, 6, 18, 0.8);
 }
 
+.galaxy-3d-domain-label.is-crossing {
+  border-width: 2px;
+}
+
 .galaxy-3d-count {
   padding: 0 5px;
   border-radius: 999px;
@@ -1690,6 +1699,17 @@
   font-variant-numeric: tabular-nums;
   color: #e2e8f0;
   background: rgba(30, 41, 59, 0.95);
+}
+
+.galaxy-3d-cross-badge {
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+  background: rgba(14, 116, 144, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
 .galaxy-3d-node-label {
@@ -1761,6 +1781,26 @@
   text-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
 }
 
+/* 多域归属环：沿标签外缘按宿主领域分段的彩色描边 */
+.galaxy-3d-bridge-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9px;
+  padding: 2px;
+  background-repeat: no-repeat;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.35));
+}
+
 .galaxy-3d-bridge-tag {
   font-size: 9px;
   color: #fbbf24;
@@ -1801,6 +1841,10 @@
 @media (max-width: 1180px) {
   .galaxy-3d-hud-extra {
     display: none;
+  }
+
+  .galaxy-3d-right-stack {
+    max-width: 250px;
   }
 }
 
@@ -1856,10 +1900,23 @@
   background: rgba(148, 163, 184, 0.2);
 }
 
-.galaxy-3d-inspector {
+.galaxy-3d-right-stack {
   position: absolute;
   top: 12px;
   right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+  z-index: 2600;
+  pointer-events: none;
+}
+
+.galaxy-3d-right-stack > * {
+  pointer-events: auto;
+}
+
+.galaxy-3d-inspector {
   max-width: 340px;
   padding: 9px 12px;
   border-radius: 10px;
@@ -1869,7 +1926,6 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 12px 28px rgba(2, 6, 18, 0.72);
-  z-index: 2600;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1940,6 +1996,139 @@
   background: rgba(20, 44, 78, 0.95);
 }
 
+.galaxy-3d-cross-panel {
+  max-width: 340px;
+  padding: 8px 10px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(11, 26, 44, 0.9) 0%, rgba(7, 14, 28, 0.9) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 28px rgba(2, 6, 18, 0.66);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.galaxy-3d-cross-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.galaxy-3d-cross-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #7dd3fc;
+}
+
+.galaxy-3d-cross-sub {
+  font-size: 10px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.galaxy-3d-cross-clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.galaxy-3d-cross-clear:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #f8fafc;
+}
+
+.galaxy-3d-cross-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 34vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.galaxy-3d-cross-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.galaxy-3d-cross-row:hover {
+  background: rgba(30, 41, 59, 0.55);
+  border-color: rgba(56, 189, 248, 0.26);
+}
+
+.galaxy-3d-cross-row.is-active {
+  background: rgba(14, 116, 144, 0.26);
+  border-color: rgba(56, 189, 248, 0.62);
+}
+
+.galaxy-3d-cross-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #e2e8f0;
+}
+
+.galaxy-3d-cross-names i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.galaxy-3d-cross-names b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.galaxy-3d-cross-names em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: #7dd3fc;
+  opacity: 0.9;
+}
+
+.galaxy-3d-cross-count {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+}
+
+.galaxy-3d-cross-concepts {
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .galaxy-3d-legend {
   display: inline-flex;
   align-items: center;
@@ -1956,6 +2145,20 @@
 .galaxy-3d-legend i.is-cyan {
   background: #38bdf8;
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+}
+
+.galaxy-3d-legend i.is-lens {
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(90deg, #38bdf8 0%, #f472b6 100%);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
+
+.galaxy-3d-legend i.is-ring {
+  width: 9px;
+  height: 9px;
+  background: conic-gradient(#38bdf8 0 25%, #f472b6 0 50%, #fbbf24 0 75%, #34d399 0 100%);
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.4);
 }
 
 .galaxy-3d-legend i.is-amber {

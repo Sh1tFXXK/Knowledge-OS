@@ -65,10 +65,12 @@ export default function SystemConnectionMap() {
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId);
   const nodePool = useGraphStore((state) => state.nodePool);
   const knowledgeEdges = useGraphStore((state) => state.knowledgeEdges);
-  const openCard = useGraphStore((state) => state.openCard);
+  const treeData = useGraphStore((state) => state.treeData);
+  const focusKnowledgeNode = useGraphStore((state) => state.focusKnowledgeNode);
+  const setActiveView = useGraphStore((state) => state.setActiveView);
   const graph: SystemConnectionGraph | null = useMemo(
-    () => buildSystemConnectionGraph(selectedNodeId, nodePool, knowledgeEdges),
-    [knowledgeEdges, nodePool, selectedNodeId],
+    () => buildSystemConnectionGraph(selectedNodeId, nodePool, knowledgeEdges, {}, treeData),
+    [knowledgeEdges, nodePool, selectedNodeId, treeData],
   );
   const positions: readonly SystemPosition[] = useMemo(
     () => positionConnectedSystems(graph?.connectedSystems ?? []),
@@ -77,6 +79,15 @@ export default function SystemConnectionMap() {
   const omittedCount = graph
     ? graph.totalSystemCount - graph.connectedSystems.length
     : 0;
+
+  /**
+   * 选中系统并切到星系视图：解释卡、目录树游标、星系定位三者对齐到同一个
+   * 节点 —— 星系会把该系统（概念或领域卡）飞入视野，目录树同步跳到对应行。
+   */
+  const jumpToGalaxy = (id: string) => {
+    focusKnowledgeNode(id, 'galaxy');
+    setActiveView('galaxy');
+  };
 
   return (
     <section className="right-section system-connection-panel" aria-label="系统连接图">
@@ -143,14 +154,19 @@ export default function SystemConnectionMap() {
                 width={CURRENT_WIDTH}
                 height={CURRENT_HEIGHT}
               >
-                <div className="system-map-node system-map-node--current" title={graph.currentSystem.label}>
+                <button
+                  type="button"
+                  className="system-map-node system-map-node--current"
+                  title={`在星系中查看「${graph.currentSystem.label}」`}
+                  onClick={() => jumpToGalaxy(graph.currentSystem.id)}
+                >
                   <strong>{graph.currentSystem.label}</strong>
                   <span>
                     {graph.currentSystem.anchorId === graph.currentSystem.id
                       ? '当前系统'
                       : `基于 ${graph.currentSystem.anchorLabel}`}
                   </span>
-                </div>
+                </button>
               </foreignObject>
 
               {positions.map(({ system, x, y }) => (
@@ -164,8 +180,8 @@ export default function SystemConnectionMap() {
                   <button
                     type="button"
                     className="system-map-node system-map-node--external"
-                    title={`打开 ${system.label}`}
-                    onClick={() => openCard(system.id)}
+                    title={`在星系中查看「${system.label}」`}
+                    onClick={() => jumpToGalaxy(system.id)}
                   >
                     <strong>{system.label}</strong>
                     <span>{system.edgeIds.length} 条连接</span>
