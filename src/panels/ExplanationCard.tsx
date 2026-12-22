@@ -21,7 +21,7 @@ import ProjectionReferences from './explanation/ProjectionReferences';
 import SupertagPanel from './explanation/SupertagPanel';
 import MechanismSpecEditor from './explanation/MechanismSpecEditor';
 import { collectKnowledgeReferencesCached } from '../knowledge/nodeReferences';
-import { normalizeSupertags } from '../knowledge/supertags';
+import { hasSupertag, normalizeSupertags } from '../knowledge/supertags';
 import { subscribeHotkeyCommands } from '../knowledge/hotkeyCommands';
 
 export default function ExplanationCard() {
@@ -61,6 +61,7 @@ export default function ExplanationCard() {
   const knowledgeEdges = useGraphStore((state) => state.knowledgeEdges);
   const openCard = useGraphStore((state) => state.openCard);
   const openSupertag = useGraphStore((state) => state.openSupertag);
+  const setExplanationIndexTags = useGraphStore((state) => state.setExplanationIndexTags);
   const activeExplanationSelection = useGraphStore(
     (state) => state.activeExplanationSelection,
   );
@@ -161,6 +162,33 @@ export default function ExplanationCard() {
         ? activePage?.tags ?? activeTab?.tags ?? []
         : []),
   ]);
+  const handleRemoveSupertag = (tag: string) => {
+    if (!selectedNodeId || !nodeMeta || nodeMeta.locked) return;
+    const rootTags = nodeMeta.tags ?? [];
+    if (hasSupertag(rootTags, tag)) {
+      setExplanationIndexTags(
+        { kind: ExplanationSelectionKind.Root, nodeId: selectedNodeId },
+        rootTags.filter((item) => !hasSupertag([item], tag)),
+      );
+    }
+    if (activeSelection?.kind === ExplanationSelectionKind.Content && activeTab) {
+      const pageOwnsTags = Boolean(activePage && activePage.tags !== undefined);
+      const contentTags = pageOwnsTags ? activePage?.tags ?? [] : activeTab.tags ?? [];
+      if (hasSupertag(contentTags, tag)) {
+        setExplanationIndexTags(
+          pageOwnsTags
+            ? activeSelection
+            : {
+                kind: ExplanationSelectionKind.Content,
+                nodeId: activeSelection.nodeId,
+                tabId: activeTab.id,
+                pageId: null,
+              },
+          contentTags.filter((item) => !hasSupertag([item], tag)),
+        );
+      }
+    }
+  };
   const knowledgeReferences = useMemo(
     // 带元数据签名缓存：正文换掉 nodePool 引用时不重算全池词条
     () => collectKnowledgeReferencesCached(
@@ -312,7 +340,11 @@ export default function ExplanationCard() {
       <div className="explanation-card">
         <div className="explanation-card-header explanation-card-header--compact">
           <div className="explanation-card-supertag-inline" aria-label="当前方格 super tags">
-            <SupertagPanel tags={activeTags} onOpenTag={openSupertag} />
+            <SupertagPanel
+              tags={activeTags}
+              onOpenTag={openSupertag}
+              onRemoveTag={isEditing && !nodeMeta?.locked ? handleRemoveSupertag : undefined}
+            />
           </div>
 
           <div className="explanation-card-header-actions">

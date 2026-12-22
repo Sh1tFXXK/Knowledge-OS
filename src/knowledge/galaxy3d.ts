@@ -1019,6 +1019,93 @@ export function buildGalaxyScene3D(
   return { domains, domainMap, concepts, conceptMap, edges, stars };
 }
 
+export interface CameraFitInsets {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * 把一组世界坐标完整装进相机取景框。
+ *
+ * 透视投影下屏幕尺寸并不与 zoom 成正比，所以先迭代收敛 zoom，
+ * 再按最终包围盒中心反推 pan。这样拖动/缩放过的相机、任意窗口尺寸
+ * 都能得到同一套「装得下且居中」的结果，而不是照搬旧尺寸的 pan/zoom。
+ */
+export function fitCameraToPoints3D(
+  points: readonly Vec3[],
+  base: Camera3D,
+  width: number,
+  height: number,
+  insets: CameraFitInsets,
+  minZoom: number,
+  maxZoom: number,
+): Camera3D | null {
+  const targetW = width - insets.left - insets.right;
+  const targetH = height - insets.top - insets.bottom;
+  if (points.length === 0 || targetW < 80 || targetH < 80) return null;
+
+  const safeCenterX = insets.left + targetW * 0.5;
+  const safeCenterY = insets.top + targetH * 0.5;
+  let zoom = Math.max(minZoom, Math.min(maxZoom, base.zoom));
+
+  // 先用基准 zoom 固定“这个朝向下真正可渲染”的点集。
+  // 若边迭代 zoom 边吸收新进入视野的背面点，包围盒会越算越大，
+  // 最终把镜头一路缩到 MIN_ZOOM。
+  const baseProbe: Camera3D = { ...base, zoom, panX: 0, panY: 0 };
+  const visiblePoints = points.filter(
+    (p) => projectPoint3D(p, baseProbe, width, height).visible,
+  );
+  if (visiblePoints.length === 0) return null;
+
+  const projectBounds = (probeZoom: number) => {
+    const probe: Camera3D = { ...base, zoom: probeZoom, panX: 0, panY: 0 };
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const p of visiblePoints) {
+      const projected = projectPoint3D(p, probe, width, height);
+      if (!projected.visible) continue;
+      minX = Math.min(minX, projected.sx);
+      minY = Math.min(minY, projected.sy);
+      maxX = Math.max(maxX, projected.sx);
+      maxY = Math.max(maxY, projected.sy);
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null;
+    return { minX, minY, maxX, maxY };
+  };
+
+  for (let i = 0; i < 5; i += 1) {
+    const bounds = projectBounds(zoom);
+    if (!bounds) return null;
+    const spanX = bounds.maxX - bounds.minX;
+    const spanY = bounds.maxY - bounds.minY;
+    if (spanX < 1 || spanY < 1) break;
+    const nextZoom = Math.max(
+      minZoom,
+      Math.min(maxZoom, zoom * Math.min(targetW / spanX, targetH / spanY) * 0.96),
+    );
+    if (Math.abs(nextZoom - zoom) < 0.0005) {
+      zoom = nextZoom;
+      break;
+    }
+    zoom = nextZoom;
+  }
+
+  const bounds = projectBounds(zoom);
+  if (!bounds) return null;
+  const centerX = (bounds.minX + bounds.maxX) * 0.5;
+  const centerY = (bounds.minY + bounds.maxY) * 0.5;
+  return {
+    ...base,
+    zoom,
+    panX: safeCenterX - centerX,
+    panY: safeCenterY - centerY,
+  };
+}
+
 /**
  * 以光标位置为缩放中心调整相机 zoom，保证焦点平面上光标处世界点不漂移
  */

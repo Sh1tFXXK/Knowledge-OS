@@ -66,7 +66,7 @@ const OVERVIEW_LABEL_INSET = 6;
 const OVERVIEW_CELL_MIN_FONT_SIZE = 3;
 const OVERVIEW_CELL_MAX_FONT_SIZE = 10;
 
-const READABLE_SCALE = 0.84;
+const READABLE_SCALE = 0.92;
 
 function clampCanvasScale(scale: number): number {
   if (!Number.isFinite(scale)) return scale === Number.POSITIVE_INFINITY ? MAX_SCALE : MIN_SCALE;

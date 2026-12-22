@@ -141,6 +141,57 @@
   outline: none;
 }
 
+.concept-supertag--removable {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: default;
+}
+
+.concept-supertag-open {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.concept-supertag-open:hover,
+.concept-supertag-open:focus-visible {
+  color: #cffafe;
+  outline: none;
+}
+
+.concept-supertag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.2);
+  color: inherit;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.concept-supertag-remove:hover,
+.concept-supertag-remove:focus-visible {
+  background: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  outline: none;
+}
+
 
 .supertag-strip {
   display: flex;

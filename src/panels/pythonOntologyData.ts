@@ -657,7 +657,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   {
     "id": "cat_data_model",
     "nodeId": "k_py_ch_data_model",
-    "label": "面向对象",
+    "label": "数据模型",
     "desc": "类、对象实例、属性与方法契约体系",
     "kind": "model",
     "color": "#8b5cf6",
@@ -2228,7 +2228,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_exceptions",
-    "nodeId": "k_py_ch_exceptions",
+    "nodeId": "k_exception_system",
     "label": "异常体系",
     "desc": "异常类继承树、抛出与捕获机制、异常组与实现",
     "kind": "structure",

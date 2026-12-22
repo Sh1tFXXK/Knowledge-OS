@@ -335,7 +335,7 @@ body.is-resizing-left-panel {
   width: max-content;
   min-width: 100%;
   padding: 3px var(--space-md);
-  padding-left: calc(var(--space-md) + var(--depth) * 16px);
+  padding-left: calc(var(--space-md) + var(--depth) * 13px);
   cursor: pointer;
   transition: background var(--transition-fast);
   gap: 4px;
@@ -443,6 +443,32 @@ body.is-resizing-left-panel {
   background: rgba(223, 231, 245, 0.08);
 }
 
+/* 类节点（参与继承的类）：画成 UML 类框 —— 蓝色描边 + 两条成员线，
+   和「文件夹 = 分组」区分开：一个是 is-a 层级，一个是 part-of 分组。 */
+.tree-node-icon--class::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(96, 165, 250, 0.85);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(96, 165, 250, 0.3), rgba(37, 99, 235, 0.12));
+  box-shadow: 0 0 7px rgba(96, 165, 250, 0.4);
+}
+
+.tree-node-icon--class::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+  background: rgba(191, 219, 254, 0.9);
+  box-shadow: 0 3px 0 rgba(191, 219, 254, 0.55);
+}
+
 .tree-node-icon--file::after {
   content: '';
   position: absolute;
@@ -453,6 +479,132 @@ body.is-resizing-left-panel {
   border-left: 1px solid rgba(138, 152, 186, 0.78);
   border-bottom: 1px solid rgba(138, 152, 186, 0.78);
   background: var(--bg-secondary);
+}
+
+/* 交叉概念：同一个知识点挂在多个领域（与星系 ◆×N 一致）。
+   视觉三层：菱形渐变图标（琥珀→青蓝，带光圈）+ 行内琥珀底带 + 标签色 + ◆×N 角标 + 宿主领域名。
+   和普通文件/文件夹区分开，一眼能认出「这个是跨领域的」。 */
+.tree-node-icon--cross::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.86);
+  background: linear-gradient(135deg, #fbbf24 0%, #f97316 45%, #38bdf8 100%);
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.55),
+    0 0 8px rgba(251, 191, 36, 0.55),
+    0 0 14px rgba(56, 189, 248, 0.35);
+  animation: tree-cross-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes tree-cross-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.55),
+      0 0 8px rgba(251, 191, 36, 0.5),
+      0 0 14px rgba(56, 189, 248, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.9),
+      0 0 12px rgba(251, 191, 36, 0.85),
+      0 0 22px rgba(56, 189, 248, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-node-icon--cross::before {
+    animation: none;
+  }
+}
+
+/* 交叉 + 可展开：菱形外面再套一圈呼吸光圈，提示「这个还有下级」 */
+.tree-node-icon--cross.is-cross::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: inset 0 0 6px rgba(56, 189, 248, 0.25);
+}
+
+.tree-node-row.is-cross {
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.16) 0%,
+    rgba(251, 191, 36, 0.06) 42%,
+    rgba(56, 189, 248, 0.05) 100%
+  );
+  box-shadow: inset 3px 0 0 rgba(251, 191, 36, 0.9);
+}
+
+.tree-node-row.is-cross:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.26) 0%,
+    rgba(251, 191, 36, 0.1) 42%,
+    rgba(56, 189, 248, 0.09) 100%
+  );
+}
+
+.tree-node-row.is-cross .tree-node-label {
+  color: #fcd34d;
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+}
+
+.tree-node-cross-tag {
+  flex-shrink: 0;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  color: #1a1206;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #fcd34d, #38bdf8);
+  box-shadow: 0 0 7px rgba(251, 191, 36, 0.45);
+}
+
+.tree-node-cross-hosts {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3px;
+  margin-left: 5px;
+  font-size: 9.5px;
+  color: rgba(253, 230, 138, 0.85);
+  letter-spacing: 0.02em;
+}
+
+/* 子类的紧凑继承标记：紧跟图标，面板再窄也不会被截掉（完整父类名在 tooltip 里） */
+.tree-node-extends-mark {
+  flex-shrink: 0;
+  margin-left: 1px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  color: #60a5fa;
+  text-shadow: 0 0 6px rgba(96, 165, 250, 0.7);
+}
+
+.tree-node-cross-host {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+}
+
+.tree-node-cross-host-sep {
+  margin-right: 3px;
+  color: rgba(56, 189, 248, 0.85);
 }
 
 .tree-node-label {
@@ -476,8 +628,78 @@ body.is-resizing-left-panel {
   flex-shrink: 0;
 }
 
+/* 继承标记（is-a）：knowledge-edges.json 的 extends 边。
+   子类行标「↳ 父类」，父类行标「▾N 个直接子类」——层级关系从树结构之外
+   再标一遍，和「归属」区分开。蓝色 = 继承（与索引视图里的继承箭头同色）。 */
+.tree-node-extends-tag,
+.tree-node-subclass-tag {
+  flex-shrink: 0;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 9px;
+  line-height: 15px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.tree-node-extends-tag {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+}
+
+.tree-node-subclass-tag {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  font-family: var(--font-mono);
+}
+
+/* 继承了父类的行：左侧再加一条蓝色细条，扫视时能看出「这一段是继承链」。
+   cross 行本身已有琥珀底带 + 左侧竖条，这里排除掉，避免两种标记互相覆盖。 */
+.tree-node-row:has(> .tree-node-extends-tag):not(.is-cross) {
+  box-shadow: inset 1px 0 0 rgba(96, 165, 250, 0.42);
+}
+
 .tree-node-children {
   overflow: hidden;
+}
+
+/* 普通子级（没有领域寄放 / 分组块时）画一条细导轨，从父行图标往下贯穿，
+   让「这棵子树到哪儿为止」在视觉上有边界 —— 层次靠竖线读，不靠缩进读。
+   导轨用绝对定位，不参与布局：子行的缩进规则保持原样，不会被二次缩进。 */
+.tree-node-children--railed {
+  position: relative;
+}
+
+.tree-node-children--railed::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-md) + var(--depth) * 13px + 9px);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(138, 152, 186, 0.4) 0%,
+    rgba(138, 152, 186, 0.26) 78%,
+    rgba(138, 152, 186, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+/* 继承轨：直接子级全是本节点的子类时，导轨换成加粗蓝色，
+   和「普通包含」的灰色细轨区分开 —— 这一段就是一条 is-a 继承链。 */
+.tree-node-children--inherit::before {
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(96, 165, 250, 0.9) 0%,
+    rgba(96, 165, 250, 0.5) 70%,
+    rgba(96, 165, 250, 0.12) 100%
+  );
+  box-shadow: 0 0 6px rgba(96, 165, 250, 0.35);
 }
 
 /* 树的分组块：包节点的子节点分属多条分类（如 std 包的「API 组成 / 子包」）时，
@@ -501,7 +723,7 @@ body.is-resizing-left-panel {
 /* 分组块：竖线对齐父行图标中心（margin 承担 depth-1 级缩进 + 图标半宽 8px），
    行内只剩 16-8=8px 补差；块末端用箭头收口 */
 .tree-axis-v {
-  margin-left: calc(var(--space-md) + (var(--depth) - 1) * 16px + 8px);
+  margin-left: calc(var(--space-md) + (var(--depth) - 1) * 13px + 8px);
   border-left: 1px solid var(--border-secondary);
   transition: border-color var(--transition-fast);
 }
@@ -546,6 +768,38 @@ body.is-resizing-left-panel {
 }
 .tree-axis-v--pkg:hover {
   border-left-color: rgba(138, 152, 186, 0.62);
+}
+
+/* 领域寄放：独立领域摆在某个目录下，不是它的下级。
+   虚线轨 +「领域」+ 菱形，和实线文件夹区分开。 */
+.tree-domain-shelf {
+  margin-left: calc(var(--space-md) + (var(--depth) - 1) * 13px + 8px);
+  border-left: 1px dashed rgba(251, 146, 60, 0.85);
+}
+
+.tree-domain-shelf-label {
+  padding: 5px 8px 1px 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #fb923c;
+  user-select: none;
+  cursor: default;
+}
+
+.tree-domain-shelf > .tree-node > .tree-node-head > .tree-node-row {
+  padding-left: 8px;
+}
+
+.tree-node-icon--domain::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #fb923c;
+  background: rgba(251, 146, 60, 0.16);
+  transform: rotate(45deg);
 }
 
 /* Perspectives Section - Enhanced */

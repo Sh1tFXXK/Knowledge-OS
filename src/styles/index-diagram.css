@@ -403,6 +403,9 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  /* 关系线必须画在节点方框之上：方框是 z-index:2 的定位元素，
+     SVG 若留在默认层会被方框盖住，只剩缝里的一小截，看着像「线断了」 */
+  z-index: 4;
 }
 
 .explanation-index-routing-layer.is-compact,
@@ -440,19 +443,19 @@
 }
 
 .explanation-index-unified-edges g.is-active > path:not(.edge-halo) {
-  stroke-width: 2.6;
+  stroke-width: 3.4;
 }
 
 .explanation-index-unified-edges g.is-active > path.edge-halo {
-  stroke-width: 5.6;
+  stroke-width: 7.2;
   opacity: 1;
 }
 
 .explanation-index-unified-edges g > path {
   fill: none;
   vector-effect: non-scaling-stroke;
-  stroke-width: 1.65;
-  stroke-linecap: square;
+  stroke-width: 2.2;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -460,9 +463,9 @@
    后绘制的边在交叉处"压过"先绘制的边，交叉清晰可读 */
 .explanation-index-unified-edges g > path.edge-halo {
   stroke: #1b1d21;
-  stroke-width: 4.6;
+  stroke-width: 6.2;
   stroke-dasharray: none;
-  opacity: 0.92;
+  opacity: 1;
   pointer-events: stroke;
 }
 
@@ -494,8 +497,10 @@
 }
 
 .explanation-index-unified-edges g > path.is-extends {
-  stroke: #60a5fa;
-  stroke-width: 1.9;
+  stroke: #7dd3fc;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.85));
 }
 
 .explanation-index-unified-edges g > path.is-implements {
@@ -524,7 +529,8 @@
 }
 
 .explanation-index-unified-edges marker path.is-extends {
-  stroke: #60a5fa;
+  fill: #7dd3fc;
+  stroke: #7dd3fc;
 }
 
 .explanation-index-unified-edges marker path.is-implements {
@@ -549,16 +555,17 @@
 .explanation-index-edge-label {
   paint-order: stroke;
   stroke: #1b1d21;
-  stroke-width: 5px;
+  stroke-width: 7px;
   stroke-linejoin: round;
   fill: #9ca3af;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0;
 }
 
 .explanation-index-edge-label.is-extends {
-  fill: #93c5fd;
+  fill: #bfdbfe;
 }
 
 .explanation-index-edge-label.is-implements {
@@ -1527,13 +1534,27 @@
 }
 
 .explanation-index-class-node.is-leaf .explanation-index-class-header-main {
-  padding: 16px min(46px, 16%) 16px min(42px, 14%);
+  padding: 12px min(26px, 10%) 12px min(26px, 10%);
 }
 
 .explanation-index-class-node.is-leaf .explanation-index-class-header-main strong {
   -webkit-line-clamp: 7;
-  font-size: 16px;
-  line-height: 1.42;
+  font-size: 15px;
+  line-height: 1.32;
+}
+
+/* 长标识符（IndexOutOfBoundsException 之类）按长度收字号，
+   尽量整词落在一行，避免在单词中间断开 */
+.explanation-index-class-node .explanation-index-class-header-main strong[data-label-length='medium'] {
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+}
+
+.explanation-index-class-node .explanation-index-class-header-main strong[data-label-length='long'] {
+  font-size: 12px;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
 }
 
 .explanation-index-class-members > header {
@@ -1695,4 +1716,285 @@
 @keyframes event-drawer-enter {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
+}
+
+/* ── 呈现方式切换：关系图 / 嵌套盒 ── */
+.explanation-index-layout-toggle {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.1);
+  pointer-events: auto;
+}
+
+.explanation-index-layout-toggle button {
+  border: 0;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: transparent;
+  color: #8b94a3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.explanation-index-layout-toggle button:hover {
+  color: #cbd5e1;
+}
+
+.explanation-index-layout-toggle button.is-active {
+  background: rgba(79, 209, 197, 0.18);
+  color: #d5fff7;
+  box-shadow: inset 0 0 0 1px rgba(79, 209, 197, 0.45);
+}
+
+.explanation-index-legend-divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+/* ── 嵌套盒面板 ── */
+.index-canvas-panel {
+  position: absolute;
+  inset: 46px 14px 14px;
+  z-index: 6;
+  display: flex;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.nested-hierarchy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(79, 209, 197, 0.32);
+  border-radius: 8px;
+  background: #101418;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-mono);
+}
+
+.nested-hierarchy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.nested-hierarchy-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e6fffb;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nested-hierarchy-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4fd1c5;
+  box-shadow: 0 0 8px rgba(79, 209, 197, 0.85);
+}
+
+.nested-hierarchy-counts {
+  color: #7c8798;
+  font-size: 11px;
+}
+
+.nested-hierarchy-hint {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  color: #6b7480;
+  font-size: 10px;
+}
+
+.nested-hierarchy-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  padding: 18px;
+}
+
+.nested-hierarchy-empty {
+  margin: 0;
+  color: #7c8798;
+  font-size: 12px;
+}
+
+/* 盒套盒：容器盒 = 父类，框内 = 子类 */
+.nested-class-box {
+  padding: 12px 12px 13px;
+  border: 1px solid rgba(79, 209, 197, 0.46);
+  border-radius: 6px;
+  background: rgba(18, 32, 32, 0.6);
+  box-shadow: inset 0 1px rgba(79, 209, 197, 0.14);
+}
+
+.nested-class-box.is-depth-1 {
+  border-color: rgba(96, 165, 250, 0.46);
+  background: rgba(18, 26, 40, 0.6);
+  box-shadow: inset 0 1px rgba(96, 165, 250, 0.16);
+}
+
+.nested-class-box.is-depth-2 {
+  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(24, 27, 32, 0.6);
+  box-shadow: none;
+}
+
+.nested-class-box.is-depth-3,
+.nested-class-box.is-depth-4 {
+  border-color: rgba(148, 163, 184, 0.32);
+  background: rgba(24, 27, 32, 0.5);
+  box-shadow: none;
+}
+
+/* 叶子类：紧凑胶囊，不再撑成一整块 */
+.nested-class-box.is-leaf {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(28, 31, 36, 0.9);
+  box-shadow: none;
+}
+
+.nested-class-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.nested-class-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4fd1c5;
+}
+
+.nested-class-box.is-depth-1 > .nested-class-head .nested-class-dot {
+  background: #60a5fa;
+}
+
+.nested-class-box.is-depth-2 > .nested-class-head .nested-class-dot,
+.nested-class-box.is-depth-3 > .nested-class-head .nested-class-dot,
+.nested-class-box.is-depth-4 > .nested-class-head .nested-class-dot,
+.nested-class-box.is-leaf > .nested-class-head .nested-class-dot {
+  background: #fbbf24;
+}
+
+.nested-class-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #eef2f7;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.nested-class-box.is-leaf .nested-class-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nested-class-name:hover {
+  color: #a7f3ea;
+  text-decoration: underline;
+}
+
+/* 多父类 / implements：不再嵌套一次，用引用胶囊表达 */
+.nested-class-alias {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 999px;
+  background: rgba(37, 62, 96, 0.75);
+  color: #bfdbfe;
+  font-size: 10px;
+}
+
+.nested-class-alias.is-implements {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(22, 61, 40, 0.75);
+  color: #86efac;
+}
+
+/* 子类容器：纯留白分隔，不画任何连接线 */
+.nested-class-children {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 11px;
+  padding: 20px 12px 12px;
+  border-radius: 3px;
+}
+
+.nested-class-children::before {
+  content: attr(data-nest-label);
+  position: absolute;
+  top: 2px;
+  left: 9px;
+  color: #5f7f7c;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+/* 语法 / 机制：不属于类型层级，单独一条胶囊带 */
+.nested-syntax-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(20, 24, 29, 0.85);
+}
+
+.nested-syntax-title {
+  flex: 0 0 auto;
+  padding-top: 3px;
+  color: #7c8798;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.nested-syntax-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nested-syntax-chip {
+  padding: 5px 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.42);
+  border-radius: 999px;
+  background: rgba(30, 34, 40, 0.85);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.nested-syntax-chip:hover {
+  border-color: rgba(79, 209, 197, 0.6);
+  color: #d5fff7;
 }

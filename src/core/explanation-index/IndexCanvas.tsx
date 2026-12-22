@@ -40,6 +40,8 @@ interface Props {
   contentSize: CanvasSize;
   focusTarget?: CanvasFocusTarget;
   overlay?: ReactNode;
+  /** 覆盖在画布上的整块面板（如嵌套盒视图），不随缩放平移 */
+  panel?: ReactNode;
   overviewLabels?: readonly CanvasOverviewLabel[];
   onViewportSizeChange?: (size: CanvasSize) => void;
   /** 提供后：左键空白拖拽变为框选，松开后回调世界坐标矩形 */
@@ -121,6 +123,7 @@ export function IndexCanvas({
   contentSize,
   focusTarget,
   overlay,
+  panel,
   overviewLabels,
   onViewportSizeChange,
   onMarqueeSelect,
@@ -247,7 +250,9 @@ export function IndexCanvas({
     if (fittedSize?.width === viewportSize.width && fittedSize.height === viewportSize.height) return;
     const frame = window.requestAnimationFrame(() => {
       fittedViewportSizeRef.current = viewportSize;
-      setCamera(fitCanvasContent(viewportSize, contentSize));
+      // 打开节点时用「清晰适配」而不是「全览」：方框按可读尺寸铺满视口，
+      // 内容超出时可平移查看，避免整张图缩到 60% 出头、字看不清。
+      setCamera(fitReadableCanvasContent(viewportSize, contentSize, focusTarget));
     });
     return () => window.cancelAnimationFrame(frame);
   }, [contentSize.height, contentSize.width, viewportSize.height, viewportSize.width]);
@@ -508,6 +513,8 @@ export function IndexCanvas({
       )}
 
       {overlay && <div className="index-canvas-overlay">{overlay}</div>}
+
+      {panel && <div className="index-canvas-panel">{panel}</div>}
 
       <div className="index-canvas-toolbar" role="toolbar" aria-label="画布控制">
         <button type="button" title="缩小" aria-label="缩小" onClick={() => zoomAtViewportCenter(0.82)}>

@@ -47,6 +47,7 @@ import {
   type UnifiedIndexGraphEdge,
 } from './indexGraphLayout';
 import { packageAxisVariantFor } from '../../knowledge/packageAxes';
+import { ClassHierarchyNestedBoxes } from './ClassHierarchyNestedBoxes';
 
 interface Props {
   ownerId: string;
@@ -283,6 +284,15 @@ export function UnifiedIndexGraph({
   const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<ReadonlySet<string>>(new Set());
   const [nodePositions, setNodePositions] = useState<Record<string, { x: number; y: number }>>({});
+  // 有类型层级时默认走嵌套盒（零连线）；没有层级时自动退回关系图
+  const hasClassHierarchy = useMemo(
+    () => knowledgeEdges.filter((edge) => edge.type === 'extends').length >= 2,
+    [knowledgeEdges],
+  );
+  const [nestedMode, setNestedMode] = useState(hasClassHierarchy);
+  useEffect(() => {
+    if (!hasClassHierarchy) setNestedMode(false);
+  }, [hasClassHierarchy]);
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<ReadonlySet<string>>(new Set());
   const [pendingDeleteNodeIds, setPendingDeleteNodeIds] = useState<ReadonlySet<string>>(new Set());
@@ -1199,7 +1209,11 @@ export function UnifiedIndexGraph({
             className={`explanation-index-edge-bundle${isMuted ? ' is-muted' : ''}${isActive ? ' is-active' : ''}${isPendingDelete ? ' is-delete-pending' : ''}`}
           >
             <path className="edge-halo edge-bundle-trunk-halo" d={bundle.trunkD} />
-            <path className={`edge-bundle-trunk is-${bundle.kind}`} d={bundle.trunkD} />
+            <path
+              className={`edge-bundle-trunk is-${bundle.kind}`}
+              d={bundle.trunkD}
+              markerEnd={bundle.arrowAtTrunk ? edgeMarker(bundle.kind) : undefined}
+            />
             <text
               className={`explanation-index-edge-label is-${bundle.kind}`}
               x={bundle.labelX}
@@ -1225,7 +1239,7 @@ export function UnifiedIndexGraph({
                   <path
                     className={`is-${bundle.kind}`}
                     d={branch.d}
-                    markerEnd={edgeMarker(bundle.kind)}
+                    markerEnd={bundle.arrowAtTrunk ? undefined : edgeMarker(bundle.kind)}
                   />
                 </g>
               );
@@ -1239,12 +1253,35 @@ export function UnifiedIndexGraph({
   const overlay = (
     <div className="explanation-index-diagram-overlay">
       <div className="explanation-index-unified-legend" aria-label="关系图例">
-        <span className="is-extends">继承</span>
-        <span className="is-implements">实现</span>
-        <span className="is-dependency">依赖</span>
-        <span className="is-association">关联</span>
-        <span className="is-containment">包含（矩阵）</span>
-        {ownerId !== relationRootId && <span className="is-projection">投影</span>}
+        <div className="explanation-index-layout-toggle" role="group" aria-label="呈现方式">
+          <button
+            type="button"
+            className={nestedMode ? '' : 'is-active'}
+            aria-pressed={!nestedMode}
+            onClick={() => setNestedMode(false)}
+          >
+            关系图
+          </button>
+          <button
+            type="button"
+            className={nestedMode ? 'is-active' : ''}
+            aria-pressed={nestedMode}
+            onClick={() => setNestedMode(true)}
+          >
+            嵌套盒
+          </button>
+        </div>
+        <span className="explanation-index-legend-divider" aria-hidden="true" />
+        {!nestedMode && (
+          <>
+            <span className="is-extends">继承</span>
+            <span className="is-implements">实现</span>
+            <span className="is-dependency">依赖</span>
+            <span className="is-association">关联</span>
+            <span className="is-containment">包含（矩阵）</span>
+            {ownerId !== relationRootId && <span className="is-projection">投影</span>}
+          </>
+        )}
       </div>
       <div className="explanation-index-graph-hints" aria-hidden="true">
         左键空白框选 · 双击空白新建 · Ctrl+G 打包分组 · 右键拖拽 / Shift+拖拽切割删除 · 中键/空格拖动平移
@@ -1282,6 +1319,14 @@ export function UnifiedIndexGraph({
         contentSize={{ width: layout.width, height: layout.height }}
         focusTarget={focusTarget}
         overlay={overlay}
+        panel={nestedMode ? (
+          <ClassHierarchyNestedBoxes
+            rootLabel={relationRootLabel}
+            nodes={layout.nodes}
+            edges={knowledgeEdges}
+            onOpenNode={onOpenNode}
+          />
+        ) : undefined}
         overviewLabels={overviewLabels}
         onViewportSizeChange={setCanvasViewportSize}
         onMarqueeSelect={handleMarqueeSelect}
@@ -1332,8 +1377,8 @@ export function UnifiedIndexGraph({
 
           <svg className="explanation-index-unified-edges" aria-hidden="true">
             <defs>
-              <marker id="index-diagram-extends-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
-                <path d="M 1 1 L 11 6 L 1 11 Z" className="is-extends" />
+              <marker id="index-diagram-extends-arrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="17" markerHeight="17" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M 1 1 L 13 7 L 1 13 Z" className="is-extends" />
               </marker>
               <marker id="index-diagram-implements-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
                 <path d="M 1 1 L 11 6 L 1 11 Z" className="is-implements" />
@@ -1527,7 +1572,17 @@ export function UnifiedIndexGraph({
                         beginInlineEdit(nodeEditTargetId, graphNode.rootSelection, graphNode.label);
                       }}
                     >
-                      <strong>{graphNode.label}</strong>
+                      <strong
+                        data-label-length={
+                          graphNode.label.length > 16
+                            ? 'long'
+                            : graphNode.label.length > 11
+                              ? 'medium'
+                              : undefined
+                        }
+                      >
+                        {graphNode.label}
+                      </strong>
                       {isTimelineAppearing && (
                         <span className="explanation-index-timeline-badge is-new">新出现</span>
                       )}

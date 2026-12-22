@@ -565,10 +565,10 @@
     "id": "q_jvm_16_jdk_jre",
     "text": "JVM、JRE 和 JDK 之间的关系是什么？",
     "answered": true,
-    "relatedNodeId": "k_jvm_jdk_jre",
+    "relatedNodeId": "k_1782749694486_vyrfzy",
     "answer": "层级包含关系：JDK 包含 JRE 包含 JVM。\n\n1. JDK (Java Development Kit)：Java 开发工具包，包含 JRE + 开发工具（编译器 javac、调试器 jdb 等）和基础类库，用于开发和编译 Java 程序。\n\n2. JRE (Java Runtime Environment)：Java 运行时环境，包含 JVM + 核心类库（如 rt.jar），用于运行已编译的 Java 程序，不含开发工具。\n\n3. JVM (Java Virtual Machine)：Java 虚拟机，负责将字节码（.class 文件）解释或编译为机器指令，实现跨平台运行。核心功能包括内存管理、垃圾回收等。\n\n使用场景：开发阶段需安装 JDK（javac 编译）；运行阶段只需 JRE；JVM 屏蔽操作系统差异，确保一次编译到处运行。",
     "createdAt": 1783158440403,
-    "updatedAt": 1783158440403,
+    "updatedAt": 1796666732987,
     "kind": "recall",
     "difficulty": "basic"
   },
@@ -642,9 +642,9 @@
     "id": "q_1784954488087_1nxeeg",
     "text": "CyclicBarrier与CountDownLatch比较",
     "answered": true,
-    "relatedNodeId": "k_1786089851947_drblzk",
+    "relatedNodeId": "k_java_type_ace2aed4ac59cf0e",
     "createdAt": 1784954488087,
-    "updatedAt": 1789211338477,
+    "updatedAt": 1796673458211,
     "answer": "1）CountDownLatch:一个线程(或者多个)，等待另外N个线程完成某个事情之后才能执行；CyclicBarrier:N个线程相互等待，任何一个线程完成之前，所有的线程都必须等待。\n\n2）CountDownLatch:一次性的；CyclicBarrier:可以重复使用。\n\n3）CountDownLatch基于AQS；CyclicBarrier基于锁和Condition。本质上都是依赖于volatile和CAS实现的。\n\nCountDownLatch的计数器只能使用一次，而CyclicBarrier的计数器可以使用reset()方法重置。所以CyclicBarrier能处理更为复杂的业务场景。例如，如果计算发生错误，可以重置计数器，并让线程重新执行一次。\nCyclicBarrier还提供其他有用的方法，比如getNumberWaiting方法可以获得Cyclic-Barrier阻塞的线程数量。isBroken()方法用来了解阻塞的线程是否被中断。",
     "kind": "comparison",
     "difficulty": "intermediate",
@@ -822,17 +822,6 @@
     "createdAt": 1785165619545,
     "updatedAt": 1790219413394,
     "answer": "管理对象的创建和依赖关系的维护。对象的创建并不是一件简单的事，在对象关系比较复杂时，如果依赖关系需要程序猿来维护的话，那是相当头疼的解耦，由容器去维护具体的对象托管了类的产生过程，比如我们需要在类的产生过程中做一些处理，最直接的例子就是代理，如果有容器程序可以把这部分处理交给容器，应用程序则无需去关心类是如何完成代理的\n 1）资源集中管理，实现资源的可配置和易管理 \n2）降低了使用资源双方的依赖程度，也就是我们说的耦合度",
-    "kind": "recall",
-    "difficulty": "basic"
-  },
-  {
-    "id": "q_1785165668510_2ho4bh",
-    "text": "IOC的优点是什么？",
-    "answered": true,
-    "relatedNodeId": "k_vault_javaspringiocioc_klf11o",
-    "createdAt": 1785165668510,
-    "updatedAt": 1785165682059,
-    "answer": "IOC或依赖注入把应用的代码量降到最低。\n它使应用容易测试，单元测试不再需要单例和JNDI查找机制。\n最小的代价和最小的侵入性使松散耦合得以实现。\nIOC容器支持加载服务时的饿汉式初始化和懒加载。",
     "kind": "recall",
     "difficulty": "basic"
   },
@@ -2126,9 +2115,9 @@
     "id": "q_1785768209250_op5oo9",
     "text": "A Q S框 架 是 怎 么 回 事 儿 ？",
     "answered": true,
-    "relatedNodeId": "k_1782846826286_ekdql8",
+    "relatedNodeId": "k_java_type_1f4d71041f30c569",
     "createdAt": 1785768209250,
-    "updatedAt": 1785768275302,
+    "updatedAt": 1796673458211,
     "answer": "A Q S（A b s t r a c t Q u e u e d S y n c h r o n i z e r类 ） 是 一 个 用 来 构 建 锁 和 同 步 器的 框 架 ， 各 种L o c k包 中 的 锁 （ 常 用 的 有R e e n t r a n t L o c k、R e a d W r i t e L o c k） ， 以 及 其 他 如S e m a p h o r e、C o u n t D o w n L a t c h， 甚\n至 是 早 期 的F u t u r e T a s k等 ， 都 是 基 于A Q S来 构 建 。\n1.A Q S在 内 部 定 义 了 一 个v o l a t i l ei n ts t a t e变 量 ， 表 示 同 步 状 态 ： 当 线程 调 用l o c k方 法 时， 如 果s t a t e = 0， 说 明 没 有 任 何 线 程 占 有 共 享 资 源的 锁 ， 可 以 获 得 锁 并 将s t a t e = 1； 如 果s t a t e = 1， 则 说 明 有 线 程 目 前 正 在\n使 用 共 享 变 量 ， 其 他 线 程 必 须 加 入 同 步 队 列 进 行 等 待 。\n2.A Q S通 过N o d e内 部 类 构 成 的 一 个 双 向 链 表 结 构 的 同 步 队 列 ， 来 完 成 线程 获 取 锁 的 排 队 工 作 ， 当 有 线 程 获 取 锁 失 败 后 ， 就 被 添 加 到 队 列 末 尾 。\noN o d e类 是 对 要 访 问 同 步 代 码 的 线 程 的 封 装 ， 包 含 了 线 程 本 身 及 其 状 态 叫w a i t S t a t u s（ 有 五 种 不 同取 值 ， 分 别 表 示 是 否 被 阻 塞 ， 是 否 等 待 唤 醒 ，是 否 已 经 被 取 消 等 ） ， 每 个N o d e结 点 关 联 其p r e v结 点 和n e x t结\n点 ， 方 便 线 程 释 放 锁 后 快 速 唤 醒 下 一 个 在 等 待 的 线 程 ， 是 一 个F I F O的 过程 。\noN o d e类 有 两 个 常 量 ，S H A R E D和E X C L U S I V E， 分 别 代 表 共 享 模 式 和 独占 模 式 。 所 谓 共 享 模 式 是 一 个 锁 允 许 多 条 线 程 同 时 操 作 （ 信 号 量S e m a p h o r e就 是 基 于A Q S的 共 享 模 式 实 现 的 ） ， 独 占 模 式 是 同 一 个 时间 段 只 能 有 一 个 线 程 对 共 享 资 源 进 行 操 作 ， 多 余 的 请 求 线 程 需 要 排 队 等 待（ 如R e e n t r a n L o c k） 。\n3.A Q S通 过 内 部 类C o n d i t i o n O b j e c t构 建 等 待 队 列 （ 可 有 多 个 ） ， 当C o n d i t i o n调 用w a i t ( )方 法 后 ， 线 程 将 会 加 入 等 待 队 列 中 ， 而 当C o n d i t i o n调 用s i g n a l ( )方 法 后 ， 线 程 将 从 等 待 队 列 转 移 动 同 步 队 列 中进 行 锁 竞 争 。\n4.A Q S和C o n d i t i o n各 自 维 护 了 不 同 的 队 列 ， 在 使 用L o c k和C o n d i t i o n的 时 候 ， 其 实 就 是 两 个 队 列 的 互 相 移 动 。",
     "answerSteps": [],
     "kind": "recall",
@@ -2198,9 +2187,9 @@
     "id": "q_1785772885753_inwxvu",
     "text": "CyclicBarrier和CountDownLatch看起来很相似，请对比下呢？",
     "answered": true,
-    "relatedNodeId": "k_1786089851947_drblzk",
+    "relatedNodeId": "k_java_type_ace2aed4ac59cf0e",
     "createdAt": 1785772885753,
-    "updatedAt": 1789211338477,
+    "updatedAt": 1796673458211,
     "answer": "CountDownLatch 是不可以重置的，所以无法重用；CyclicBarrier 没有这种限制，可以重用。\nCountDownLatch 的基本操作组合是 countDown/await：调用 await 的线程阻塞等待 countDown 足够的次数，不管是在一个线程还是多个线程里 countDown，只要次数足够即可。CyclicBarrier 的基本操作组合就是 await：当所有的伙伴都调用了 await，才会继续进行任务，并自动进行重置。\nCountDownLatch 目的是让一个线程等待其他 N 个线程达到某个条件后，自己再去做某个事（通过 CyclicBarrier 的第二个构造方法 public CyclicBarrier(int parties, Runnable barrierAction)，在新线程里做事可以达到同样的效果）。而 CyclicBarrier 的目的是让 N 个线程互相等待直到所有的都达到某个状态，然后这 N 个线程再继续执行各自后续（通过 CountDownLatch 在某些场合也能完成类似的效果）。",
     "answerSteps": [
       {
@@ -2427,9 +2416,9 @@
     "id": "q_1785930768913_yfp6xn",
     "text": "为什么final引用不能从构造函数内“溢出”",
     "answered": false,
-    "relatedNodeId": "k_1785923688124_7st7co",
+    "relatedNodeId": "k_1784045501009_x9izc5",
     "createdAt": 1785930768913,
-    "updatedAt": 1785930768913,
+    "updatedAt": 1796671547142,
     "kind": "mechanism",
     "difficulty": "intermediate"
   },
@@ -2935,11 +2924,11 @@
   },
   {
     "id": "q_1786285815724_x4u599",
-    "text": "优点",
+    "text": "Redis RDB 持久化有什么优点和缺点？",
     "answered": true,
     "relatedNodeId": "k_1786245816863_ntvyz2",
     "createdAt": 1786285815724,
-    "updatedAt": 1786285834216,
+    "updatedAt": 1797959205186,
     "answer": "## 优点：\n1、只有一个文件 dump.rdb，方便持久化。\n2、容灾性好，一个文件可以保存到安全的磁盘。\n3、性能最大化，fork 子进程来完成写操作，让主进程继续处理命令，所以是 IO 最大化。使用单独子进程来进行持久化，主进程不会进行任何 IO 操作，保证了 redis 的高性能\n4.相对于数据集大时，比 AOF 的启动效率更高。\n缺点：\n1、数据安全性低。RDB 是间隔一段时间进行持久化，如果持久化之间 redis 发生故障，会发生数据丢失。所以这种方式更适合数据要求不严谨的时候)\n2、AOF（Append-only file)持久化方式： 是指所有的命令行记录以 redis 命令请 求协议的格式完全持久化存储)保存为 aof 文件。",
     "kind": "recall",
     "difficulty": "basic"
@@ -3385,7 +3374,7 @@
     "id": "q_1786333907260_8h3kp4",
     "text": "Java语言采用何种编码方案？有何特点？",
     "answered": true,
-    "relatedNodeId": "k_1786333299353_augb03",
+    "relatedNodeId": "k_1782793389266_8caigh",
     "createdAt": 1786333907260,
     "updatedAt": 1786334265287,
     "answer": "Java语言采用Unicode编码标准，Unicode（标准码），它为每个字符制订了一 个唯一的数值，因此在任何的语言，平台，程序都可以放心的使用。",
@@ -3494,9 +3483,9 @@
     "id": "q_1786341993643_lrn0ha",
     "text": "抽象类和接口的对比",
     "answered": true,
-    "relatedNodeId": "k_1785339432462_ff5zs4",
+    "relatedNodeId": "k_java_syntax_java_lang_object_yk8ls4",
     "createdAt": 1786341993643,
-    "updatedAt": 1786342429777,
+    "updatedAt": 1796671547142,
     "answer": "抽象类是用来捕捉子类的通用特性的。接口是抽象方法的集合。\n从设计层面来说，抽象类是对类的抽象，是一种模板设计，接口是行为的抽象，是一种行为的规范。\n相同点\n接口和抽象类都不能实例化\n都位于继承的顶端，用于被其他实现或继承\n都包含抽象方法，其子类都必须覆写这些抽象方法\n不同点\n## 不同点\n<table><tr><td>参数</td><td>抽象类</td><td>接口</td></tr><tr><td>声明</td><td>抽象类使用abstract关键字声明</td><td>接口使用interface关键字声明</td></tr><tr><td>实现</td><td>子类使用extends关键字来继承抽象类。如果子类不是抽象类的话,它需要提供抽象类中所有声明的方法的实现</td><td>子类使用implements关键字来实现接口。它需要提供接口中所有声明的方法的实现</td></tr><tr><td>构造器</td><td>抽象类可以有构造器</td><td>接口不能有构造器</td></tr><tr><td>访问修饰符</td><td>抽象类中的方法可以是任意访问修饰符</td><td>接口方法默认修饰符是public。并且不允许定义为private或者protected</td></tr><tr><td>多继承</td><td>一个类最多只能继承一个抽象类</td><td>一个类可以实现多个接口</td></tr><tr><td>字段声明</td><td>抽象类的字段声明可以是任意的</td><td>接口的字段默认都是static和final的</td></tr></table>\n\n备注：Java8中接口中引入默认方法和静态方法，以此来减少抽象类和接口之间 的差异。\n现在，我们可以为接口提供默认实现的方法了，并且不用强制子类来实现它。 接口和抽象类各有优缺点，在接口和抽象类的选择上，必须遵守这样一个原则：\n行为模型应该总是通过接口而不是抽象类定义，所以通常是优先选用接口，尽量 少用抽象类。\n选择抽象类的时候通常是如下情况：需要定义子类的行为，又要为子类提供通用 的功能。",
     "kind": "comparison",
     "difficulty": "intermediate"
@@ -3538,9 +3527,9 @@
     "id": "q_1786344062469_5seily",
     "text": "成员变量与局部变量的区别有哪些",
     "answered": true,
-    "relatedNodeId": "k_1786344034905_lslnka",
+    "relatedNodeId": "k_1787826022705_8dho41",
     "createdAt": 1786344062469,
-    "updatedAt": 1786344136499,
+    "updatedAt": 1796671547142,
     "answer": "变量：在程序执行的过程中，在某个范围内其值可以发生改变的量。从本质上 讲，变量其实是内存中的一小块区域 成员变量：方法外部，类内部定义的变量 局部变量：类的方法中的变量。 成员变量和局部变量的区别\n## 作用域\n成员变量：针对整个类有效。\n局部变量：只在某个范围内有效。(一般指的就是方法,语句体内)\n## 存储位置\n成员变量：随着对象的创建而存在，随着对象的消失而消失，存储在堆内存中。\n局部变量：在方法被调用，或者语句被执行的时候存在，存储在栈内存中。当方法调用完，或者语句结束后，就自动释放。\n## 生命周期\n成员变量：随着对象的创建而存在，随着对象的消失而消失\n局部变量：当方法调用完，或者语句结束后，就自动释放。\n## 初始值\n成员变量：有默认初始值。\n局部变量：没有默认初始值，使用前必须赋值。\n使用原则\n在使用变量时需要遵循的原则为：就近原则 首先在局部范围找，有就使用；接着在成员位置找。",
     "kind": "comparison",
     "difficulty": "intermediate"
@@ -3593,9 +3582,9 @@
     "id": "q_1786344410222_ufxpi6",
     "text": "静态变量和实例变量区别",
     "answered": true,
-    "relatedNodeId": "k_1786344034905_lslnka",
+    "relatedNodeId": "k_1787826022705_8dho41",
     "createdAt": 1786344410222,
-    "updatedAt": 1786344419800,
+    "updatedAt": 1796671547142,
     "answer": "静态变量： 静态变量由于不属于任何实例对象，属于类的，所以在内存中只会 有一份，在类的加载过程中，JVM只为静态变量分配一次内存空间。\n实例变量： 每次创建对象，都会为每个对象分配成员变量内存空间，实例变量 是属于实例对象的，在内存中，创建几次对象，就有几份成员变量。",
     "kind": "comparison",
     "difficulty": "intermediate"
@@ -3604,9 +3593,9 @@
     "id": "q_1786344432172_0a7hiy",
     "text": "静态变量与普通变量区别",
     "answered": true,
-    "relatedNodeId": "k_1786344034905_lslnka",
+    "relatedNodeId": "k_1787826022705_8dho41",
     "createdAt": 1786344432173,
-    "updatedAt": 1786344441685,
+    "updatedAt": 1796671547142,
     "answer": "static变量也称作静态变量，静态变量和非静态变量的区别是：静态变量被所有 的对象所共享，在内存中只有一个副本，它当且仅当在类初次加载时会被初始 化。而非静态变量是对象所拥有的，在创建对象的时候被初始化，存在多个副 本，各个对象拥有的副本互不影响。\n还有一点就是static成员变量的初始化顺序按照定义的顺序进行初始化。",
     "kind": "comparison",
     "difficulty": "intermediate"
@@ -3951,9 +3940,9 @@
     "answered": true,
     "answer": "字符串常量池位于堆内存中，专门用来存储字符串常量，可以提高内存的使用率，避免开辟多块空间存储相同的字符串，在创建字符串时 JVM 会首先检查字符串常量池，如果该字符串已经存在池中，则返回它的引用，如果不存在，则实例化一个字符串放到池中，并返回其引用。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "definition",
     "difficulty": "basic",
     "source": {
@@ -3968,9 +3957,9 @@
     "answered": true,
     "answer": "不是。Java 中的基本数据类型只有 8 个 ：byte、short、int、long、float、 double、char、boolean；除了基本类型（primitive type），剩下的都是引用类型（referencetype），Java 5 以后引入的枚举类型也算是一种比较特殊的引用类型。\n\n这是很基础的东西，但是很多初学者却容易忽视，Java 的 8 种基本数据类型中不包括 String，基本数据类型中用来描述文本数据的是 char，但是它只能表示单个字符，比如 ‘a’,‘好’ 之类的，如果要描述一段文本，就需要用多个\n\nchar 类型的变量，也就是一个 char 类型数组，比如“你好” 就是长度为2的数组 char[] chars = {‘你’,‘好’};\n\n但是使用数组过于麻烦，所以就有了 String，String 底层就是一个 char 类型的数组，只是使用的时候开发者不需要直接操作底层数组，用更加简便的方式即可完成对字符串的使用。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -3985,9 +3974,9 @@
     "answered": true,
     "answer": "不变性：String 是只读字符串，是一个典型的 immutable 对象，对它进行任何操作，其实都是创建一个新的对象，再把引用指向该对象。不变模式的主要作用在于当一个对象需要被多线程共享并频繁访问时，可以保证数据的一致性。\n\n常量池优化：String 对象创建之后，会在字符串常量池中进行缓存，如果下次创建同样的对象时，会直接返回缓存的引用。\n\nfinal：使用 final 来定义 String 类，表示 String 类不能被继承，提高了系统的安全性。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -4002,9 +3991,9 @@
     "answered": true,
     "answer": "简单来说就是String类利用了final修饰的char类型数组存储字符，源码如下图所以：\n\n```java\n1 /** The value is used for character storage. */\n2 private final char value[]; \n```",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "mechanism",
     "difficulty": "intermediate",
     "source": {
@@ -4019,9 +4008,9 @@
     "answered": true,
     "answer": "我觉得如果别人问这个问题的话，回答不可变就可以了。 下面只是给大家看两个有代表性的例子：\n\n1) String不可变但不代表引用不可以变\n\n```javascript\n1 String str = \"Hello\";\n2 str = str + \"World\";\n3 System.out.println(\"str=\" + str); \n```\n\n#### 结果：\n\n```txt\n1 str=Hello world \n```\n\n解析：\n\n实际上，原来String的内容是不变的，只是str由原来指向\"Hello\"的内存地址转为指向\"Hello World\"的内存地址而已，也就是说多开辟了一块内存区域给\"Hello World\"字符串。\n\n2) 通过反射是可以修改所谓的“不可变”对象\n\n```txt\n1 // 创建字符串\"Hello world\", 并赋给引用s\n2 String s = \"Hello world\";\n3\n4 System.out.println(\"s = \" + s); // Hello world\n```\n\n```javascript\n5\n6 // 获取String类中的value字段\n7 Field valueFieldOfString = String.class.getDeclaredField(\"value\");\n8\n9 // 改变value属性的访问权限\n10 valueFieldOfString.setAccessible(true);\n11\n12 // 获取s对象上的value属性的值\n13 char[] value = (char[]) valueFieldOfString.get(s);\n14\n15 // 改变value所引用的数组中的第5个字符\n16 value[5] = '_';\n17\n18 System.out.println(\"s = \" + s); // Hello_world\n```\n\n#### 结果：\n\n```txt\n1 s = Hello world\n2 s = Hello_world \n```\n\n#### 解析：\n\n用反射可以访问私有成员， 然后反射出String对象中的value属性， 进而改变通过获得的value引用改变数组的结构。但是一般我们不会这么做，这里只是简单提一下有这个东西。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -4036,9 +4025,9 @@
     "answered": true,
     "answer": "String 类是 final 类，不可以被继承。\n\nString str=\"i\"与 String str=new String(“i”)一样吗？不一样，因为内存的分配方式不一样。Stringstr=\"i\"的方式，java 虚拟机会将其分配到常量池中；而 String str=new String(“i”) 则会被分到堆内存中。 String s = new String(“xyz”);创建了几个字符串对象两个对象，一个是静态区的\"xyz\"，一个是用new创建在堆上的对象。\n\n```java\n1 String str1 = \"hello\"; //str1指向静态区\n2 String str2 = new String(\"hello\"); //str2指向堆上的对象\n3 String str3 = \"hello\";\n4 String str4 = new String(\"hello\");\n5 System.out.println(str1.equals(str2)); //true\n6 System.out.println(str2.equals(str4)); //true\n7 System.out.println(str1 == str3); //true\n8 System.out.println(str1 == str2); //false\n9 System.out.println(str2 == str4); //false\n10 System.out.println(str2 == \"hello\"); //false\n11 str2 = str1;\n12 System.out.println(str2 == \"hello\"); //true\n```\n\n如何将字符串反转？使用 StringBuilder 或者 stringBuffer 的 reverse() 方法。示例代码：\n\n```java\n// StringBuffer reverse\nStringBuffer stringBuffer = new StringBuffer();\nstringBuffer.append(\"abcdefg\");\nSystem.out.println(stringBuffer.reverse()); // gfedcba\n// StringBuilder reverse\nStringBuilder stringBuilder = new StringBuilder();\nStringBuilder.append(\"abcdefg\");\nSystem.out.println(stringBuilder.reverse()); // gfedcba \n```",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -4053,9 +4042,9 @@
     "answered": true,
     "answer": "数组没有 length()方法 ，有 length 的属性。String 有 length()方法。 JavaScript中，获得字符串的长度是通过 length 属性得到的，这一点容易和 Java 混淆。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -4070,9 +4059,9 @@
     "answered": true,
     "answer": "indexOf()：返回指定字符的索引。\n\ncharAt()：返回指定索引处的字符。\n\nreplace()：字符串替换。\n\ntrim()：去除字符串两端空白。\n\nsplit()：分割字符串，返回一个分割后的字符串数组。\n\ngetBytes()：返回字符串的 byte 类型数组。\n\nlength()：返回字符串长度。\n\ntoLowerCase()：将字符串转成小写字母。\n\ntoUpperCase()：将字符串转成大写字符。\n\nsubstring()：截取字符串。\n\nequals()：字符串比较。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -4104,9 +4093,9 @@
     "answered": true,
     "answer": "#### 可变性\n\nString类中使用字符数组保存字符串，private final char value[]，所以 string对象是不可变的。StringBuilder与StringBuffer都继承自\n\nAbstractStringBuilder类，在AbstractStringBuilder中也是使用字符数组保存字符串，char[] value，这两种对象都是可变的。线程安全性\n\nString中的对象是不可变的，也就可以理解为常量，线程安全。\n\nAbstractStringBuilder是StringBuilder与StringBuffer的公共父类，定义了一些字符串的基本操作，如expandCapacity、append、insert、indexOf等公共方法。StringBuffer对方法加了同步锁或者对调用的方法加了同步锁，所以是线程安全的。StringBuilder并没有对方法进行加同步锁，所以是非线程安全的。\n\n#### 性能\n\n每次对String 类型进行改变的时候，都会生成一个新的String对象，然后将指针指向新的String 对象。StringBuffer每次都会对StringBuffer对象本身进行操\n\n作，而不是生成新的对象并改变对象引用。相同情况下使用StirngBuilder 相比使用StringBuffer 仅能获得10%~15% 左右的性能提升，但却要冒多线程不安全的风险。\n\n对于三者使用的总结\n\n如果要操作少量的数据用 = String 单线程操作字符串缓冲区 下操作大量数据 = StringBuilder 多线程操作字符串缓冲区 下操作大量数据 = StringBuffe\n\n#### Date相关\n\n#### 包装类相关\n\n#### 自动装箱与拆箱\n\n装箱：将基本类型用它们对应的引用类型包装起来；",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "comparison",
     "difficulty": "intermediate",
     "source": {
@@ -4903,9 +4892,9 @@
     "answered": true,
     "answer": "GBK编码：是指中国的中文字符，其实它包含了简体中文与繁体中文字符，另外还有一种字符“gb2312”，这种字符仅能存储简体中文字符。\n\nUTF-8编码：它是一种全国家通过的一种编码，如果你的网站涉及到多个国家的语言，那么建议你选择UTF-8编码。\n\nGBK和UTF8有什么区别？\n\nUTF8编码格式很强大，支持所有国家的语言，正是因为它的强大，才会导致它占用的空间大小要比GBK大，对于网站打开速度而言，也是有一定影响的。\n\nGBK编码格式，它的功能少，仅限于中文字符，当然它所占用的空间大小会随着它的功能而减少，打开网页的速度比较快。",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "comparison",
     "difficulty": "intermediate",
     "source": {
@@ -5073,9 +5062,9 @@
     "answered": true,
     "answer": "#### 可变性\n\n简单的来说：String 类中使用 final 关键字字符数组保存字符串，private\n\nfinal char value[]，所以 String 对象是不可变的。而 StringBuilder 与\n\nStringBuffer 都继承自 AbstractStringBuilder 类，在 AbstractStringBuilder 中\n\n也是使用字符数组保存字符串char[]value 但是没有用 final 关键字修饰，所以这两种对象都是可变的。\n\nStringBuilder 与 StringBuffer 的构造方法都是调用父类构造方法也就是 AbstractStringBuilder 实现的，大家可以自行查阅源码。\n\n```txt\nAbstractStringBuilder.java \n```\n\n```dart\nabstract class AbstractStringBuilder implements Appendable, CharSequence {\n    char[] value;\n    int count;\n    AbstractStringBuilder() {\n    }\n    AbstractStringBuilder(int capacity) {\n    value = new char[capacity];\n    } \n```\n\n#### 线程安全性\n\nString 中的对象是不可变的，也就可以理解为常量，线程安全。\n\nAbstractStringBuilder 是 StringBuilder 与 StringBuffer 的公共父类，定义了一些字符串的基本操作，如 expandCapacity、append、insert、indexOf 等公共方法。StringBuffer 对方法加了同步锁或者对调用的方法加了同步锁，所以是线程安全的。StringBuilder 并没有对方法进行加同步锁，所以是非线程安全的。 性能\n\n每次对 String 类型进行改变的时候，都会生成一个新的 String 对象，然后将指针指向新的 String 对象。StringBuffer 每次都会对 StringBuffer 对象本身进行操作，而不是生成新的对象并改变对象引用。相同情况下使用\n\nStringBuilder 相比使用 StringBuffer 仅能获得 10%~15% 左右的性能提升，但却要冒多线程不安全的风险。对于三者使用的总结：\n\n1. 操作少量的数据 = String\n\n2. 单线程操作字符串缓冲区下操作大量数据 = StringBuilder\n\n3. 多线程操作字符串缓冲区下操作大量数据 = StringBuffe\n\n#### 自动装箱与拆箱\n\n装箱：将基本类型用它们对应的引用类型包装起来；拆箱：将包装类型转换为基本数据类型；",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "comparison",
     "difficulty": "intermediate",
     "source": {
@@ -6552,9 +6541,9 @@
     "answered": true,
     "answer": "YGC的过程我不打算再这篇文章里细说，因为我希望尽量保持每篇文章的内容不过于臃肿，有机会可以单独写篇文章来介绍，我这里将列出ygc过程里StringTable这块的具体代码\n\n```cpp\nif (!_process_strong_tasks->is_task_chaimed(SH_PS_StringTable_oops_do)) {\n    if (so & SO_Strings || (!collecting_perm_gen && !JavaObjectsInPerm)) {\n    StringTable::oops_do(roots);\n    }\n    if (JavaObjectsInPerm) {\n    // Verify the string table contents are in the perm gen\n    NOT_PRODUCT(StringTable::oops_do(&assert_is_perm_closure));\n    }\n} \n```\n\n因为YGC过程不涉及到对perm做回收，因此 collecting_perm_gen 是false，而 JavaObjectsInPerm默认情况下也是false，表示String.intern返回的字符串是不是在perm里分配，如果是false，表示是在heap里分配的，因此StringTable指向的字符串是在heap里分配的，所以ygc过程需要对StringTable做扫描，以保证处于新生代的String代码不会被回收掉\n\n至此大家应该明白了为什么YGC过程会对StringTable扫描\n\n有了这一层意思之后，YGC的时间长短和扫描StringTable有关也可以理解了，设想一下如果StringTable非常庞大，那是不是意味着YGC过程扫描的时间也会变长呢",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "mechanism",
     "difficulty": "intermediate",
     "source": {
@@ -6569,9 +6558,9 @@
     "answered": true,
     "answer": "这个问题其实是我写这文章的时候突然问自己的一个问题，于是稍微想了下来跟大家解释下，因为大家也可能会问这么个问题\n\n要回答这个问题我首先得问你们的机器到底有多少个核，如果核数很多的话，其实影响不是很大，因为这个扫描的过程是单个GC线程来做的，所以最多消耗一个核，因此看起来对于核数很多的情况，基本不算什么",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -6586,9 +6575,9 @@
     "answered": true,
     "answer": "YGC过程不会对StringTable做清理，这也就是我们demo里的情况会让Stringtable越来越大，因为到目前为止还只看到YGC过程，但是在Full GC或者CMS GC过程会对StringTable做清理，具体验证很简单，执行下 jmap -histo:live <pid> ，你将会发现YGC的时候又降下去了",
     "answerSteps": [],
-    "relatedNodeId": "k_java_syntax_java_lang_string_14pdgku",
+    "relatedNodeId": "k_java_lang_string",
     "createdAt": 1786353277269,
-    "updatedAt": 1786353277269,
+    "updatedAt": 1796673458211,
     "kind": "recall",
     "difficulty": "basic",
     "source": {
@@ -9522,11 +9511,11 @@
   },
   {
     "id": "q_1788794152968_2m4ccn",
-    "text": "优点",
+    "text": "JavaConfig 配置方式有什么优点？",
     "answered": true,
     "relatedNodeId": "k_1785247674069_capddv",
     "createdAt": 1788794152968,
-    "updatedAt": 1790067743778,
+    "updatedAt": 1797959205186,
     "answer": "- **面向对象的配置：配置类就是普通 Java 类，可继承、复用、类型检查 由于配置被定义为JavaConﬁg中的类，因此用户可以充分利用Java中的面向对象功能。一个配置类可以继承另一个，重写它的@Bean方法等。\n- 减少或消除 XML：用 @Configuration 与 @Bean 声明组件基于依赖注入原则的外化配置的好处已被证明。但是，许多开发人员不希望在XML和Java之间来回切换。JavaConﬁg为开发人员提供了一种纯Java方法来配置与XML配置概念相似的Spring容器。从技术角度来讲，只使用JavaConﬁg配置类来配置容器是可行的，但实际上很多人认为将JavaConﬁg与XML混合匹配是理想的。\n - 类型安全和重构友好：编译期即可发现配置错误，重命名重构可靠 Spring Boot 默认采用 JavaConfig + 自动配置的方式组织配置。JavaConﬁg提供了一种类型安全的方法来配置Spring容器。由于Java5.0对泛型的支持，现在可以按类型而不是按名称检索bean，不需要任何强制转换或基于字符串的查找。"
   },
   {
@@ -9562,8 +9551,10 @@
     "answered": true,
     "relatedNodeId": "k_java_fw_spring_ioc",
     "createdAt": 1788942534766,
-    "updatedAt": 1788942550968,
-    "answer": "IOC 或 依赖注入把应用的代码量降到最低。它使应用容易测试，单元测试不再需要单例和JNDI查找机制。 最小的代价和最小的侵入性使松散耦合得以实现。 IOC容器支持加载服务时的饿汉式初始化和懒加载。"
+    "updatedAt": 1797959205186,
+    "answer": "IOC 或 依赖注入把应用的代码量降到最低。它使应用容易测试，单元测试不再需要单例和JNDI查找机制。 最小的代价和最小的侵入性使松散耦合得以实现。 IOC容器支持加载服务时的饿汉式初始化和懒加载。",
+    "kind": "recall",
+    "difficulty": "basic"
   },
   {
     "id": "q_1788942645570_r778hb",
@@ -9626,17 +9617,6 @@
     "createdAt": 1788946847732,
     "updatedAt": 1788946847732,
     "answer": "**YAML** 是一种人类可读的数据序列化语言，常用于配置文件。\n\nSpring Boot 中 application.yml 相比 application.properties 的优势：\n- 层级结构清晰（缩进表达嵌套）\n- 同名前缀不重复书写\n- 一个文件表达多 profile（`---` 分隔）",
-    "kind": "definition",
-    "difficulty": "intermediate"
-  },
-  {
-    "id": "q_boot_profiles",
-    "text": "什么是 Spring Profiles？",
-    "answered": true,
-    "relatedNodeId": "k_java_fw_spring_boot",
-    "createdAt": 1788946847732,
-    "updatedAt": 1788946847732,
-    "answer": "**Spring Profiles** 允许根据配置文件（dev / test / prod 等）注册不同的 Bean——同一套代码在不同环境启用不同实现。\n\n用法：`@Profile(\"dev\")` 标注 Bean 或配置类；`spring.profiles.active=dev` 激活环境。",
     "kind": "definition",
     "difficulty": "intermediate"
   },
@@ -10425,8 +10405,10 @@
     "answered": true,
     "relatedNodeId": "k_vault_javaspring_1antjp",
     "createdAt": 1790088795219,
-    "updatedAt": 1790088804198,
-    "answer": "Spring Profiles 允许用户根据配置文件（dev，test，prod 等）来注册 bean。因此，当应用程序在开发中运行时，只有某些 bean 可以加载，而在PRODUCTION中，某些其他 bean 可以加载。假设我们的要求是 Swagger 文档仅适用于 QA 环境，并且禁用所有其他文档。这可以使用配置文件来完成。Spring Boot 使得使用配置文件非常简单。"
+    "updatedAt": 1797959205186,
+    "answer": "Spring Profiles 允许用户根据配置文件（dev，test，prod 等）来注册 bean。因此，当应用程序在开发中运行时，只有某些 bean 可以加载，而在PRODUCTION中，某些其他 bean 可以加载。假设我们的要求是 Swagger 文档仅适用于 QA 环境，并且禁用所有其他文档。这可以使用配置文件来完成。Spring Boot 使得使用配置文件非常简单。\n\n用法：`@Profile(\"dev\")` 标注 Bean 或配置类；`spring.profiles.active=dev` 激活环境。",
+    "kind": "definition",
+    "difficulty": "intermediate"
   },
   {
     "id": "q_1790088814824_l9zdla",
@@ -10480,9 +10462,9 @@
     "kind": "comparison",
     "difficulty": 2,
     "answer": "值接收者拷贝整个接收者，方法内修改不影响原值；指针接收者共享原值，修改可见。选择判据：① 需修改状态 → 指针；② 大结构体（几十字节以上）→ 指针避免拷贝；③ 接口要求 → 跟随接口。同一类型的方法应统一接收者风格。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_method",
+    "relatedNodeId": "k_go_方法",
     "answerSteps": [
       {
         "nodeId": "k_go_method"
@@ -10502,13 +10484,13 @@
     "answer": "数组长度是类型的一部分（`[3]int` ≠ `[4]int`），赋值拷贝全部元素，是值类型。切片长度是运行时值，赋值只拷贝指针/len/cap，共享底层数组，是引用语义。实际开发几乎总是用切片。",
     "updatedAt": 1790533189376,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_1787766796342_u5bioh",
+    "relatedNodeId": "k_go_数组",
     "answerSteps": [
       {
-        "nodeId": "k_1787766796342_u5bioh"
+        "nodeId": "k_go_数组"
       },
       {
-        "nodeId": "k_1787766807759_ukiucr"
+        "nodeId": "k_go_切片"
       }
     ],
     "source": "go-content-merge"
@@ -10522,10 +10504,10 @@
     "answer": "nil 切片 `var s []int` 指针为 nil，len=cap=0；空切片 `s := []int{}` 指针非 nil，len=cap=0。`append` 行为相同，`len` 相同，但 `reflect.DeepEqual` 认为不等，JSON 序列化 nil → `null`、空 → `[]`。",
     "updatedAt": 1790533189376,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_1787766807759_ukiucr",
+    "relatedNodeId": "k_go_切片",
     "answerSteps": [
       {
-        "nodeId": "k_1787766807759_ukiucr"
+        "nodeId": "k_go_切片"
       },
       {
         "nodeId": "k_go_mech_slice_growth"
@@ -10563,12 +10545,12 @@
     "kind": "comparison",
     "difficulty": 2,
     "answer": "`map+Mutex` 通用，适合读写均衡场景；`sync.Map` 针对读多写少或键空间稳定的场景优化，内部用 read-only map + dirty map 双结构，读操作常无锁。多数场景 `map+RWMutex` 性能更好且更可控，`sync.Map` 适合缓存类场景。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_sync_map",
+    "relatedNodeId": "k_godoc_sync/types/map",
     "answerSteps": [
       {
-        "nodeId": "k_1787766817113_4tn276"
+        "nodeId": "k_go_map"
       },
       {
         "nodeId": "k_go_sync_map"
@@ -10586,9 +10568,9 @@
     "kind": "mechanism",
     "difficulty": 2,
     "answer": "Go 用 GMP 模型：G（goroutine）在 P（逻辑处理器，数量=GOMAXPROCS）的本地队列排队，M（OS 线程）从 P 取 G 执行。调度优先级：本地队列 → 全局队列（每 61 次轮询）→ netpoller → work stealing（从其他 P 偷一半）。G 阻塞时 M 与 P 解绑，P 交给其他 M。Go 1.14+ 用 SIGURG 信号异步抢占，sysmon 发现 G 跑超 10ms 即强制让出。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_mech_gmp",
+    "relatedNodeId": "k_go_gmp_调度",
     "answerSteps": [
       {
         "nodeId": "k_go_mech_gmp"
@@ -10609,9 +10591,9 @@
     "kind": "mechanism",
     "difficulty": 2,
     "answer": "channel 底层是 `hchan` 结构体，含环形缓冲区 `buf`、读写游标 `sendx/recvx`、等待队列 `sendq/recvq`。四种场景：① 无缓冲+有等待接收者 → 直接内存拷贝，不经 buf；② 有缓冲未满 → 拷进 buf；③ 缓冲满或无接收者 → 发送方 G 挂入 sendq，状态转 `_Gwaiting`；④ 已关闭 → 发送 panic，接收返回零值+false。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_mech_channel",
+    "relatedNodeId": "k_go_channel_收发",
     "answerSteps": [
       {
         "nodeId": "k_go_mech_channel"
@@ -10632,15 +10614,15 @@
     "kind": "mechanism",
     "difficulty": 2,
     "answer": "append 未触发扩容时（len < cap），新元素写入共享底层数组，原切片可见变化。触发扩容后（len == cap），分配新底层数组，新旧脱钩。判断方法：比较 append 前后切片的 cap 是否变化。安全做法：需要隔离时用 `copy` 或三索引 `s[low:high:max]` 限制 cap。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_mech_slice_growth",
+    "relatedNodeId": "k_go_切片扩容",
     "answerSteps": [
       {
         "nodeId": "k_go_mech_slice_growth"
       },
       {
-        "nodeId": "k_1787766807759_ukiucr"
+        "nodeId": "k_go_切片"
       }
     ],
     "source": "go-content-merge"
@@ -10652,12 +10634,12 @@
     "kind": "mechanism",
     "difficulty": 2,
     "answer": "接口值由两个字组成：动态类型指针 + 动态值指针。`var p *MyStruct = nil; var i error = p` 后，接口的动态类型是 `*MyStruct`（非 nil），动态值是 nil。`i != nil` 为 true，因为接口比较看的是两个字是否都为 nil。解决方式：返回 error 时确保返回的是 `nil` 接口，不是 nil 指针包装的接口。",
-    "updatedAt": 1790533189376,
+    "updatedAt": 1797959205186,
     "createdAt": 1790533189376,
-    "relatedNodeId": "k_go_empty_interface",
+    "relatedNodeId": "k_go_接口",
     "answerSteps": [
       {
-        "nodeId": "k_1787724045886_9ac7md"
+        "nodeId": "k_go_接口"
       },
       {
         "nodeId": "k_go_keyword_interface"
@@ -10683,7 +10665,7 @@
         "nodeId": "k_1790531014140_8t6cic"
       },
       {
-        "nodeId": "k_1790530991151_dymbkb"
+        "nodeId": "k_go_context"
       },
       {
         "nodeId": "k_go_deadlock"
@@ -10946,5 +10928,146 @@
     },
     "createdAt": 1790000000000,
     "updatedAt": 1790000000000
+  },
+  {
+    "id": "q_java_stream_what",
+    "text": "什么是 Stream？",
+    "answered": true,
+    "answer": "Stream（流）是一个来自数据源的元素队列并支持聚合操作。\n\n- 元素是特定类型的对象，形成一个队列。Java 中的 Stream 并不会存储元素，而是按需计算。\n- **数据源**：流的来源，可以是集合、数组、I/O channel、生成器等。\n- **聚合操作**：类似 SQL 语句的操作，比如 filter、map、reduce、find、match、sorted 等。\n\n和以前的 Collection 操作不同，Stream 操作还有两个基础特征：\n\n- **Pipelining**：中间操作都会返回流对象本身，多个操作可以串联成一个管道，从而支持延迟执行和短路。\n- **内部迭代**：Stream 通过访问者模式在内部完成迭代，不需要像 Iterator / for-each 那样显式外部迭代。",
+    "relatedNodeId": "k_vault_javajava8stream_rcy19a",
+    "createdAt": 1796668504292,
+    "updatedAt": 1796668504292,
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_java_nio_what",
+    "text": "NIO是什么？适用于何种场景？",
+    "answered": true,
+    "answer": "NIO（New IO）为除 boolean 外的原始类型提供缓存支持的数据容器，可用于非阻塞式的高伸缩性网络。\n\n特性：I/O 多路复用 + 非阻塞式 I/O。\n\n适用场景：服务器需要支持超大量长时间连接，比如 10000 个以上连接，且每个客户端不会频繁发送太多数据。典型例子是中心服务器收集全国门店收银机的交易信息，只需少量线程按需维护大量长期连接。\n\nJetty、Mina、Netty、ZooKeeper 等都基于 NIO 实现。",
+    "relatedNodeId": "k_nio_overview",
+    "createdAt": 1796668504292,
+    "updatedAt": 1796668504292,
+    "kind": "recall",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_java_stack_queue_diff",
+    "text": "队列和栈是什么？有什么区别？",
+    "answered": true,
+    "answer": "队列和栈都是用来预存储数据的。\n\n- 操作名称不同：队列的插入称为入队，删除称为出队；栈的插入称为进栈，删除称为出栈。\n- 可操作方式不同：队列在队尾入队、队头出队，两边都可操作；栈的进栈和出栈都在栈顶进行，无法直接操作栈底。\n- 操作规则不同：队列先进先出（FIFO），新成员加入队尾，离开的是队头；栈后进先出（LIFO），删除的总是当前栈顶元素。",
+    "relatedNodeId": "k_1782794616728_i5obct",
+    "createdAt": 1796668504292,
+    "updatedAt": 1796668504292,
+    "kind": "comparison",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_1796741532165_zifhr9",
+    "text": "包的作用",
+    "answered": true,
+    "relatedNodeId": "k_1784281148267_2scm9i",
+    "createdAt": 1796741532165,
+    "updatedAt": 1796741546515,
+    "answer": "1、把功能相似或相关的类或接口组织在同一个包中，方便类的查找和使用。\n​\n2、如同文件夹一样，包也采用了树形目录的存储方式。同一个包中的类名字是不同的，不同的包中的类的名字是可以相同的，当同时调用两个不同包中相同类名的类时，应该加上包名加以区别。因此，包可以避免名字冲突。\n​​3、包也限定了访问权限，拥有包访问权限的类才能访问某个包中的类。"
+  },
+  {
+    "id": "q_oop_responsibility_vs_data",
+    "text": "责任驱动设计和数据驱动设计有什么区别？",
+    "answered": true,
+    "answer": "在责任驱动设计中，类围绕它们需要做什么以及它们以契约形式共享的信息来构建。这与数据驱动设计不同，在数据驱动设计中，类基于它们需要存储的数据来构建。据责任驱动设计的提出者 Wirfs-Brock 与 Wilkerson 所说，责任驱动设计是更好的方法。",
+    "relatedNodeId": "k_1782834118965_n5r1fr",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_java_throw_throws_diff",
+    "text": "throw 和 throws 有什么区别？",
+    "answered": true,
+    "answer": "## 位置不同\n\n1. throws 用在函数上，后面跟的是异常类，可以跟多个；而 throw 用在函数内，后面跟的是异常对象。\n\n功能不同：\n\n2. throws 用来声明异常，让调用者只知道该功能可能出现的问题，可以给出预先的处理方式；throw抛出具体的问题对象，执行到throw，功能就已经结束了，跳转到调用者，并将具体的问题对象抛给调用者。也就是说 throw 语句独立存在时，下面不要定义其他语句，因为执行不到。\n\n3. throws 表示出现异常的一种可能性，并不一定会发生这些异常；throw 则是抛出了异常，执行throw 则一定抛出了某种异常对象。\n\n4. 两者都是消极处理异常的方式，只是抛出或者可能抛出异常，但是不会由函数去处理异常，真正的处理异常由函数的上层调用处理。",
+    "relatedNodeId": "k_1786353277269_msn0ma92h",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_java_thread_create_diff",
+    "text": "创建线程的三种方式有什么区别？",
+    "answered": true,
+    "answer": "- 1. 采用实现 Runnable、Callable 接口的方式创建多线程时，线程类只是实现了 Runnable 接口或 Callable 接口，还可以继承其他类。 - 2. 使用继承 Thread 类的方式创建多线程时，编写简单，如果需要访问当前线程，则无需使用 Thread.currentThread() 方法，直接使用 this 即可获得当前线程。 ---\n\n- 1. 采用实现 Runnable、Callable 接口的方式创建多线程时，线程类只是实现了 Runnable 接口或 Callable 接口，还可以继承其他类。\n    \n- 2. 使用继承 Thread 类的方式创建多线程时，编写简单，如果需要访问当前线程，则无需使用 Thread.currentThread() 方法，直接使用 this 即可获得当前线程。\n    \n\n---",
+    "relatedNodeId": "k_1785934396536_as412a",
+    "createdAt": 1796756614021,
+    "updatedAt": 1797959205186,
+    "kind": "comparison",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_java_synchronized_volatile_diff",
+    "text": "synchronized 和 volatile 有什么区别？",
+    "answered": true,
+    "answer": "1) volatile主要应用在多个线程对实例变量更改的场合，刷新主内存共享变量的值从而使得各个 线程可以获得最新的值，线程读取变量的值需要从主存中读取；synchronized则是锁定当前变 量，只有当前线程可以访问该变量，其他线程被阻塞住。另外，synchronized还会创建一个内 存屏障，内存屏障指令保证了所有CPU操作结果都会直接刷到主存中（即释放锁前），从而保证 了操作的内存可见性，同时也使得先获得这个锁的线程的所有操作\n\n2) volatile仅能使用在变量级别；synchronized则可以使用在变量、方法、和类级别的。 volatile不会造成线程的阻塞；synchronized可能会造成线程的阻塞，比如多个线程争抢 synchronized锁对象时，会出现阻塞。\n\n3) volatile仅能实现变量的修改可见性，不能保证原子性；而synchronized则可以保证变量的 修改可见性和原子性，因为线程获得锁才能进入临界区，从而保证临界区中的所有语句全部得到 执行。\n\n4) volatile标记的变量不会被编译器优化，可以禁止进行指令重排；synchronized标记的变量 可以被编译器优化。\n\n个人理解JMM：Java Memory Model(Java内存模型)，根据并发过程中如何处理、可见性、原子性和有序性这三个特性而建立的模型。\n\n可见性：JMM提供了volatile变量定义、final、synchronized块来保证可见性。\n\n原子性：个人理解是如果执行，就执行完，synchronized块来保证。\n\n有序性：觉得有序是相对性的，根据从哪个线程观察，volatile和synchronized保证线程之间操作的有序性。\n\n指令重排：处理器为了提高程序运行效率，可能会对输入代码进行优化，它不保证各个语句的执行顺序同代码中的顺序一致，但是它会保证程序最终执行结果和代码顺序执行的结果是一致的。指令重排序不会影响单个线程的执行，但是会影响到线程并发执行的正确性。\n\nJMM处理过程：JMM是通过禁止特定类型的编译器重排序和处理器重排序来为程序员提供一致的内存可见性保证。例如A线程具体什么时候刷新共享数据到主内存是不确定的，假设我们使用了同步原语(synchronized，volatile和final),那么刷新的时间是确定的。\n\n![image](https://cdn-mineru.openxlab.org.cn/result/2026-08-11/9b491102-f57c-4f4d-aafa-4d9f47b4ce64/91d7360c8c0a2928f9d237fe9f4c68cc295e901810d40600bb007746e44d6bc2.jpg)\n\n每个线程都有一个自己的本地内存空间–虚拟机栈线程空间。线程执行时，先把变量从主内存读取到线程自己的本地内存空间，然后再对该变量进行操作\n\n对该变量操作完后，在某个时间再把变量刷新回主内存，所以线程A释放锁后会同步到主内存，线程B获取锁后会同步主内存数据，即“A线程释放锁–B线程获取锁”可以实现A，B线程之间的通信\n\n![image](https://cdn-mineru.openxlab.org.cn/result/2026-08-11/9b491102-f57c-4f4d-aafa-4d9f47b4ce64/f3d897f461787ee501efc3fa9a603c8d268321c9a4af2b764ea6abb9d7fd7c72.jpg)",
+    "relatedNodeId": "k_1784367662855_y91xdh",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_java_callable_runnable_diff",
+    "text": "Callable 和 Runnable 有什么区别？",
+    "answered": true,
+    "answer": "a、Callable定义的方法是call，而Runnable定义的方法是run。\n\nb、call方法有返回值，而run方法是没有返回值的。\n\nc、call方法可以抛出异常，而run方法不能抛出异常。",
+    "relatedNodeId": "k_1784367922268_fvpmaj",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "basic"
+  },
+  {
+    "id": "q_java_gc_generational_vs_partition",
+    "text": "GC 分代收集算法和分区收集算法有什么区别？",
+    "answered": true,
+    "answer": "## 1. 分代收集算法\n\n当前主流 VM 垃圾收集都采用”分代收集”(Generational Collection)算法, 这种算法会根据对象存活周期的不同将内存划分为几块, 如 JVM 中的 新生代、老年代、永久代，这样就可以根据各年代特点分别采用最适当的 GC 算法\n\n## 1.1. 在新生代-复制算法\n\n每次垃圾收集都能发现大批对象已死, 只有少量存活. 因此选用复制算法, 只需要付出少量存活对象的复制成本就可以完成收集\n\n## 1.2. 在老年代-标记整理算法\n\n因为对象存活率高、没有额外空间对它进行分配担保, 就必须采用“标记—清理”或“标记—整理”算法来进行回收, 不必进行内存复制, 且直接腾出空闲内存\n\n## 2. 分区收集算法\n\n分区算法则将整个堆空间划分为连续的不同小区间, 每个小区间独立使用, 独立回收. 这样做的好处是可以控制一次回收多少个小区间 , 根据目标停顿时间, 每次合理地回收若干个小区间(而不是整个堆), 从而减少一次 GC 所产生的停顿。",
+    "relatedNodeId": "k_1782749694486_vyrfzy",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "q_jvm_minor_full_gc",
+    "text": "GC分哪两种，Minor GC 和 Full GC 有什么区别？什么时候会触发 Full GC？分别采用什么算法？",
+    "answered": true,
+    "answer": "![image](https://cdn-mineru.openxlab.org.cn/result/2026-08-11/588c3927-9078-433c-81c2-3d1af6d7e5c7/d73382a9e168fb9ce78070b7adfc4aa23f6485ea1ecc1f4092df716c3710eb57.jpg)\n\n对象从新生代区域消失的过程，我们称之为 \"minor GC\"\n\n对象从老年代区域消失的过程，我们称之为 \"major GC\"\n\nMinor GC \n\n清理整个YouGen的过程，eden的清理，S0\\S1的清理都会由于MinorGC Allocation Failure(YoungGen区内存不足），而触发minorGC\n\nMajor GC \n\nOldGen区内存不足，触发Major GC\n\nFull GC \n\nFull GC 是清理整个堆空间—包括年轻代和永久代\n\nFull GC 触发的场景\n\n1）System.gc \n\n2）promotion failed (年代晋升失败,比如eden区的存活对象晋升到S区放不下，又尝试直接晋 升到Old区又放不下，那么Promotion Failed,会触发FullGC)\n\n3）CMS的Concurrent-Mode-Failure 由于CMS回收过程中主要分为四步:\n\n1.CMS initial mark \n\n2.CMS Concurrent mark \n\n3.CMS remark \n\n4.CMS Concurrent sweep。在2中gc线程与用户线程同时执行，那么用户线程依旧可 能同时产生垃圾，如果这个垃圾较多无法放入预留的空间就会产生CMS-Mode-Failure， 切换 为SerialOld单线程做marksweep-compact。\n\n4）新生代晋升的平均大小大于老年代的剩余空间 （为了避免新生代晋升到老年代失败） 当使用G1,CMS 时，FullGC发生的时候 是 Serial+SerialOld。 当使用ParalOld时，FullGC发生的时候是ParallNew +ParallOld.",
+    "relatedNodeId": "k_jvm_tuning",
+    "createdAt": 1796756614021,
+    "updatedAt": 1796756614021,
+    "kind": "comparison",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_linker_notable_implementations",
+    "text": "链接器有哪些值得注意的实现？",
+    "answered": true,
+    "answer": "**Unix 和类 Unix**\n在 Unix 和类 Unix 系统上，静态链接器通常通过命令 ld 调用，该命令是 *LoaDer* 或 *Link eDitor* 的缩写。术语“加载器”用于描述在链接过程中从其他程序加载外部符号的过程。 （该术语也已用于其他操作系统中。例如，在 SINTRAN III 中，链接（将目标文件组装到程序中）被称为*加载*，就像将可执行代码加载到文件中一样。）\n\n**GNU 及现代链接器**\nGNU ld 是 GNU Binary Utilities (binutils) 的一部分，是 Unix 静态链接器的 GNU 项目 版本。 *链接器脚本*可以传递给 GNU ld 以对链接过程进行细粒度控制。 binutils 中提供了两个版本的 ld：基于 bfd 的传统 GNU ld，以及名为 gold 的简化的仅 ELF 版本。\n\nLLVM 项目的链接器 *lld* 被设计为直接兼容，并且可以直接与 GNU 编译器一起使用。另一种直接替代品 Mold 是一种高度并行且速度更快的替代品，也受到 GNU 工具的支持。",
+    "relatedNodeId": "k_wiki_en_linker_computing",
+    "createdAt": 1797958342737,
+    "updatedAt": 1797958342737,
+    "kind": "recall",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "q_db_outline_lists_comparisons",
+    "text": "数据库大纲中有哪些列表与比较类参考条目？",
+    "answered": true,
+    "answer": "- **数据库工具比较**：提供用于比较许多可用数据库管理工具的一般信息和技术信息的表格。\n- **面向对象的数据库管理系统列表**\n- **对象关系数据库管理系统的比较**\n- **关系数据库管理系统列表**\n- **关系型数据库管理系统比较**\n- **报告软件列表**\n- **OLAP 服务器比较**",
+    "relatedNodeId": "k_wiki_en_outline_of_databases",
+    "createdAt": 1797959225368,
+    "updatedAt": 1797959225368,
+    "kind": "recall",
+    "difficulty": "basic"
   }
 ]

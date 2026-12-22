@@ -45,6 +45,12 @@ export interface TreeNode {
       （如 std 包的「API 组成 / 子包」），树视图在组边界渲染非实体分组行；
       未标注的节点不参与分组，行为与之前完全一致 */
   group?: string;
+  /**
+   * 寄放，不是从属。`domain` 表示这一行是一个独立领域，只是摆在当前目录下
+   * 方便顺着这里看到它（如 java 下面的「面向对象」）。树视图用虚线轨和菱形
+   * 画它，不把它画成父节点的下级文件夹。
+   */
+  placement?: 'domain';
   children?: TreeNode[];
 }
 

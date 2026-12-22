@@ -198,6 +198,14 @@ const MAX_VISIBLE_MEMBERS = 12;
  * ⚠️ 这是**性能护栏**，不是数据裁剪：被限掉的节点仍在树里、仍可从宿主展开。
  */
 const CONTAINED_SUBTREE_MAX_DEPTH = 2;
+/**
+ * 小子树（≤ CONTAINED_SUBTREE_SMALL_LIMIT 个节点）允许画到更深。
+ * 典型场景：异常体系的类继承树 `异常体系 → BaseException → Exception → 子类`，
+ * 固定 2 层会把子类全挡在框外，extends 箭头无处可画，继承关系在索引视图里等于消失。
+ * 大子树仍按 2 层护栏走，避免画布被几千个节点撑爆。
+ */
+const CONTAINED_SUBTREE_SMALL_MAX_DEPTH = 6;
+const CONTAINED_SUBTREE_SMALL_LIMIT = 160;
 const NODE_GAP = 56;
 const LEVEL_GAP = 76;
 const OUTER_PADDING = 40;
@@ -787,12 +795,19 @@ function collectContainedSubtreeIds(
   }
   if (childrenBySource.size === 0) return [];
 
+  // 先量一下子树规模（到上限就停），再决定画到几层：
+  // 小子树（异常体系这类继承树）画深，大子树维持 2 层护栏。
+  const subtreeSize = countContainedSubtree(ownerId, childrenBySource, CONTAINED_SUBTREE_SMALL_LIMIT + 1);
+  const effectiveMaxDepth = subtreeSize <= CONTAINED_SUBTREE_SMALL_LIMIT
+    ? Math.max(maxDepth, CONTAINED_SUBTREE_SMALL_MAX_DEPTH)
+    : maxDepth;
+
   const seen = new Set<string>([ownerId]);
   const result: string[] = [];
   // 用游标推进代替 queue.shift()：shift() 在长队列上是 O(n)，18k 节点会退化成 O(n²)。
   let frontier: string[] = [ownerId];
   let depth = 0;
-  while (frontier.length > 0 && depth < maxDepth) {
+  while (frontier.length > 0 && depth < effectiveMaxDepth) {
     const next: string[] = [];
     for (const current of frontier) {
       for (const target of childrenBySource.get(current) ?? []) {
@@ -806,6 +821,31 @@ function collectContainedSubtreeIds(
     depth += 1;
   }
   return result;
+}
+
+/** 数包含子树的节点数（到 limit 即停，避免为判规模遍历整棵大树） */
+function countContainedSubtree(
+  ownerId: string,
+  childrenBySource: Map<string, string[]>,
+  limit: number,
+): number {
+  const seen = new Set<string>([ownerId]);
+  let frontier: string[] = [ownerId];
+  let count = 0;
+  while (frontier.length > 0 && count < limit) {
+    const next: string[] = [];
+    for (const current of frontier) {
+      for (const target of childrenBySource.get(current) ?? []) {
+        if (seen.has(target)) continue;
+        seen.add(target);
+        count += 1;
+        if (count >= limit) return count;
+        next.push(target);
+      }
+    }
+    frontier = next;
+  }
+  return count;
 }
 
 function containmentChildrenByGraphId(

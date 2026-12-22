@@ -30,12 +30,14 @@ import {
   computeOctahedronFaces,
   computeVisibleConceptLabels,
   estimateLabelDimensions,
+  fitCameraToPoints3D,
   hexA,
   hitTestGalaxy3D,
   projectPoint3D,
   sampleOrbitRing3D,
   zoomCameraAtPoint,
   type Camera3D,
+  type CameraFitInsets,
   type Concept3D,
   type HitTestTarget,
   type LabelCandidate,
@@ -43,6 +45,7 @@ import {
   type Vec3,
 } from '../knowledge/galaxy3d';
 import { loadConceptBlocks } from '../knowledge/conceptBlocksPersistence';
+import { subscribeDataFileChanges } from '../knowledge/dataFileSync';
 import {
   PYTHON_CORE_ONTOLOGY_BLOCKS,
   PYTHON_CORE_ONTOLOGY_CONNECTIONS,
@@ -55,10 +58,15 @@ const DEFAULT_CAMERA: Camera3D = {
   yaw: 0.52,
   pitch: 0.72,
   zoom: 0.5,
-  panX: 60,
+  panX: 0,
   panY: 0,
   fov: 880,
 };
+
+const CAMERA_PITCH_MIN = -1.42;
+const CAMERA_PITCH_MAX = 1.42;
+const TOP_PITCH = 1.42;
+const FRONT_PITCH = 0.08;
 
 /**
  * 概念标签独立成 memo 组件：悬停/聚焦只改变少数标签的 selected/peer 布尔值，
@@ -77,7 +85,7 @@ const ConceptLabel = memo(function ConceptLabel({
   concept: Concept3D;
   selected: boolean;
   peer: boolean;
-  facetById: ReadonlyMap<string, { color: string }>;
+  facetById: ReadonlyMap<string, { color: string; label: string }>;
   registerRef: (id: string, el: HTMLButtonElement | null) => void;
   onHover: (id: string) => void;
   onLeave: () => void;
@@ -88,6 +96,11 @@ const ConceptLabel = memo(function ConceptLabel({
     ? [...new Set(c.node.facets)]
         .map((fid) => facetById.get(fid)?.color)
         .filter((col): col is string => Boolean(col))
+    : [];
+  const bridgeHostLabels = c.isBridge
+    ? [...new Set(c.node.facets)]
+        .map((fid) => facetById.get(fid)?.label)
+        .filter((label): label is string => Boolean(label))
     : [];
   const bridgeRing =
     bridgeHostColors.length > 1
@@ -105,6 +118,7 @@ const ConceptLabel = memo(function ConceptLabel({
       ref={(el) => registerRef(c.node.id, el)}
       className={`galaxy-3d-node-label${c.isBridge ? ' is-bridge' : ''}${c.hasCrossEdge ? ' is-linked' : ''}${c.isPillar ? ' is-pillar' : ''}${selected || peer ? ' is-selected' : ''}`}
       style={{ '--facet-color': c.color } as React.CSSProperties}
+      title={bridgeHostLabels.length > 1 ? `交叉：${bridgeHostLabels.join(' × ')}` : undefined}
       onMouseEnter={() => onHover(c.node.id)}
       onMouseLeave={onLeave}
       onClick={() => onSelect(c.node.id)}
@@ -154,13 +168,22 @@ export default function GalaxyView() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
+  const rightStackRef = useRef<HTMLDivElement>(null);
   const domainLabelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const conceptLabelRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const labelOffsetRef = useRef<Map<string, { dx: number; dy: number }>>(new Map());
+  const viewportViewRef = useRef<{
+    width: number;
+    height: number;
+    safeX: number;
+    safeY: number;
+  } | null>(null);
+  const cameraInsetsRef = useRef<CameraFitInsets | null>(null);
 
   const camRef = useRef<Camera3D>({ ...DEFAULT_CAMERA });
-  const fittedCamRef = useRef<Camera3D | null>(null);
   const autoFitRef = useRef(true);
+  const cameraUserAdjustedRef = useRef(false);
   const targetCamRef = useRef<Camera3D | null>(null);
   const velRef = useRef({ vyaw: 0, vpitch: 0 });
   const dragRef = useRef<{
@@ -189,22 +212,34 @@ export default function GalaxyView() {
     }
   }, []);
 
-  // 底册 = 积木画布真源
+  // 底册 = 积木画布真源。与目录树共用 /api/data-events 同步通道：
+  // 文件被外部改写（脚本、另一个标签页、积木画布保存）时重新装载，
+  // 避免「目录树已经更新、星系还停在打开页面时的旧底册」。
   const [substrate, setSubstrate] = useState({
     blocks: PYTHON_CORE_ONTOLOGY_BLOCKS,
     connections: PYTHON_CORE_ONTOLOGY_CONNECTIONS,
   });
   useEffect(() => {
     let cancelled = false;
-    void loadConceptBlocks({
-      blocks: PYTHON_CORE_ONTOLOGY_BLOCKS,
-      connections: PYTHON_CORE_ONTOLOGY_CONNECTIONS,
-    }).then((result) => {
-      if (cancelled || result.source === 'defaults') return;
-      setSubstrate({ blocks: result.save.blocks, connections: result.save.connections });
+    let reloadSeq = 0;
+    const reload = () => {
+      const seq = ++reloadSeq;
+      void loadConceptBlocks({
+        blocks: PYTHON_CORE_ONTOLOGY_BLOCKS,
+        connections: PYTHON_CORE_ONTOLOGY_CONNECTIONS,
+      }).then((result) => {
+        // 只采用最后一次请求的结果，防止旧响应覆盖新底册
+        if (cancelled || seq !== reloadSeq || result.source === 'defaults') return;
+        setSubstrate({ blocks: result.save.blocks, connections: result.save.connections });
+      });
+    };
+    reload();
+    const unsubscribe = subscribeDataFileChanges((message) => {
+      if (message.file === 'concept-blocks.json') reload();
     });
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -233,6 +268,66 @@ export default function GalaxyView() {
     }
     return map;
   }, [scene]);
+
+  // 取景只关心真实概念与领域中心；领域壳半径通过 inset 留白兜底。
+  const sceneFitPoints = useMemo(
+    () => [...scene.concepts.map((c) => c.pos), ...scene.domains.map((d) => d.pos)],
+    [scene],
+  );
+
+  // 左右两侧都是实心悬浮面板，取景和飞行都必须避开；
+  // 面板收起时按实际 DOM 宽度回退，避免把镜头推到不存在的空白里。
+  const getCameraInsets = useCallback((): CameraFitInsets => {
+    const stage = stageRef.current;
+    const fallbackDockWidth = dockCollapsed ? 70 : 204;
+    if (!stage) return { left: fallbackDockWidth, right: 354, top: 16, bottom: 64 };
+    const rect = stage.getBoundingClientRect();
+    const dockRect = dockRef.current?.getBoundingClientRect();
+    const stackRect = rightStackRef.current?.getBoundingClientRect();
+    const left = dockRect && dockRect.width > 0
+      ? Math.max(20, dockRect.right - rect.left + 14)
+      : fallbackDockWidth;
+    const right = stackRect && stackRect.width > 0 && stackRect.height > 0
+      ? Math.max(20, rect.right - stackRect.left + 14)
+      : 28;
+    return { left, right, top: 16, bottom: 64 };
+  }, [dockCollapsed]);
+
+  const getFocusViewport = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return { x: 0, y: 0 };
+    const rect = stage.getBoundingClientRect();
+    const insets = getCameraInsets();
+    const usableW = Math.max(120, rect.width - insets.left - insets.right);
+    return {
+      x: insets.left + usableW * 0.5,
+      y: insets.top + Math.max(100, rect.height - insets.top - insets.bottom) * 0.5,
+    };
+  }, [getCameraInsets]);
+
+  const fitSceneCamera = useCallback(
+    (yaw: number, pitch: number): Camera3D | null => {
+      const stage = stageRef.current;
+      if (!stage) return null;
+      return fitCameraToPoints3D(
+        sceneFitPoints,
+        {
+          ...DEFAULT_CAMERA,
+          yaw,
+          pitch,
+          zoom: DEFAULT_CAMERA.zoom,
+          panX: 0,
+          panY: 0,
+        },
+        stage.clientWidth,
+        stage.clientHeight,
+        getCameraInsets(),
+        MIN_ZOOM,
+        MAX_ZOOM,
+      );
+    },
+    [sceneFitPoints, getCameraInsets],
+  );
 
   // 交叉领域：由多宿主概念（桥梁）反推领域对，替代连线成为「谁与谁交叉」的主表达
   const crossDomain = useMemo(() => {
@@ -278,6 +373,38 @@ export default function GalaxyView() {
 
   const activeFocusId = hoveredNodeId ?? selectedNodeId;
 
+  // 悬停/选中的桥梁节点 → 它所属的交叉领域对（让交叉场随概念一起点亮）
+  const nodeCrossPair = useMemo(() => {
+    if (!activeFocusId) return null;
+    const c = scene.conceptMap.get(activeFocusId);
+    if (!c?.isBridge) return null;
+    const facets = [...new Set(c.node.facets)].filter((fid) => scene.domainMap.has(fid));
+    if (facets.length < 2) return null;
+    const [a, b] = facets[0] < facets[1] ? [facets[0], facets[1]] : [facets[1], facets[0]];
+    return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
+  }, [activeFocusId, scene.conceptMap, scene.domainMap, crossDomain]);
+
+  const activeCrossPair = useMemo(() => {
+    if (focusedPair) {
+      const [a, b] = focusedPair.a < focusedPair.b ? [focusedPair.a, focusedPair.b] : [focusedPair.b, focusedPair.a];
+      return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
+    }
+    if (hoveredPair) {
+      const [a, b] = hoveredPair.a < hoveredPair.b ? [hoveredPair.a, hoveredPair.b] : [hoveredPair.b, hoveredPair.a];
+      return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
+    }
+    if (hoveredDomainId) {
+      const partners = [...(crossDomain.domainPartners.get(hoveredDomainId) ?? [])];
+      if (partners.length === 1) {
+        const other = partners[0];
+        const [a, b] = hoveredDomainId < other ? [hoveredDomainId, other] : [other, hoveredDomainId];
+        const pair = crossDomain.pairMap.get(`${a}::${b}`);
+        if (pair) return pair;
+      }
+    }
+    return nodeCrossPair;
+  }, [focusedPair, hoveredPair, hoveredDomainId, nodeCrossPair, crossDomain]);
+
   // 当前聚焦节点的邻接节点与领域集合
   const focusContext = useMemo(() => {
     const peerIds = new Set<string>();
@@ -307,38 +434,15 @@ export default function GalaxyView() {
     if (activeDomainId) {
       peerDomainIds.add(activeDomainId);
     }
-    if (focusedPair) {
-      peerDomainIds.add(focusedPair.a);
-      peerDomainIds.add(focusedPair.b);
-    }
-    if (hoveredPair) {
-      peerDomainIds.add(hoveredPair.a);
-      peerDomainIds.add(hoveredPair.b);
+    if (activeCrossPair) {
+      peerDomainIds.add(activeCrossPair.a);
+      peerDomainIds.add(activeCrossPair.b);
+      for (const id of activeCrossPair.ids) peerIds.add(id);
     }
     return { peerIds, peerDomainIds };
-  }, [activeFocusId, hoveredDomainId, activeDomainId, focusedPair, hoveredPair, scene, crossDomain]);
+  }, [activeFocusId, hoveredDomainId, activeDomainId, activeCrossPair, scene, crossDomain]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const activeCrossPair = useMemo(() => {
-    if (focusedPair) {
-      const [a, b] = focusedPair.a < focusedPair.b ? [focusedPair.a, focusedPair.b] : [focusedPair.b, focusedPair.a];
-      return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
-    }
-    if (hoveredPair) {
-      const [a, b] = hoveredPair.a < hoveredPair.b ? [hoveredPair.a, hoveredPair.b] : [hoveredPair.b, hoveredPair.a];
-      return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
-    }
-    if (hoveredDomainId) {
-      const partners = [...(crossDomain.domainPartners.get(hoveredDomainId) ?? [])];
-      if (partners.length === 1) {
-        const other = partners[0];
-        const [a, b] = hoveredDomainId < other ? [hoveredDomainId, other] : [other, hoveredDomainId];
-        return crossDomain.pairMap.get(`${a}::${b}`) ?? null;
-      }
-    }
-    return null;
-  }, [focusedPair, hoveredPair, hoveredDomainId, crossDomain]);
 
   // canonical nodeId -> 星系概念块 id（用于与右栏反向同步）
   const blockIdByNodeId = useMemo(() => {
@@ -392,6 +496,7 @@ export default function GalaxyView() {
   const flyToWorldPos = useCallback((pos: Vec3, targetZoom = 1.48) => {
     const stage = stageRef.current;
     if (!stage) return;
+    cameraUserAdjustedRef.current = true;
     velRef.current = { vyaw: 0, vpitch: 0 };
     const nextYaw = Math.atan2(-pos.x, -pos.z || 1) * 0.35 + camRef.current.yaw * 0.65;
     const probeCam: Camera3D = {
@@ -404,20 +509,22 @@ export default function GalaxyView() {
     };
     const p = projectPoint3D(pos, probeCam, stage.clientWidth, stage.clientHeight);
     if (p.visible) {
-      probeCam.panX = stage.clientWidth * 0.54 - p.sx;
-      probeCam.panY = stage.clientHeight * 0.5 - p.sy;
+      const focus = getFocusViewport();
+      probeCam.panX = focus.x - p.sx;
+      probeCam.panY = focus.y - p.sy;
     }
     targetCamRef.current = probeCam;
     scheduleRenderRef.current();
-  }, []);
+  }, [getFocusViewport]);
 
   const handleSelectNode = useCallback(
     (id: string, flyTo = false) => {
       const c = scene.conceptMap.get(id);
       if (!c) return;
+      cameraUserAdjustedRef.current = true;
+      setAutoRotate(false);
       setSelectedNodeId(id);
       if (flyTo) {
-        setAutoRotate(false);
         flyToWorldPos(c.pos, 1.56);
       }
       const facetNames = c.node.facets.map((f) => facetById.get(f)?.label ?? f);
@@ -460,6 +567,7 @@ export default function GalaxyView() {
   );
 
   const clearSelection = useCallback(() => {
+    setAutoRotate(false);
     setSelectedNodeId(null);
     setActiveDomainId(null);
     setFocusedPair(null);
@@ -480,23 +588,34 @@ export default function GalaxyView() {
   );
 
   const setViewPreset = useCallback((preset: 'iso' | 'top' | 'front') => {
+    cameraUserAdjustedRef.current = true;
     velRef.current = { vyaw: 0, vpitch: 0 };
+    setAutoRotate(false);
     setActiveDomainId(null);
     setFocusedPair(null);
-    if (preset === 'iso') {
-      targetCamRef.current = { ...(fittedCamRef.current ?? DEFAULT_CAMERA) };
-    } else if (preset === 'top') {
-      targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 1.38, zoom: 0.76, panX: 0, panY: 0 };
-    } else {
-      targetCamRef.current = { ...camRef.current, yaw: 0, pitch: 0.08, zoom: 0.85, panX: 0, panY: 0 };
-    }
+    const fitted = preset === 'iso'
+      ? fitSceneCamera(DEFAULT_CAMERA.yaw, DEFAULT_CAMERA.pitch)
+      : fitSceneCamera(0, preset === 'top' ? TOP_PITCH : FRONT_PITCH);
+    targetCamRef.current = fitted ?? (
+      preset === 'iso'
+        ? { ...DEFAULT_CAMERA }
+        : {
+            ...camRef.current,
+            yaw: 0,
+            pitch: preset === 'top' ? TOP_PITCH : FRONT_PITCH,
+            zoom: preset === 'top' ? 0.76 : 0.85,
+            panX: 0,
+            panY: 0,
+          }
+    );
     scheduleRenderRef.current();
-  }, []);
+  }, [fitSceneCamera]);
 
   const zoomBy = useCallback(
     (factor: number) => {
       const stage = stageRef.current;
       if (!stage) return;
+      cameraUserAdjustedRef.current = true;
       targetCamRef.current = null;
       const next = zoomCameraAtPoint(
         camRef.current,
@@ -519,31 +638,35 @@ export default function GalaxyView() {
     (facetId: string) => {
       const d = scene.domainMap.get(facetId);
       if (!d) return;
+      cameraUserAdjustedRef.current = true;
+      setAutoRotate(false);
       setFocusedPair(null);
       setActiveDomainId((prev) => {
         if (prev === facetId) {
-          targetCamRef.current = { ...(fittedCamRef.current ?? DEFAULT_CAMERA) };
+          targetCamRef.current = fitSceneCamera(DEFAULT_CAMERA.yaw, DEFAULT_CAMERA.pitch)
+            ?? { ...DEFAULT_CAMERA };
           scheduleRenderRef.current(true);
           return null;
         }
-        setAutoRotate(false);
         flyToWorldPos(d.pos, d.isHub ? 1.15 : 0.86);
         return facetId;
       });
     },
-    [scene.domainMap, flyToWorldPos],
+    [scene.domainMap, flyToWorldPos, fitSceneCamera],
   );
 
   // 交叉领域对聚焦：飞到两域中点，双域同亮，共享桥梁概念强制显名
   const focusCrossPair = useCallback(
     (a: string, b: string) => {
+      cameraUserAdjustedRef.current = true;
       const next = focusedPair && focusedPair.a === a && focusedPair.b === b ? null : { a, b };
       setFocusedPair(next);
       setActiveDomainId(null);
       setSelectedNodeId(null);
       setAutoRotate(false);
       if (!next) {
-        targetCamRef.current = { ...(fittedCamRef.current ?? DEFAULT_CAMERA) };
+        targetCamRef.current = fitSceneCamera(DEFAULT_CAMERA.yaw, DEFAULT_CAMERA.pitch)
+          ?? { ...DEFAULT_CAMERA };
         scheduleRenderRef.current(true);
         return;
       }
@@ -557,14 +680,23 @@ export default function GalaxyView() {
       };
       flyToWorldPos(mid, 0.95);
     },
-    [focusedPair, scene.domainMap, flyToWorldPos],
+    [focusedPair, scene.domainMap, flyToWorldPos, fitSceneCamera],
   );
+
+  // 底册异步载入会把默认快照替换成真实数据：只要用户还没动过相机，
+  // 场景一换就重新取景，避免停在旧底册的包围盒上（首屏常见“图很小/偏一边”）。
+  useEffect(() => {
+    if (cameraUserAdjustedRef.current) return;
+    autoFitRef.current = true;
+    scheduleRenderRef.current(true);
+  }, [scene]);
 
   // 3D 渲染循环（按需调度：静止且无动画时自动停帧，节省 CPU/GPU）
   useEffect(() => {
     let rafId = 0;
     let startTime = performance.now();
     let disposed = false;
+    cameraInsetsRef.current = null;
 
     const renderFrame = (now: number) => {
       rafId = 0;
@@ -587,81 +719,109 @@ export default function GalaxyView() {
 
       // 更新相机平滑飞跃插值、惯性与自动旋转
       const cam = camRef.current;
+      const lastView = viewportViewRef.current;
+      const sizeChanged = Boolean(
+        lastView && (lastView.width !== width || lastView.height !== height),
+      );
+      // 面板宽度只在布局变化时重测；逐帧 getBoundingClientRect 会强制布局，
+      // 旋转/惯性动画期间代价明显。
+      if (!cameraInsetsRef.current || sizeChanged) {
+        cameraInsetsRef.current = getCameraInsets();
+      }
+      const insets = cameraInsetsRef.current;
 
-      // 首帧自动取景：以真实概念点云为包围盒，把星系完整、居中地装进舞台
+      // 首帧自动取景：按当前容器真实可用区域装下整张星图
       if (autoFitRef.current && width > 320 && height > 240) {
         autoFitRef.current = false;
-        const probe: Camera3D = { ...cam, panX: 0, panY: 0 };
-        let minX = Infinity;
-        let minY = Infinity;
-        let maxX = -Infinity;
-        let maxY = -Infinity;
-        for (const c of scene.concepts) {
-          const p = projectPoint3D(c.pos, probe, width, height);
-          if (!p.visible) continue;
-          minX = Math.min(minX, p.sx);
-          minY = Math.min(minY, p.sy);
-          maxX = Math.max(maxX, p.sx);
-          maxY = Math.max(maxY, p.sy);
-        }
-        for (const d of scene.domains) {
-          const p = projectPoint3D(d.pos, probe, width, height);
-          if (!p.visible) continue;
-          minX = Math.min(minX, p.sx);
-          minY = Math.min(minY, p.sy);
-          maxX = Math.max(maxX, p.sx);
-          maxY = Math.max(maxY, p.sy);
-        }
-        if (Number.isFinite(minX) && maxX - minX > 40 && maxY - minY > 40) {
-          const dockGutter = width > 980 ? Math.min(220, width * 0.14) : 0;
-          const targetW = Math.max(420, width - dockGutter - 90);
-          const targetH = Math.max(280, height - 130);
-          const ratio = Math.max(
-            0.55,
-            Math.min(1.65, Math.min(targetW / (maxX - minX), targetH / (maxY - minY))),
+        const fitted = fitCameraToPoints3D(
+          sceneFitPoints,
+          { ...cam, panX: 0, panY: 0 },
+          width,
+          height,
+          insets,
+          MIN_ZOOM,
+          MAX_ZOOM,
+        );
+        if (fitted) Object.assign(cam, fitted);
+      }
+
+      // 窗口/全屏/侧栏变化后，把同一视觉中心搬到新的安全区中心。
+      // 只按容器中心补偿会在右侧详情面板展开时把星系推到面板底下。
+      const safeX = insets.left + Math.max(120, width - insets.left - insets.right) * 0.5;
+      const safeY = insets.top + Math.max(100, height - insets.top - insets.bottom) * 0.5;
+      const viewChanged = Boolean(
+        lastView &&
+          (sizeChanged ||
+            Math.abs(lastView.safeX - safeX) > 0.5 ||
+            Math.abs(lastView.safeY - safeY) > 0.5),
+      );
+      if (lastView && viewChanged) {
+        if (!cameraUserAdjustedRef.current) {
+          const fitted = fitCameraToPoints3D(
+            sceneFitPoints,
+            { ...cam, panX: 0, panY: 0 },
+            width,
+            height,
+            insets,
+            MIN_ZOOM,
+            MAX_ZOOM,
           );
-          cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom * ratio));
-          const centerX = (minX + maxX) * 0.5;
-          const centerY = (minY + maxY) * 0.5;
-          const nextCenterX = width * 0.5 + (centerX - width * 0.5) * ratio;
-          const nextCenterY = height * 0.5 + (centerY - height * 0.5) * ratio;
-          cam.panX = width * 0.5 + dockGutter * 0.5 - nextCenterX;
-          cam.panY = height * 0.5 - 6 - nextCenterY;
-          fittedCamRef.current = { ...cam };
+          if (fitted) Object.assign(cam, fitted);
+        } else {
+          const dx = safeX - lastView.safeX;
+          const dy = safeY - lastView.safeY;
+          cam.panX += dx;
+          cam.panY += dy;
+          if (targetCamRef.current) {
+            targetCamRef.current = {
+              ...targetCamRef.current,
+              panX: targetCamRef.current.panX + dx,
+              panY: targetCamRef.current.panY + dy,
+            };
+          }
         }
       }
+      viewportViewRef.current = { width, height, safeX, safeY };
 
       const targetCam = targetCamRef.current;
       let isAnimating = false;
-      if (!dragRef.current.active && targetCam) {
-        isAnimating = true;
-        const lerp = 0.14;
-        cam.yaw += (targetCam.yaw - cam.yaw) * lerp;
-        cam.pitch += (targetCam.pitch - cam.pitch) * lerp;
-        cam.zoom += (targetCam.zoom - cam.zoom) * lerp;
-        cam.panX += (targetCam.panX - cam.panX) * lerp;
-        cam.panY += (targetCam.panY - cam.panY) * lerp;
-        const done =
-          Math.abs(targetCam.yaw - cam.yaw) < 0.002 &&
-          Math.abs(targetCam.pitch - cam.pitch) < 0.002 &&
-          Math.abs(targetCam.zoom - cam.zoom) < 0.003 &&
-          Math.abs(targetCam.panX - cam.panX) < 0.5 &&
-          Math.abs(targetCam.panY - cam.panY) < 0.5;
-        if (done) {
-          camRef.current = { ...targetCam };
-          targetCamRef.current = null;
-          isAnimating = false;
+      if (!dragRef.current.active) {
+        if (targetCam) {
+          isAnimating = true;
+          const lerp = 0.14;
+          cam.yaw += (targetCam.yaw - cam.yaw) * lerp;
+          cam.pitch += (targetCam.pitch - cam.pitch) * lerp;
+          cam.zoom += (targetCam.zoom - cam.zoom) * lerp;
+          cam.panX += (targetCam.panX - cam.panX) * lerp;
+          cam.panY += (targetCam.panY - cam.panY) * lerp;
+          const done =
+            Math.abs(targetCam.yaw - cam.yaw) < 0.002 &&
+            Math.abs(targetCam.pitch - cam.pitch) < 0.002 &&
+            Math.abs(targetCam.zoom - cam.zoom) < 0.003 &&
+            Math.abs(targetCam.panX - cam.panX) < 0.5 &&
+            Math.abs(targetCam.panY - cam.panY) < 0.5;
+          if (done) {
+            Object.assign(cam, targetCam);
+            targetCamRef.current = null;
+            isAnimating = false;
+          }
         }
-      } else if (!dragRef.current.active) {
-        if (Math.abs(velRef.current.vyaw) > 0.0001 || Math.abs(velRef.current.vpitch) > 0.0001) {
-          isAnimating = true;
-          cam.yaw += velRef.current.vyaw;
-          cam.pitch = Math.max(-1.42, Math.min(1.42, cam.pitch + velRef.current.vpitch));
-          velRef.current.vyaw *= 0.91;
-          velRef.current.vpitch *= 0.91;
-        } else if (autoRotate && !hoveredNodeId && !hoveredDomainId && !activeDomainId) {
-          isAnimating = true;
-          cam.yaw += 0.00075;
+        // 目标镜头结束后同一帧继续判断惯性和自转，
+        // 否则会停在最后一帧、按钮却仍显示「自转中」。
+        if (!targetCamRef.current) {
+          if (Math.abs(velRef.current.vyaw) > 0.0001 || Math.abs(velRef.current.vpitch) > 0.0001) {
+            isAnimating = true;
+            cam.yaw += velRef.current.vyaw;
+            cam.pitch = Math.max(
+              CAMERA_PITCH_MIN,
+              Math.min(CAMERA_PITCH_MAX, cam.pitch + velRef.current.vpitch),
+            );
+            velRef.current.vyaw *= 0.91;
+            velRef.current.vpitch *= 0.91;
+          } else if (autoRotate && !hoveredNodeId && !hoveredDomainId && !activeDomainId) {
+            isAnimating = true;
+            cam.yaw += 0.00075;
+          }
         }
       } else {
         isAnimating = true;
@@ -1063,6 +1223,70 @@ export default function GalaxyView() {
           ctx.beginPath();
           ctx.ellipse(0, 0, halfSpan * 0.72, thick * 0.72, 0, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.restore();
+
+          // 3c) 交叉核心：中点双色晶体 + 呼吸环 + 连向共享概念的归属辐条
+          const shared = activeCrossPair.ids
+            .map((id) => conceptProj.get(id))
+            .filter((cp): cp is NonNullable<typeof cp> => Boolean(cp?.visible));
+          const breathe = 0.5 + 0.5 * Math.sin(t * 2.4);
+          const coreR = Math.max(4.4, Math.min(7.4, Math.max(geo.ra, geo.rb) * 0.05));
+          for (const cp of shared) {
+            ctx.save();
+            ctx.strokeStyle = hexA('#fbbf24', 0.2 + breathe * 0.16);
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 5]);
+            ctx.lineDashOffset = -t * 16;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cp.sx, cp.sy);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.strokeStyle = hexA('#fde68a', 0.24 + breathe * 0.24);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, coreR * (1.85 + breathe * 0.45), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.rotate(Math.PI / 4);
+          const coreGrad = ctx.createLinearGradient(-coreR, -coreR, coreR, coreR);
+          coreGrad.addColorStop(0, hexA(activeCrossPair.colorA, 0.95));
+          coreGrad.addColorStop(1, hexA(activeCrossPair.colorB, 0.95));
+          ctx.fillStyle = coreGrad;
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.92)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.rect(-coreR * 0.72, -coreR * 0.72, coreR * 1.44, coreR * 1.44);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          // 共享概念数徽标
+          ctx.save();
+          ctx.font = `600 ${Math.max(10, Math.min(13, 11 * Math.max(geo.pa.scale, geo.pb.scale)))}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const badge = `◆${activeCrossPair.ids.length}`;
+          const bw = ctx.measureText(badge).width;
+          const bh = 16;
+          const bx = cx + coreR * 1.7;
+          const by = cy - coreR * 1.7;
+          const br = 8;
+          ctx.beginPath();
+          ctx.moveTo(bx + br, by - bh / 2);
+          ctx.arcTo(bx + bw + 8, by - bh / 2, bx + bw + 8, by + bh / 2, br);
+          ctx.arcTo(bx + bw + 8, by + bh / 2, bx, by + bh / 2, br);
+          ctx.arcTo(bx, by + bh / 2, bx, by - bh / 2, br);
+          ctx.arcTo(bx, by - bh / 2, bx + bw + 8, by - bh / 2, br);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(24, 20, 8, 0.74)';
+          ctx.strokeStyle = hexA('#fbbf24', 0.55);
+          ctx.lineWidth = 1;
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(badge, bx + 4, by);
           ctx.restore();
         }
       }
@@ -1498,9 +1722,18 @@ export default function GalaxyView() {
     scheduleRenderRef.current = scheduleRender;
 
     const ro = typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(() => scheduleRender(true))
+      ? new ResizeObserver(() => {
+          // 舞台或左右面板尺寸变化时重新量取景框；
+          // 左侧导航的 200ms 收展动画也靠这里逐帧跟随，最终停在准确位置。
+          cameraInsetsRef.current = null;
+          scheduleRender(true);
+        })
       : null;
-    if (ro && stageRef.current) ro.observe(stageRef.current);
+    if (ro) {
+      if (stageRef.current) ro.observe(stageRef.current);
+      if (dockRef.current) ro.observe(dockRef.current);
+      if (rightStackRef.current) ro.observe(rightStackRef.current);
+    }
 
     scheduleRender();
     return () => {
@@ -1511,6 +1744,8 @@ export default function GalaxyView() {
     };
   }, [
     scene,
+    sceneFitPoints,
+    getCameraInsets,
     shellRings3D,
     autoRotate,
     labelMode,
@@ -1531,6 +1766,8 @@ export default function GalaxyView() {
   // 鼠标拖拽旋转/平移 + Canvas 星点拾取 + 滚轮缩放
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button, aside, input')) return;
+    cameraUserAdjustedRef.current = true;
+    setAutoRotate(false);
     targetCamRef.current = null;
     const isPan = e.button === 2 || e.button === 1 || e.shiftKey;
     dragRef.current = {
@@ -1562,7 +1799,10 @@ export default function GalaxyView() {
         const dyaw = dx * 0.0065;
         const dpitch = dy * 0.0055;
         camRef.current.yaw += dyaw;
-        camRef.current.pitch = Math.max(-1.42, Math.min(1.42, camRef.current.pitch + dpitch));
+        camRef.current.pitch = Math.max(
+          CAMERA_PITCH_MIN,
+          Math.min(CAMERA_PITCH_MAX, camRef.current.pitch + dpitch),
+        );
         velRef.current = { vyaw: dyaw * 0.75, vpitch: dpitch * 0.75 };
       } else {
         camRef.current.panX += dx;
@@ -1637,6 +1877,8 @@ export default function GalaxyView() {
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const stage = stageRef.current;
     if (!stage) return;
+    cameraUserAdjustedRef.current = true;
+    setAutoRotate(false);
     targetCamRef.current = null;
     const rect = stage.getBoundingClientRect();
     const cursorX = e.clientX - rect.left;
@@ -1746,7 +1988,7 @@ export default function GalaxyView() {
           <span className="galaxy-title-icon">
             <Box size={14} />
           </span>
-          <b>Python 本体 · 3D 星系模型</b>
+          <b>知识本体 · 3D 星系模型</b>
           <div className="galaxy-stats">
             <span className="galaxy-stat-pill">领域 {graph.facets.length}</span>
             <span className="galaxy-stat-pill">概念 {totalConcepts}（不重复）</span>
@@ -1920,7 +2162,10 @@ export default function GalaxyView() {
         </div>
 
         {/* 左侧星座雷达导航：一键 3D 滑翔聚焦 */}
-        <aside className={`galaxy-3d-dock${dockCollapsed ? ' is-collapsed' : ''}`}>
+        <aside
+          ref={dockRef}
+          className={`galaxy-3d-dock${dockCollapsed ? ' is-collapsed' : ''}`}
+        >
           <div className="galaxy-3d-dock-head">
             <span>{dockCollapsed ? '星域' : '星域导航'}</span>
             <button
@@ -1974,7 +2219,7 @@ export default function GalaxyView() {
           )}
         </aside>
 
-        <div className="galaxy-3d-right-stack">
+        <div className="galaxy-3d-right-stack" ref={rightStackRef}>
         {activeFocusConcept && (
           <aside className="galaxy-3d-inspector">
             <div className="galaxy-3d-inspector-head">
@@ -2045,11 +2290,12 @@ export default function GalaxyView() {
             {crossDomain.pairs.map((pair) => {
               const isActive =
                 focusedPair?.a === pair.a && focusedPair?.b === pair.b;
+              const isHot = !isActive && activeCrossPair?.key === pair.key;
               return (
                 <button
                   key={pair.key}
                   type="button"
-                  className={`galaxy-3d-cross-row${isActive ? ' is-active' : ''}`}
+                  className={`galaxy-3d-cross-row${isActive ? ' is-active' : ''}${isHot ? ' is-hot' : ''}`}
                   onMouseEnter={() => setHoveredPair({ a: pair.a, b: pair.b })}
                   onMouseLeave={() => setHoveredPair(null)}
                   onClick={() => focusCrossPair(pair.a, pair.b)}

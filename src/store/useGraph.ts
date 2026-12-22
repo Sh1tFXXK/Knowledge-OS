@@ -1109,15 +1109,32 @@ export const useGraphStore = create<GraphState>((set, get) => {
               // 池里没有这个 id（典型场景：真源刚新增节点，而派生索引 node-index.json 还没重建）
               // 时**不能静默丢弃正文** —— 那会让新节点表现为「点开永远空白」。
               // 直接把整条节点补进池：完整 KnowledgeNode 天然可赋给 NodeIndexEntry（见 types.ts）。
+              const tabCount = Array.isArray(node.card?.tabs) ? node.card.tabs.length : 0;
+              const hasRoot = typeof node.card?.rootContent === 'string' && node.card.rootContent.length > 0;
               if (!current) {
                 return {
-                  nodePool: { ...state.nodePool, [nodeId]: node as NodeIndexEntry },
+                  nodePool: {
+                    ...state.nodePool,
+                    [nodeId]: { ...node, tabCount, hasRoot } as NodeIndexEntry,
+                  },
                   nodeContentStatus: restStatus,
                   nodeContentVersion: state.nodeContentVersion + 1,
                 };
               }
+              // node-index.json 是派生文件：若外部脚本只改了真源 node-pool.json 而没重建索引，
+              // 索引里的 label / tags / locked 等元数据会过期。取到完整节点时以真源为准同步元数据，
+              // 但保留本地尚未落盘的元数据编辑（与 lastSavedSlices 基线不一致时只补 card）。
+              const baseline = lastSavedSlices?.nodePool?.[nodeId];
+              const hasLocalMetadataEdit = Boolean(
+                baseline
+                && current !== baseline
+                && JSON.stringify(current) !== JSON.stringify(baseline),
+              );
+              const nextEntry: NodeIndexEntry = hasLocalMetadataEdit
+                ? { ...current, card: node.card }
+                : { ...node, tabCount, hasRoot } as NodeIndexEntry;
               return {
-                nodePool: { ...state.nodePool, [nodeId]: { ...current, card: node.card } },
+                nodePool: { ...state.nodePool, [nodeId]: nextEntry },
                 nodeContentStatus: restStatus,
                 nodeContentVersion: state.nodeContentVersion + 1,
               };

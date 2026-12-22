@@ -7,6 +7,10 @@ import { subscribeHotkeyCommands } from '../knowledge/hotkeyCommands';
 import { countTreeNodes, findTreeNodeById, findTreeParent } from '../knowledge/treeUtils';
 import { packageAxisVariantFor } from '../knowledge/packageAxes';
 import { nodePoolSortedByLabel } from '../knowledge/poolMeta';
+import { buildGalaxyGraph } from '../knowledge/galaxy';
+import { loadConceptBlocks } from '../knowledge/conceptBlocksPersistence';
+import { subscribeDataFileChanges } from '../knowledge/dataFileSync';
+import { PYTHON_CORE_ONTOLOGY_BLOCKS, PYTHON_CORE_ONTOLOGY_CONNECTIONS } from '../panels/pythonOntologyData';
 import type { NodeIndexEntry, TreeNode } from '../types';
 
 type AddKind = 'knowledge' | 'link';
@@ -142,6 +146,76 @@ function createTreeSelectionStore(initial: Iterable<string>): TreeSelectionStore
   };
 }
 
+/* ── 交叉概念集合 ─────────────────────────────────────────────────────
+ *
+ * 同一个知识点同时挂在 ≥2 个领域（星系里的桥梁，◆×N）时，目录树里换一个
+ * 视觉形态：菱形图标 + ◆×N 角标，与星系保持一致。
+ *
+ * 数据真源仍是 concept-blocks.json；目录树只读它来标形态，不写入。
+ * 与 selectionStore 同法：外部 store + 每个节点自订阅，避免整树重渲染。
+ */
+interface TreeCrossStore {
+  has: (nodeRef: string) => boolean;
+  hostsOf: (nodeRef: string) => string[];
+  subscribe: (listener: () => void) => () => void;
+  set: (refs: Set<string>, hosts: Map<string, string[]>) => void;
+}
+
+const crossNodeStore: TreeCrossStore = (() => {
+  let refs = new Set<string>();
+  let hosts = new Map<string, string[]>();
+  const listeners = new Set<() => void>();
+  return {
+    has: (nodeRef) => refs.has(nodeRef),
+    hostsOf: (nodeRef) => hosts.get(nodeRef) ?? [],
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    set: (nextRefs, nextHosts) => {
+      refs = nextRefs;
+      hosts = nextHosts;
+      for (const listener of listeners) listener();
+    },
+  };
+})();
+
+/* 继承关系（is-a）：knowledge-edges.json 里的 extends 边。
+ * 目录树本来只表达「归属（part-of）」，类继承在树里和普通父子长得一模一样。
+ * 这里把 extends 边单独存一份，给「子类行」加继承标记、给「父类下的子类组」
+ * 换成蓝色继承轨，让层级一眼可读；数据真源仍是 knowledge-edges.json。 */
+interface TreeExtendsStore {
+  infoOf: (nodeRef: string) => { ref: string; label: string } | null;
+  subclassCountOf: (nodeRef: string) => number;
+  subscribe: (listener: () => void) => () => void;
+  set: (pairs: Map<string, { ref: string; label: string }>) => void;
+}
+
+const extendsStore: TreeExtendsStore = (() => {
+  let info = new Map<string, { ref: string; label: string }>();
+  let subclassCount = new Map<string, number>();
+  const listeners = new Set<() => void>();
+  return {
+    infoOf: (nodeRef) => info.get(nodeRef) ?? null,
+    subclassCountOf: (nodeRef) => subclassCount.get(nodeRef) ?? 0,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    set: (next) => {
+      info = next;
+      const counts = new Map<string, number>();
+      for (const { ref } of next.values()) counts.set(ref, (counts.get(ref) ?? 0) + 1);
+      subclassCount = counts;
+      for (const listener of listeners) listener();
+    },
+  };
+})();
+
 /* ---- Recursive Tree Item ---- */
 const TreeItem = memo(({
   node,
@@ -212,9 +286,33 @@ const TreeItem = memo(({
   const dragCloseTimerRef = useRef<number | null>(null);
   const dragExpandTimerRef = useRef<number | null>(null);
   const hasChildren = !!(node.children && node.children.length > 0);
+  const isDomain = node.placement === 'domain';
   const poolId = node.nodeRef;
   // 选中态逐项自订阅：选择变化时仅旧/新两个选中项重渲染，而不是整棵 3000+ 节点的树
   const isSelected = useGraphStore((s) => (poolId ? s.selectedNodeId === poolId : false));
+  // 交叉概念：同一个知识点挂在多个领域（与星系 ◆×N 一致）
+  const isCross = useSyncExternalStore(
+    crossNodeStore.subscribe,
+    () => (poolId ? crossNodeStore.has(poolId) : false),
+  );
+  const crossHosts = isCross && poolId ? crossNodeStore.hostsOf(poolId) : [];
+  // 继承关系：本节点是「子类」时，指向父类的信息（来自 knowledge-edges.json 的 extends 边）
+  const extendsInfo = useSyncExternalStore(
+    extendsStore.subscribe,
+    () => (poolId ? extendsStore.infoOf(poolId) : null),
+  );
+  const subclassCount = useSyncExternalStore(
+    extendsStore.subscribe,
+    () => (poolId ? extendsStore.subclassCountOf(poolId) : 0),
+  );
+  // 类节点：参与继承关系（有父类或子类）的节点换「类」图标，和普通文件夹区分开
+  const isClassNode = !!extendsInfo || subclassCount > 0;
+  // 本节点的直接子级是否全部是它的子类（是 → 子级轨换成蓝色「继承」轨）
+  const inheritsChildren = subclassCount > 0 && (node.children ?? []).length > 0
+    && (node.children ?? []).every((kid) => {
+      if (!kid.nodeRef) return true;
+      return extendsStore.infoOf(kid.nodeRef)?.ref === poolId;
+    });
   // 拖问题卡到本目录项：直接改问题归属（树节点 memo 内自订阅，避免整树感知问题数据）
   const moveQuestionToNode = useGraphStore((s) => s.moveQuestionToNode);
   const addNotification = useGraphStore((s) => s.addNotification);
@@ -448,6 +546,7 @@ const TreeItem = memo(({
             'tree-node-row',
             isSelected ? 'active' : '',
             isCursor ? 'is-cursor' : '',
+            isCross ? 'is-cross' : '',
             isBulkSelected ? 'bulk-selected' : '',
             isSearchMatch ? 'search-match' : '',
             isDragging ? 'dragging' : '',
@@ -477,12 +576,27 @@ const TreeItem = memo(({
           <span
             className={[
               'tree-node-icon',
-              hasChildren ? 'tree-node-icon--folder' : 'tree-node-icon--file',
-              hasChildren && effectiveOpen ? 'is-open' : '',
+              isDomain
+                ? 'tree-node-icon--domain'
+                : isCross
+                  ? 'tree-node-icon--cross'
+                  : isClassNode
+                    ? 'tree-node-icon--class'
+                    : hasChildren
+                      ? 'tree-node-icon--folder'
+                      : 'tree-node-icon--file',
+              !isDomain && hasChildren && effectiveOpen ? 'is-open' : '',
+              isCross && hasChildren ? 'is-cross' : '',
             ].filter(Boolean).join(' ')}
             role={hasChildren && !isTreeRoot ? 'button' : 'img'}
             tabIndex={hasChildren && !isTreeRoot ? 0 : undefined}
-            aria-label={hasChildren ? (effectiveOpen ? 'Expanded folder' : 'Collapsed folder') : 'File'}
+            aria-label={
+              isDomain
+                ? '独立领域，只是放在这里'
+                : hasChildren
+                  ? (effectiveOpen ? 'Expanded folder' : 'Collapsed folder')
+                  : 'File'
+            }
             aria-expanded={hasChildren ? effectiveOpen : undefined}
             onClick={(e) => {
               if (!hasChildren || isTreeRoot) return;
@@ -499,6 +613,23 @@ const TreeItem = memo(({
               setIsOpen(!isOpen);
             }}
           />
+          {isCross && (
+            <span
+              className="tree-node-cross-tag"
+              title={crossHosts.length ? `交叉：${crossHosts.join(' × ')}` : '交叉概念'}
+            >
+              ◆×{Math.max(crossHosts.length, 2)}
+            </span>
+          )}
+          {extendsInfo && (
+            <span
+              className="tree-node-extends-mark"
+              title={`继承自 ${extendsInfo.label}`}
+              aria-label={`继承自 ${extendsInfo.label}`}
+            >
+              ↳
+            </span>
+          )}
           {editing ? (
             <input
               className="input"
@@ -511,8 +642,34 @@ const TreeItem = memo(({
               onClick={e => e.stopPropagation()}
             />
           ) : (
-            <span className="tree-node-label">
+            <span className="tree-node-label" title={node.name}>
               {node.name}
+            </span>
+          )}
+          {isCross && crossHosts.length > 0 && (
+            <span className="tree-node-cross-hosts">
+              {crossHosts.map((host, idx) => (
+                <span className="tree-node-cross-host" key={host}>
+                  {idx > 0 && <span className="tree-node-cross-host-sep">×</span>}
+                  {host}
+                </span>
+              ))}
+            </span>
+          )}
+          {extendsInfo && (
+            <span
+              className="tree-node-extends-tag"
+              title={`继承自 ${extendsInfo.label}`}
+            >
+              ↳ {extendsInfo.label}
+            </span>
+          )}
+          {subclassCount > 0 && (
+            <span
+              className="tree-node-subclass-tag"
+              title={`${subclassCount} 个直接子类`}
+            >
+              ▾{subclassCount}
             </span>
           )}
           {typeof node.count === 'number' && node.count > 0 && (
@@ -525,7 +682,16 @@ const TreeItem = memo(({
         /* 折叠态不挂载子树。整棵树全量渲染 = 首屏多挂 3200+ 行（实测 17288 个 DOM 元素、
            而可见只有 5 行），折叠时这些行本来就被 display:none 藏住、也不可命中，
            改成展开时按需挂载：首屏渲染成本与「打开的层级数」成正比，而不是与树的总行数成正比。 */
-        <div className="tree-node-children">
+        <div
+          className={[
+            'tree-node-children',
+            (node.children ?? []).some((kid) => kid.placement === 'domain' || kid.group)
+              ? ''
+              : 'tree-node-children--railed',
+            inheritsChildren ? 'tree-node-children--inherit' : '',
+          ].filter(Boolean).join(' ')}
+          style={{ '--depth': level } as CSSProperties}
+        >
           {(() => {
             // 分组块：连续同组的孩子沿一条竖线向下排（「API 组成」「子包」一律如此，
             // 都嵌套在父行下方）。行内缩进由容器 margin 承担（竖线对齐父行图标中心），
@@ -534,6 +700,21 @@ const TreeItem = memo(({
             const kids = node.children!;
             let i = 0;
             while (i < kids.length) {
+              if (kids[i].placement === 'domain') {
+                const placed: TreeNode[] = [];
+                while (i < kids.length && kids[i].placement === 'domain') { placed.push(kids[i]); i += 1; }
+                items.push(
+                  <div
+                    key={'domain:' + placed[0].id}
+                    className="tree-domain-shelf"
+                    style={{ '--depth': level + 1 } as CSSProperties}
+                  >
+                    <div className="tree-domain-shelf-label">领域</div>
+                    {placed.map(renderChild)}
+                  </div>,
+                );
+                continue;
+              }
               const group = kids[i].group;
               if (!group) { items.push(renderChild(kids[i])); i += 1; continue; }
               const members: TreeNode[] = [];
@@ -709,6 +890,57 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
   const importInputRef = useRef<HTMLInputElement>(null);
   const directoryOptions = useMemo(() => collectDirectoryOptions(treeData), [treeData]);
   const treeNodeCount = useMemo(() => countTreeNodes(treeData), [treeData]);
+
+  // 交叉概念形态：读 concept-blocks 真源，算出挂在 ≥2 个领域的 nodeRef。
+  // 与星系共用 /api/data-events 同步通道，积木保存后目录树标记也会跟着更新。
+  useEffect(() => {
+    let cancelled = false;
+    let reloadSeq = 0;
+    const reload = () => {
+      const seq = ++reloadSeq;
+      void loadConceptBlocks({
+        blocks: PYTHON_CORE_ONTOLOGY_BLOCKS,
+        connections: PYTHON_CORE_ONTOLOGY_CONNECTIONS,
+      }).then((result) => {
+        if (cancelled || seq !== reloadSeq || result.source === 'defaults') return;
+        const graph = buildGalaxyGraph(result.save.blocks, result.save.connections);
+        const facetLabel = new Map(graph.facets.map((f) => [f.id, f.label]));
+        const refs = new Set<string>();
+        const hosts = new Map<string, string[]>();
+        for (const n of graph.nodes) {
+          if (n.facets.length < 2) continue;
+          // 树的 nodeRef 指向节点池 id；块 id 只是画布积木 id。
+          if (!n.nodeId) continue;
+          refs.add(n.nodeId);
+          hosts.set(n.nodeId, n.facets.map((fid) => facetLabel.get(fid) ?? fid));
+        }
+        crossNodeStore.set(refs, hosts);
+      });
+    };
+    reload();
+    const unsubscribe = subscribeDataFileChanges((message) => {
+      if (message.file === 'concept-blocks.json') reload();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  // 继承标记：knowledge-edges.json 的 extends 边 → nodeRef 的「父类」索引。
+  // 只读不写；节点池换 label 时标记随之更新，标签取父类当前显示名。
+  const nodePool = useGraphStore(s => s.nodePool);
+  const knowledgeEdges = useGraphStore(s => s.knowledgeEdges);
+  useEffect(() => {
+    const info = new Map<string, { ref: string; label: string }>();
+    for (const edge of knowledgeEdges) {
+      if (edge.type !== 'extends') continue;
+      if (info.has(edge.source)) continue;
+      const parent = nodePool[edge.target];
+      info.set(edge.source, { ref: edge.target, label: parent?.label || edge.target });
+    }
+    extendsStore.set(info);
+  }, [knowledgeEdges, nodePool]);
 
   const handleExport = () => {
     const json = exportKnowledgeJson();
