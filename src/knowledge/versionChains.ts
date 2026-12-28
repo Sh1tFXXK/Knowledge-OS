@@ -62,7 +62,7 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
-export interface VersionChainNormalization {
+interface VersionChainNormalization {
   chains: VersionChain[];
   /** 被丢弃条目的人类可读原因（诊断上报 / 测试负对照用） */
   dropped: string[];

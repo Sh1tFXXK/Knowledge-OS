@@ -1,7 +1,6 @@
 import type {
   NodeIndexEntry,
   KnowledgeEdge,
-  KnowledgeNode,
   KnowledgeRelationKind,
   TreeNode,
 } from '../types';

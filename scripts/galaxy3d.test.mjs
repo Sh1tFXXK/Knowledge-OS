@@ -129,3 +129,62 @@ test('buildGalaxyScene3D 用真实连线生成领域壳、支柱嵌套与全部�
   }
   assert.equal(scene.stars.length, 160);
 });
+
+
+test('视觉权重从顶层领域到基本节点逐级递减，且领域始终重于概念', () => {
+  const graph = {
+    facets: [
+      { id: 'domain_meta', label: '元领域', color: '#38bdf8', level: 0, members: [] },
+      { id: 'cat_big', label: '大领域', color: '#f472b6', level: 1, members: ['big1', 'big2', 'big3'] },
+      { id: 'cat_small', label: '小领域', color: '#a78bfa', level: 1, members: ['small1'] },
+    ],
+    nodes: [
+      { id: 'big1', label: '核心概念', color: '#f472b6', facets: ['cat_big'], degree: 6 },
+      { id: 'big2', label: '基本节点', color: '#f472b6', facets: ['cat_big'], degree: 1 },
+      { id: 'big3', label: '普通概念', color: '#f472b6', facets: ['cat_big'], degree: 3 },
+      { id: 'small1', label: '小领域概念', color: '#a78bfa', facets: ['cat_small'], degree: 2 },
+    ],
+  };
+  const mkConn = (id, sourceBlockId, targetBlockId, label = '') => ({
+    id, sourceBlockId, targetBlockId, label, color: '#38bdf8',
+  });
+  const connections = [
+    mkConn('c1', 'cat_big', 'big1'),
+    mkConn('c2', 'cat_big', 'big2'),
+    mkConn('c3', 'cat_big', 'big3'),
+    mkConn('c4', 'cat_small', 'small1'),
+    mkConn('c5', 'domain_meta', 'cat_big', '包含'),
+    mkConn('c6', 'cat_small', 'big3', '跨域'),
+  ];
+  const scene = buildGalaxyScene3D(graph, connections);
+  const root = scene.domainMap.get('domain_meta');
+  const big = scene.domainMap.get('cat_big');
+  const small = scene.domainMap.get('cat_small');
+  assert.ok(root && big && small);
+  assert.equal(root.visualLevel, 'root-domain');
+  assert.equal(big.visualLevel, 'domain');
+  assert.equal(small.visualLevel, 'domain');
+  assert.ok(root.visualWeight > big.visualWeight, '顶层领域应重于类别领域');
+  assert.ok(big.visualWeight > small.visualWeight, '大领域应重于小领域');
+
+  const core = scene.conceptMap.get('big1');
+  const leaf = scene.conceptMap.get('big2');
+  assert.ok(core && leaf);
+  assert.equal(leaf.visualLevel, 'leaf');
+  assert.ok(core.visualWeight > leaf.visualWeight, '高连接概念应重于基本叶节点');
+  const maxConceptWeight = Math.max(...scene.concepts.map((c) => c.visualWeight));
+  const minDomainWeight = Math.min(...scene.domains.map((d) => d.visualWeight));
+  assert.ok(maxConceptWeight < minDomainWeight, '概念视觉权重不应超过最小领域');
+
+  // 特效强度同样由视觉权重的连续曲线决定：顶层拉满、类别随体量衰减、叶节点近乎熄灭。
+  assert.ok(root.effectWeight >= 0.7, '数据顶层领域应拿到高层级特效强度');
+  assert.ok(root.effectWeight > big.effectWeight, '顶层领域特效应强于类别领域');
+  assert.ok(big.effectWeight > small.effectWeight, '大领域特效应强于小领域');
+  assert.ok(core.effectWeight > leaf.effectWeight, '枢纽概念特效应强于基本叶节点');
+  assert.ok(leaf.effectWeight < 0.1, '基本叶节点特效应接近熄灭');
+  assert.ok(
+    Math.max(...scene.concepts.map((c) => c.effectWeight)) <
+      Math.min(...scene.domains.map((d) => d.effectWeight)),
+    '概念特效强度不应超过任何领域',
+  );
+});

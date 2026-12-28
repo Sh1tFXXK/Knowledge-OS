@@ -1,4 +1,3 @@
-import type { NodeIndexEntry } from '../types';
 import { useEffect, useMemo, useState } from 'react';
 import {
   GitBranch,

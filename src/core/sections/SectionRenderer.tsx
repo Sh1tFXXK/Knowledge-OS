@@ -1,13 +1,11 @@
 import type { NodeIndexEntry } from '../../types';
-import type { AtomBinding, KnowledgeNode, SectionLayout, ViewDimension, ViewSection } from '../../types';
+import type { AtomBinding, SectionLayout, ViewDimension, ViewSection } from '../../types';
 import { GridSection } from './GridSection';
 import { StackSection } from './StackSection';
 import { TreeSection } from './TreeSection';
 import { ChainSection } from './ChainSection';
 import { MatrixSection } from './MatrixSection';
 import { BPlusTreeSection } from './BPlusTreeSection';
-
-export type AtomRectMap = Map<string, DOMRect>;
 
 export type RegisterAtomRect = (nodeId: string, rect: DOMRect | null) => void;
 

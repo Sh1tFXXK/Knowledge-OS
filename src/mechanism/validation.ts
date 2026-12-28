@@ -3,7 +3,6 @@ import {
   KnowledgeNodeKind,
   KnowledgeRelationKind,
   type KnowledgeEdge,
-  type KnowledgeNode,
   type MechanismSpec,
 } from '../types.ts';
 

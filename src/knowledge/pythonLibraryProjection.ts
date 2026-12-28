@@ -13,7 +13,7 @@
 import type { NodeIndexEntry } from '../types';
 import type { BlockConnection, BlockItem } from './conceptBlocks';
 
-export interface LibraryDomainDef {
+interface LibraryDomainDef {
   id: string;
   label: string;
   color: string;
@@ -31,12 +31,12 @@ export const LIBRARY_DOMAINS: readonly LibraryDomainDef[] = [
   { id: 'cat_functions_scope', label: '函数', color: '#f59e0b', desc: '函数抽象、参数、返回值与作用域闭包' },
   { id: 'cat_builtin_types', label: '数据类型', color: '#3b82f6', desc: '内置核心数据类型与单例' },
   { id: 'domain_builtin_functions', label: '内置函数', color: '#38bdf8', desc: '语言内置函数与反射工具' },
-  { id: 'cat_exceptions', label: '异常体系', color: '#ef4444', desc: '异常继承树、抛出捕获、异常组与警告' },
+  { id: 'cat_exceptions', label: '异常处理', color: '#ef4444', desc: '跨语言的异常、错误、抛出、捕获、清理与传播机制' },
   { id: 'domain_protocol', label: '协议抽象', color: '#8b5cf6', desc: '上下文管理器、迭代协议与抽象契约' },
   { id: 'domain_fp', label: '函数式编程', color: '#f59e0b', desc: '一等函数、生成器、惰性与高阶组合' },
   { id: 'domain_concurrency', label: '并发模型', color: '#2dd4bf', desc: '协程、线程、进程、GIL 与隔离模型' },
   { id: 'domain_type_theory', label: '类型理论', color: '#3b82f6', desc: '注解、泛型、联合类型与多态约束' },
-  { id: 'cat_modules', label: '模块系统', color: '#f97316', desc: 'import 语法、模块包对象与导入机制' },
+  { id: 'cat_modules', label: 'Python 模块系统', color: '#f97316', desc: 'import 语法、模块包对象与导入机制' },
   { id: 'domain_compiler', label: '编译原理', color: '#06b6d4', desc: '解析、符号表、字节码与解释循环' },
   { id: 'domain_memory', label: '内存管理', color: '#10b981', desc: '引用计数、垃圾回收、分配器与弱引用' },
   { id: 'domain_interop', label: 'C 扩展与互操作', color: '#84cc16', desc: 'C API、ctypes、Cython、PyO3 与稳定 ABI' },
@@ -170,7 +170,7 @@ export const CURATED_BLOCK_NODE_ALIASES: Readonly<Record<string, string>> = {
  * 的补充概念（多继承、词素、空白、字面量）。星系图只呈现全量库本身，这些块在
  * 投影时整体移除；积木画布的原数据不受影响。
  */
-export const SYNTHETIC_BLOCK_IDS: ReadonlySet<string> = new Set([
+const SYNTHETIC_BLOCK_IDS: ReadonlySet<string> = new Set([
   'oop_multi_inheritance',
   'oop_method',
   'method_magic',
@@ -294,7 +294,7 @@ export function classifyPythonNode(node: Pick<NodeIndexEntry, 'id' | 'tags'>): s
   return EXTRA_NODE_DOMAIN[node.id] ?? 'domain_overview';
 }
 
-export interface LibraryProjection {
+interface LibraryProjection {
   blocks: BlockItem[];
   connections: BlockConnection[];
   /** 已经上图（有对应积木）的节点 id。 */

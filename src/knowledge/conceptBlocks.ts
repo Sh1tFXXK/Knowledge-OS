@@ -17,6 +17,8 @@ export interface BlockItem {
   x: number;
   y: number;
   isContainer?: boolean;
+  /** 领域在知识树中的相对层级（0 = 计算机科学顶层领域），由 tree-data 派生。 */
+  level?: number;
   parentId?: string | null;
   childrenIds?: string[];
 }
@@ -38,7 +40,7 @@ export const CONCEPT_BLOCKS_STORAGE_KEY = 'knowledge_os_concept_blocks_v27';
 export const CONCEPT_BLOCKS_DEFAULTS_VERSION = 15;
 
 /** 已废弃的默认积木：迁移时从存档里剥掉，缺省补齐不会把它们带回来。 */
-export const DEPRECATED_BLOCK_IDS: ReadonlySet<string> = new Set([
+const DEPRECATED_BLOCK_IDS: ReadonlySet<string> = new Set([
   'lex_token_tuple',
   'dim_lexeme_props',
   'lex_fixed',
@@ -49,7 +51,7 @@ export const DEPRECATED_BLOCK_IDS: ReadonlySet<string> = new Set([
 ]);
 
 /** 已废弃的默认连线：迁移时随连线本体或其端点积木一起剥掉。 */
-export const DEPRECATED_CONN_IDS: ReadonlySet<string> = new Set([
+const DEPRECATED_CONN_IDS: ReadonlySet<string> = new Set([
   'conn_lex_lexeme_to_tuple',
   'conn_lex_tokens_to_tuple',
   'conn_lex_tuple_to_symbol_table',
@@ -84,12 +86,12 @@ export const DEPRECATED_CONN_IDS: ReadonlySet<string> = new Set([
 const CONN_LABEL_REFRESH_IDS: ReadonlySet<string> = new Set(['conn_cat_token_name', 'conn_token_to_keywords']);
 const CONN_LABEL_REFRESH_PREFIX = 'conn_lex_';
 
-export const DEFAULT_VIEWPORT: { x: number; y: number } = { x: 24, y: 64 };
-export const DEFAULT_ZOOM = 0.72;
+const DEFAULT_VIEWPORT: { x: number; y: number } = { x: 24, y: 64 };
+const DEFAULT_ZOOM = 0.72;
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2.5;
 
-export interface ConceptBlocksViewport {
+interface ConceptBlocksViewport {
   x: number;
   y: number;
 }
@@ -103,7 +105,7 @@ export interface ConceptBlocksSave {
   defaultsVersion: number;
 }
 
-export interface ConceptBlocksSaveInput {
+interface ConceptBlocksSaveInput {
   blocks: BlockItem[];
   connections: BlockConnection[];
   pan: ConceptBlocksViewport;
@@ -306,7 +308,7 @@ export interface FacetIdentity {
   identity: string;
 }
 
-export interface GovernanceSnapshot {
+interface GovernanceSnapshot {
   /** 成员块 id → 各领域下的身份列表（按连线出现顺序，可含多个领域）。 */
   byBlock: Map<string, FacetIdentity[]>;
   /** 无主成员块 id（非管辖者且没有任何管辖边）——分面覆盖的缺口清单。 */
@@ -420,7 +422,7 @@ export function wireClassOf(label: string): WireClass {
 
 // ── 紧凑布局：按管辖面聚类，带状双栏密排（只动坐标，不动关系）─────────
 
-export interface PointXY { x: number; y: number }
+interface PointXY { x: number; y: number }
 
 const COMPACT_ROW_W = 760;
 const COMPACT_GAP_X = 8;
@@ -429,10 +431,9 @@ const COMPACT_BAND_GAP = 8;
 const COMPACT_MARGIN = 8;
 const COMPACT_COL_GAP = 20;
 const COMPACT_SHELF_W = 1560;
-const COMPACT_BLOCK_H = 30;
 
 /** 带内 DFS 序：从管辖者出发沿带内连线前序遍历，子树成员相邻落位。 */
-export function bandDfsOrder(
+function bandDfsOrder(
   governor: BlockItem,
   members: readonly BlockItem[],
   connections: readonly BlockConnection[],
@@ -471,7 +472,7 @@ export function bandDfsOrder(
 }
 
 /** 块的 DOM 足迹估算：标签宽 + 管辖徽标宽 + 容器嵌套腔高。与渲染口径一致（宁宽勿窄）。 */
-export function blockDomFootprint(
+function blockDomFootprint(
   block: BlockItem,
   facetIdentities: readonly string[],
   nestedCount: number,
@@ -707,7 +708,7 @@ function blockIds2(blocks: readonly BlockItem[]): Set<string> {
 
 // ── 面带背板：由成员真实位置围出的分组底板（替代手写分区漆）─────────
 
-export interface BandRect {
+interface BandRect {
   facetId: string;
   label: string;
   color: string;

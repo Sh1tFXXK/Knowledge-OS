@@ -26,7 +26,7 @@ export interface GraphLensRelation {
   active: boolean;
 }
 
-export interface GraphLensFrame {
+interface GraphLensFrame {
   nodes: readonly GraphLensNode[];
   relations: readonly GraphLensRelation[];
   activeStepId: ProcessStepId | null;
@@ -42,7 +42,7 @@ export interface TimelineLensItem {
   tone: VisualTone;
 }
 
-export interface TimelineLens {
+interface TimelineLens {
   items: readonly TimelineLensItem[];
 }
 
@@ -79,7 +79,7 @@ export interface SceneLensFrame {
   pulse: SceneLensPulse | null;
 }
 
-export interface SceneLensOptions {
+interface SceneLensOptions {
   origin?: EntityId;
   traversalKinds?: ReadonlySet<RelationKind>;
 }

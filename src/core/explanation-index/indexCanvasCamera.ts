@@ -32,7 +32,7 @@ export interface CanvasOverviewLabel {
   priority: number;
 }
 
-export interface PositionedCanvasOverviewLabel {
+interface PositionedCanvasOverviewLabel {
   id: string;
   entityId: string;
   label: string;

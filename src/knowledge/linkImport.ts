@@ -1,10 +1,10 @@
-export interface LinkImportRequest {
+interface LinkImportRequest {
   url: string;
   parentTreeNodeId: string;
   translate: boolean;
 }
 
-export interface LinkImportResult {
+interface LinkImportResult {
   ok: true;
   nodeId: string;
   treeNodeId: string;
@@ -59,7 +59,7 @@ export function isGoDocUrl(value: string): boolean {
  * 导入任务的进度快照。`stage` 由服务端各导入器上报
  * （read / fetch / parse / translate / build / write / index / done / failed）。
  */
-export interface LinkImportJobProgress {
+interface LinkImportJobProgress {
   stage: string;
   message: string;
   /** 仅 `translate` 阶段有：已译条数与总条数 */
@@ -67,7 +67,7 @@ export interface LinkImportJobProgress {
   total: number | null;
 }
 
-export type LinkImportJobStatus = 'queued' | 'running' | 'succeeded' | 'failed';
+type LinkImportJobStatus = 'queued' | 'running' | 'succeeded' | 'failed';
 
 /**
  * 一次后台导入任务。**导入不在 POST 请求里跑完**：

@@ -1,4 +1,3 @@
-import type { NodeIndexEntry } from '../types';
 import { useMemo, useState } from 'react';
 import { collectTreeReferencesByNodeRef } from '../knowledge/treeUtils';
 import {

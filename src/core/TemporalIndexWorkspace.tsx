@@ -1,5 +1,5 @@
 import type { NodeIndexEntry } from '../types';
-import { cardOf, cardOrEmpty } from '../knowledge/poolIntegrity';
+import { cardOrEmpty } from '../knowledge/poolIntegrity';
 import { Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -40,7 +40,6 @@ import {
   ExplanationSelectionKind,
   TypeRelationKind,
   type ExplanationIndexSelection,
-  type ExplanationSelection,
   type KnowledgeEdge,
   type KnowledgeNode,
   type TreeNode,
@@ -1166,9 +1165,6 @@ export default function TemporalIndexWorkspace() {
           excludedKnowledgeNodeIds={indexEvolution.excludedNodeIds}
           nodePool={nodePool}
           knowledgeGroups={diagramGroupByKnowledgeId}
-          activeSelection={
-            activeSelection?.kind === ExplanationSelectionKind.Path ? null : currentSelection
-          }
           editable={!timelineReadOnly}
           deletable={true}
           isEditing={isEditing}

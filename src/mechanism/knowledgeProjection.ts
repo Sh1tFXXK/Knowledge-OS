@@ -8,7 +8,6 @@ import {
   KnowledgeRelationKind,
   type ExplanationTab,
   type KnowledgeEdge,
-  type KnowledgeNode,
   type MechanismSpec,
   type TreeNode,
 } from '../types.ts';
@@ -58,7 +57,7 @@ const PROJECTED_RELATION_KINDS: Record<
   [KnowledgeRelationKind.Constraint]: RelationKind.Locks,
 };
 
-export interface KnowledgeMechanismProjection {
+interface KnowledgeMechanismProjection {
   focusNodeId: string;
   mechanismNodeId: string;
   label: string;
@@ -69,14 +68,14 @@ export interface KnowledgeMechanismProjection {
   validation: MechanismValidationResult;
 }
 
-export interface KnowledgeMechanismInput {
+interface KnowledgeMechanismInput {
   focusNodeId: string | null;
   nodePool: Readonly<Record<string, NodeIndexEntry>>;
   knowledgeEdges: readonly KnowledgeEdge[];
   treeData: TreeNode;
 }
 
-export interface KnowledgeMechanismInspection {
+interface KnowledgeMechanismInspection {
   mechanismNodeId: string | null;
   validation: MechanismValidationResult | null;
 }

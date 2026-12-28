@@ -8,12 +8,12 @@ export const TypeRelationOrigin = {
 } as const;
 export type TypeRelationOrigin = typeof TypeRelationOrigin[keyof typeof TypeRelationOrigin];
 
-export interface DirectTypeRelation {
+interface DirectTypeRelation {
   edge: KnowledgeEdge;
   kind: TypeRelationKind;
 }
 
-export interface TypeRelationProjection {
+interface TypeRelationProjection {
   targetId: string;
   kind: TypeRelationKind;
   origin: TypeRelationOrigin;

@@ -17,8 +17,6 @@ import type { NodeIndexEntry } from '../types';
  * 不能套用，否则会返回过期结果。
  */
 
-const SEP_ITEM = '\u0003';
-
 function mix(hash: number, text: string): number {
   let h = hash;
   for (let i = 0; i < text.length; i += 1) {
@@ -62,26 +60,12 @@ function cachedSignature(
 }
 
 let metaSignatureCache: { pool: Record<string, NodeIndexEntry>; value: string } | null = null;
-let tagsSignatureCache: { pool: Record<string, NodeIndexEntry>; value: string } | null = null;
-
 /** id + label 签名。适用于只按 label 出词条 / 出列表的派生。 */
 export function nodeMetaSignature(nodePool: Record<string, NodeIndexEntry>): string {
   const cached = cachedSignature(metaSignatureCache, nodePool, (entry) => entry.label ?? '');
   metaSignatureCache = cached.slot;
   return cached.value;
 }
-
-/** id + tags 签名。适用于按标签筛选的派生（如 `resolveSectionAtoms` 的 tagQuery 展开）。 */
-export function nodeTagsSignature(nodePool: Record<string, NodeIndexEntry>): string {
-  const cached = cachedSignature(
-    tagsSignatureCache,
-    nodePool,
-    (entry) => (entry.tags ? [...entry.tags].sort().join(SEP_ITEM) : ''),
-  );
-  tagsSignatureCache = cached.slot;
-  return cached.value;
-}
-
 let sortedByLabelCache: { signature: string; value: NodeIndexEntry[] } | null = null;
 
 /** 全池按 label（zh-CN）排序的稳定视图；池引用变化但 id / label 不变时返回同一数组。 */

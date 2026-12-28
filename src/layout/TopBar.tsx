@@ -6,7 +6,6 @@ import LinkImportDialog from '../components/LinkImportDialog';
 import DocumentImportDialog from '../components/DocumentImportDialog';
 
 const VIEWS = [
-  { icon: '🌐', label: '视图', labelEn: 'Universe View', id: 'universe' },
   { icon: 'IX', label: '时态索引', labelEn: 'Temporal Index', id: 'index' },
   { icon: 'M', label: '机制', labelEn: 'Mechanism Lens', id: 'mechanism' },
   { icon: '✨', label: '星系', labelEn: 'Force Galaxy', id: 'galaxy' },

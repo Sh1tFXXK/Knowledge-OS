@@ -7,6 +7,7 @@ import type { BlockConnection, BlockItem } from '../knowledge/conceptBlocks';
 export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   {
     "id": "cat_keywords",
+    "level": 4,
     "nodeId": "k_py_n003",
     "label": "关键字",
     "desc": "Python 语法骨架与保留字 (35+)",
@@ -458,6 +459,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_builtin_types",
+    "level": 4,
     "nodeId": "k_py_ch_builtin_types",
     "label": "数据类型",
     "desc": "Python 内置核心数据结构与单例类型 (17)",
@@ -656,6 +658,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_data_model",
+    "level": 4,
     "nodeId": "k_py_ch_data_model",
     "label": "数据模型",
     "desc": "类、对象实例、属性与方法契约体系",
@@ -1086,6 +1089,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_functions_scope",
+    "level": 4,
     "nodeId": "k_py_ch_functions",
     "label": "函数",
     "desc": "函数抽象、形参规格、返回值与作用域闭包",
@@ -1267,6 +1271,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_tokens",
+    "level": 5,
     "nodeId": "k_py_ch_token",
     "label": "Token",
     "desc": "词法记号 <Token类型, 属性值>：算术、比较、位运算、赋值、字面量与定界符号",
@@ -1707,6 +1712,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_lexical_analysis",
+    "level": 4,
     "label": "词法分析",
     "desc": "将源程序字符流切分为 Token 序列的编译前端阶段",
     "kind": "token",
@@ -1946,6 +1952,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_plt",
+    "level": 2,
     "label": "编程语言理论 (PLT)",
     "desc": "研究词法文法、语法树、作用域绑定与求值语义的通用理论",
     "kind": "keyword",
@@ -1956,6 +1963,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_type_theory",
+    "level": 0,
     "label": "类型理论",
     "desc": "通过静态/动态类型检查、子类型与多态约束数据行为",
     "kind": "type",
@@ -1966,6 +1974,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_data_structures",
+    "level": 0,
     "label": "数据结构",
     "desc": "序列、哈希映射、集合等基础数据组织与操作复杂度",
     "kind": "structure",
@@ -1976,6 +1985,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_protocol",
+    "level": 3,
     "nodeId": "k_py_a04_2",
     "label": "协议抽象",
     "desc": "以魔术方法契约与接口约定（迭代、序列、上下文管理等）驱动多态行为",
@@ -1988,6 +1998,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_fp",
+    "level": 3,
     "nodeId": "k_py_a05",
     "label": "函数式编程",
     "desc": "一等函数、高阶组合、不可变性与惰性求值范式",
@@ -1999,6 +2010,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_memory",
+    "level": 0,
     "label": "内存管理",
     "desc": "对象内存布局、引用计数、垃圾回收与资源清理",
     "kind": "structure",
@@ -2009,6 +2021,7 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "domain_compiler",
+    "level": 2,
     "label": "编译原理",
     "desc": "从词法分析、AST 解析、符号表到字节码生成的编译管线",
     "kind": "token",
@@ -2019,8 +2032,9 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_modules",
+    "level": 4,
     "nodeId": "k_py_ch_modules",
-    "label": "模块系统",
+    "label": "Python 模块系统",
     "desc": "import 语法、模块与包对象、导入机制、模块工具链",
     "kind": "structure",
     "color": "#f97316",
@@ -2228,9 +2242,10 @@ export const PYTHON_CORE_ONTOLOGY_BLOCKS: BlockItem[] = [
   },
   {
     "id": "cat_exceptions",
+    "level": 3,
     "nodeId": "k_exception_system",
-    "label": "异常体系",
-    "desc": "异常类继承树、抛出与捕获机制、异常组与实现",
+    "label": "异常处理",
+    "desc": "跨语言的异常、错误、抛出、捕获、清理与传播机制",
     "kind": "structure",
     "color": "#ef4444",
     "x": 101,

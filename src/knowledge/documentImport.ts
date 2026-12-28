@@ -60,7 +60,7 @@ export interface DocumentImportCapabilities {
   };
 }
 
-export interface DocumentImportRequest {
+interface DocumentImportRequest {
   file: File;
   parentTreeNodeId: string;
   translate: boolean;
@@ -90,7 +90,7 @@ export interface DocumentImportResult {
   markdownPath: string;
 }
 
-export interface JavaSourceImportRequest {
+interface JavaSourceImportRequest {
   source: string;
   parentTreeNodeId: string;
   translate: boolean;

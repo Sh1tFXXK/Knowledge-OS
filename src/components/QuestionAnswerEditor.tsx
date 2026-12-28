@@ -9,7 +9,7 @@ import {
   resolveAnswerStepPlacement,
 } from '../knowledge/answerComposer';
 import { resolveSectionAtoms } from '../knowledge/projection';
-import type { KnowledgeNode, Question, QuestionAnswerStep } from '../types';
+import type { Question, QuestionAnswerStep } from '../types';
 
 interface Props {
   question: Question;

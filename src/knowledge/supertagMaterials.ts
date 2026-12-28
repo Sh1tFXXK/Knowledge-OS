@@ -3,9 +3,7 @@ import {
   type ExplanationIndexSelection,
   ExplanationPage,
   ExplanationTab,
-  KnowledgeNode,
   NodeIndexEntry,
-  type NodeExplanation,
 } from '../types';
 import { normalizeSupertag, supertagKey } from './supertags';
 import { cardOrEmpty } from './poolIntegrity';
@@ -28,7 +26,7 @@ export interface SupertagMaterial {
   selection: ExplanationIndexSelection;
 }
 
-export interface SupertagMaterialGroup {
+interface SupertagMaterialGroup {
   tag: string;
   materials: SupertagMaterial[];
   nodeCount: number;

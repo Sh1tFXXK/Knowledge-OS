@@ -2,12 +2,6 @@ import { useMemo, type ReactElement } from 'react';
 import type { KnowledgeEdge } from '../../types';
 import type { UnifiedIndexGraphNode } from './indexGraphLayout';
 
-export interface NestedRelationEdge {
-  source: string;
-  target: string;
-  type: string;
-}
-
 interface Props {
   rootLabel: string;
   nodes: readonly UnifiedIndexGraphNode[];

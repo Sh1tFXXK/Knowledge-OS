@@ -12,7 +12,7 @@
 import type { BlockItem } from './conceptBlocks';
 import { CURATED_BLOCK_NODE_ALIASES } from './pythonLibraryProjection';
 
-export interface BlockNodeIndex {
+interface BlockNodeIndex {
   /** nodeId → 首个挂载它的星系块 id（块顺序即优先级） */
   blockIdByNodeId: Map<string, string>;
   /** blockId → nodeId（含手工块别名） */

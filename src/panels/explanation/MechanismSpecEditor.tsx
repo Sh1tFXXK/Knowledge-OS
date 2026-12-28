@@ -6,7 +6,6 @@ import {
 import type {
   NodeIndexEntry,
   KnowledgeEdge,
-  KnowledgeNode,
   MechanismSpec,
   TreeNode,
 } from '../../types';

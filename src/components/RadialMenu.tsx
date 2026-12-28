@@ -5,7 +5,7 @@ import { isEditableElement } from '../hooks/useHotkeys';
 import { ChevronLeft, Lock } from 'lucide-react';
 import '../styles/radial-menu.css';
 
-export interface RadialMenuProps {
+interface RadialMenuProps {
   isOpen: boolean;
   isPinned: boolean;
   position: { x: number; y: number };

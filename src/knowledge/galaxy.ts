@@ -8,7 +8,11 @@ import { resolveBlockNodeId } from './viewIndex';
 export interface GalaxyFacet {
   id: string;
   label: string;
+  /** 目录树用来定位该领域的节点池 id（与 tree-data 的 nodeRef 对齐）。 */
+  nodeId?: string;
   color: string;
+  /** 数据显式层级：来自 concept-blocks 的 level 字段，0 为顶层领域。 */
+  level?: number;
   members: string[];
 }
 
@@ -124,7 +128,9 @@ export function buildGalaxyGraph(
   const facets: GalaxyFacet[] = governors.map((g) => ({
     id: g.id,
     label: g.label,
+    nodeId: resolveBlockNodeId(g) ?? undefined,
     color: g.color,
+    level: g.level,
     members: blocks
       .filter((b) => b.id !== g.id && facetOf.get(b.id)?.includes(g.id))
       .map((b) => b.id),

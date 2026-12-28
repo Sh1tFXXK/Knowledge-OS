@@ -6,7 +6,7 @@ import {
   findTreeNodeById,
 } from './treeUtils';
 
-export interface GalaxyTreeImportFacet {
+interface GalaxyTreeImportFacet {
   id: string;
   label: string;
 }
@@ -18,7 +18,7 @@ export interface GalaxyTreeImportItem {
   facets: readonly GalaxyTreeImportFacet[];
 }
 
-export interface GalaxyTreeImportPlan {
+interface GalaxyTreeImportPlan {
   tree: TreeNode;
   /** 新挂载的概念节点（按 nodeId 去重）；同一概念可能产生多条目录引用。 */
   importedNodeIds: string[];

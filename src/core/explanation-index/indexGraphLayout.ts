@@ -1,10 +1,7 @@
 import type { NodeIndexEntry } from '../../types';
 import { explicitPagesForTab, type ExplanationIndexNode } from '../../knowledge/explanationIndex.ts';
 import { findPage, findTab } from '../../knowledge/explanationTree.ts';
-import {
-  collectDirectContainmentRelations,
-  CONTAINMENT_EDGE_TYPE,
-} from '../../knowledge/containment.ts';
+import { CONTAINMENT_EDGE_TYPE } from '../../knowledge/containment.ts';
 import type { TypeRelationGraph } from '../../knowledge/typeRelations.ts';
 import {
   PACKAGE_AXIS_HORIZONTAL_GROUP,
@@ -16,7 +13,6 @@ import {
   type ExplanationSelectionKind,
   type ExplanationIndexSelection,
   type KnowledgeEdge,
-  type KnowledgeNode,
   type NodeExplanation,
 } from '../../types.ts';
 
@@ -65,19 +61,19 @@ interface UnifiedIndexMember {
 }
 
 /** 双轴形态里节点扮演的角色：横轴成员（子包）/ 纵轴成员（API 组成）、或本身是原点 */
-export const UnifiedIndexAxisBand = {
+const UnifiedIndexAxisBand = {
   Horizontal: 'horizontal',
   Vertical: 'vertical',
   Origin: 'origin',
 } as const;
 
-export type UnifiedIndexAxisBand = typeof UnifiedIndexAxisBand[keyof typeof UnifiedIndexAxisBand];
+type UnifiedIndexAxisBand = typeof UnifiedIndexAxisBand[keyof typeof UnifiedIndexAxisBand];
 
 /**
  * 坐标轴引导线的几何（画布绝对坐标）。仅在「包节点双轴形态」下产出：
  * 横轴从包本体右边缘向右延伸，纵轴从包本体下边缘向下延伸。
  */
-export interface UnifiedIndexAxisGuide {
+interface UnifiedIndexAxisGuide {
   id: string;
   nodeId: string;
   orientation: 'horizontal' | 'vertical';
@@ -131,7 +127,7 @@ interface UnifiedIndexContainmentFrame {
   depth: number;
 }
 
-export interface UnifiedIndexGraphLayout {
+interface UnifiedIndexGraphLayout {
   nodes: readonly UnifiedIndexGraphNode[];
   edges: readonly UnifiedIndexGraphEdge[];
   containmentFrames: readonly UnifiedIndexContainmentFrame[];
@@ -206,25 +202,13 @@ const CONTAINED_SUBTREE_MAX_DEPTH = 2;
  */
 const CONTAINED_SUBTREE_SMALL_MAX_DEPTH = 6;
 const CONTAINED_SUBTREE_SMALL_LIMIT = 160;
-const NODE_GAP = 56;
-const LEVEL_GAP = 76;
-const OUTER_PADDING = 40;
 /** 头部左侧折叠按钮预留 + 右侧操作按钮预留 */
 const HEADER_HORIZONTAL_PADDING = 42 + 116;
 /** 层内单条视觉行的最大内容宽度，超过则把该层均衡拆成多行 */
-const MAX_ROW_WIDTH = 1480;
-/** 同一层内相邻视觉行之间的垂直间距（小于层间距 LEVEL_GAP） */
-const SUB_ROW_GAP = 44;
 const MIN_CANVAS_WIDTH = 660;
 const MIN_CANVAS_HEIGHT = 460;
 const DEPENDENCY_EDGE_TYPES = new Set(['uses', 'depends-on', 'needs-for']);
 const ASSOCIATION_EDGE_TYPES = new Set(['enables', 'leads-to', 'compares', 'relates-to']);
-const MATRIX_PAD_X = 28;
-const MATRIX_PAD_TOP = 18;
-const MATRIX_PAD_BOTTOM = 26;
-const MATRIX_CHILD_GAP = 28;
-const MIN_MATRIX_INNER_WIDTH = 280;
-const MAX_MATRIX_INNER_WIDTH = MAX_ROW_WIDTH;
 const MOSAIC_CANVAS_WIDTH = 1480;
 const MOSAIC_MIN_HEIGHT = 840;
 const MOSAIC_AREA_EXPANSION = 1.35;
@@ -260,17 +244,6 @@ interface Rect {
   top: number;
   width: number;
   height: number;
-}
-
-interface ContainmentPlacement {
-  frame: Rect;
-  placements: Map<string, Rect>;
-}
-
-interface PackedContainmentChild {
-  child: ContainmentPlacement;
-  left: number;
-  top: number;
 }
 
 interface MosaicTreeNode {
@@ -629,84 +602,6 @@ function layoutMosaicTree(
     layoutMosaicTree(child, itemRect, context, depth + 1);
   });
 }
-
-function containmentTargetInnerWidth(children: readonly ContainmentPlacement[]): number {
-  if (children.length === 0) return MIN_MATRIX_INNER_WIDTH;
-
-  const widths = children.map((child) => child.frame.width).sort((left, right) => left - right);
-  const medianWidth = widths[Math.floor(widths.length / 2)] ?? MIN_CLASS_WIDTH;
-  const widestWidth = widths[widths.length - 1] ?? MIN_CLASS_WIDTH;
-  const desiredColumns = Math.max(1, Math.ceil(Math.sqrt(children.length)));
-  const desiredWidth = desiredColumns * medianWidth
-    + MATRIX_CHILD_GAP * Math.max(0, desiredColumns - 1);
-  const heterogeneousWidth = widestWidth + medianWidth + MATRIX_CHILD_GAP;
-  const cappedWidth = Math.min(
-    MAX_MATRIX_INNER_WIDTH,
-    Math.max(MIN_MATRIX_INNER_WIDTH, desiredWidth, heterogeneousWidth),
-  );
-  return Math.max(widestWidth, cappedWidth);
-}
-
-function containmentRectsOverlap(
-  left: PackedContainmentChild,
-  right: PackedContainmentChild,
-): boolean {
-  return !(
-    left.left + left.child.frame.width + MATRIX_CHILD_GAP <= right.left
-    || right.left + right.child.frame.width + MATRIX_CHILD_GAP <= left.left
-    || left.top + left.child.frame.height + MATRIX_CHILD_GAP <= right.top
-    || right.top + right.child.frame.height + MATRIX_CHILD_GAP <= left.top
-  );
-}
-
-/**
- * Bottom-left rectangle packing for containment subtrees. Unlike shelf rows,
- * this lets later small boxes occupy the space below a short sibling while a
- * taller subtree continues beside them.
- */
-function packContainmentChildren(
-  children: readonly ContainmentPlacement[],
-  targetWidth: number,
-  occupied: readonly PackedContainmentChild[] = [],
-): PackedContainmentChild[] {
-  const packed: PackedContainmentChild[] = [...occupied];
-  const reservedCount = packed.length;
-
-  for (const child of children) {
-    const candidateLefts = new Set<number>([0]);
-    const candidateTops = new Set<number>([0]);
-    for (const placed of packed) {
-      candidateLefts.add(placed.left);
-      candidateLefts.add(placed.left + placed.child.frame.width + MATRIX_CHILD_GAP);
-      candidateTops.add(placed.top);
-      candidateTops.add(placed.top + placed.child.frame.height + MATRIX_CHILD_GAP);
-    }
-
-    const candidates = [...candidateTops]
-      .flatMap((top) => [...candidateLefts].map((left) => ({ left, top })))
-      .filter(({ left }) => left + child.frame.width <= targetWidth + 0.5)
-      .sort((left, right) => left.top - right.top || left.left - right.left);
-
-    const position = candidates.find(({ left, top }) => {
-      const candidate = { child, left, top };
-      return packed.every((placed) => !containmentRectsOverlap(candidate, placed));
-    }) ?? {
-      left: 0,
-      top: packed.reduce(
-        (bottom, placed) => Math.max(
-          bottom,
-          placed.top + placed.child.frame.height + MATRIX_CHILD_GAP,
-        ),
-        0,
-      ),
-    };
-
-    packed.push({ child, ...position });
-  }
-
-  return packed.slice(reservedCount);
-}
-
 function estimatedTextWidth(text: string): number {
   let width = 0;
   for (const character of Array.from(text.trim())) {
@@ -733,7 +628,7 @@ function tagsForSelection(
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return [];
   if (selection.pageId === null) return tab.tags ?? [];
-  return findPage(explicitPagesForTab(explanation, tab), selection.pageId)?.tags ?? [];
+  return findPage(explicitPagesForTab(tab), selection.pageId)?.tags ?? [];
 }
 
 function collectIndexMembers(
@@ -866,89 +761,7 @@ function containmentChildrenByGraphId(
     children.set(sourceId, list);
   }
   return children;
-}
-
-function layoutContainmentNode(
-  graphId: string,
-  sizedById: Map<string, SizedKnowledgeDraft>,
-  childrenByGraphId: Map<string, string[]>,
-  visited = new Set<string>(),
-): ContainmentPlacement {
-  const draft = sizedById.get(graphId);
-  const placements = new Map<string, Rect>();
-  if (!draft || visited.has(graphId)) {
-    return { frame: { left: 0, top: 0, width: 0, height: 0 }, placements };
-  }
-
-  const childIds = childrenByGraphId.get(graphId) ?? [];
-  if (childIds.length === 0) {
-    const frame = {
-      left: 0,
-      top: 0,
-      width: draft.size.width,
-      height: draft.size.height,
-    };
-    placements.set(graphId, frame);
-    return { frame, placements };
-  }
-
-  const nextVisited = new Set(visited);
-  nextVisited.add(graphId);
-  const innerLeft = MATRIX_PAD_X;
-  const children = childIds.map(
-    (childId) => layoutContainmentNode(childId, sizedById, childrenByGraphId, nextVisited),
-  );
-  const targetInnerWidth = containmentTargetInnerWidth(children);
-  const frameWidth = Math.max(
-    draft.size.width + MATRIX_PAD_X * 2,
-    targetInnerWidth + MATRIX_PAD_X * 2,
-  );
-  const nodeLeft = MATRIX_PAD_X;
-  const nodeTop = MATRIX_PAD_TOP;
-  placements.set(graphId, {
-    left: nodeLeft,
-    top: nodeTop,
-    width: draft.size.width,
-    height: draft.size.height,
-  });
-  const reservedParent: PackedContainmentChild = {
-    child: {
-      frame: { left: 0, top: 0, width: draft.size.width, height: draft.size.height },
-      placements: new Map(),
-    },
-    left: 0,
-    top: 0,
-  };
-  const packedChildren = packContainmentChildren(children, targetInnerWidth, [reservedParent]);
-  let contentRight = innerLeft;
-  let contentBottom = nodeTop + draft.size.height;
-
-  for (const { child, left, top } of packedChildren) {
-    const childLeft = innerLeft + left;
-    const childTop = nodeTop + top;
-    for (const [id, rect] of child.placements) {
-      placements.set(id, {
-        left: rect.left + childLeft,
-        top: rect.top + childTop,
-        width: rect.width,
-        height: rect.height,
-      });
-    }
-    contentRight = Math.max(contentRight, childLeft + child.frame.width);
-    contentBottom = Math.max(contentBottom, childTop + child.frame.height);
-  }
-
-  const width = Math.max(frameWidth, contentRight + MATRIX_PAD_X);
-  const frame = {
-    left: 0,
-    top: 0,
-    width,
-    height: contentBottom + MATRIX_PAD_BOTTOM,
-  };
-  return { frame, placements };
-}
-
-function typeRelationKindFor(edge: KnowledgeEdge): TypeRelationKind | null {
+}function typeRelationKindFor(edge: KnowledgeEdge): TypeRelationKind | null {
   switch (edge.type) {
     case TypeRelationKind.Implements:
       return TypeRelationKind.Implements;
@@ -1069,116 +882,7 @@ function sizeDraft(
     collapsed,
     size: { width, height: HEADER_HEIGHT + memberHeight },
   };
-}
-
-/**
- * IDEA 类图风格：基于连接关系对每层节点做 barycenter 启发式排序，
- * 迭代双向 sweep 以减少跨层边的交叉数量。
- * 保留 owner 优先、logicalReference 靠后的分组约束。
- */
-function minimizeLayerCrossings(
-  layers: Map<number, SizedKnowledgeDraft[]>,
-  edges: readonly UnifiedIndexGraphEdge[],
-): void {
-  const adjacency = new Map<string, Set<string>>();
-  for (const edge of edges) {
-    let sourceSet = adjacency.get(edge.sourceId);
-    if (!sourceSet) {
-      sourceSet = new Set();
-      adjacency.set(edge.sourceId, sourceSet);
-    }
-    sourceSet.add(edge.targetId);
-    let targetSet = adjacency.get(edge.targetId);
-    if (!targetSet) {
-      targetSet = new Set();
-      adjacency.set(edge.targetId, targetSet);
-    }
-    targetSet.add(edge.sourceId);
-  }
-
-  const groupRank = (draft: SizedKnowledgeDraft): number => {
-    if (draft.owner) return 0;
-    if (draft.logicalReference) return 2;
-    return 1;
-  };
-
-  const indexOfLayer = (layer: readonly SizedKnowledgeDraft[]) => (
-    new Map(layer.map((draft, index) => [draft.id, index]))
-  );
-
-  const sortByBarycenter = (
-    layer: SizedKnowledgeDraft[],
-    refIndex: Map<string, number>,
-  ) => {
-    const barycenter = new Map<string, number>();
-    layer.forEach((draft, index) => {
-      const neighbors = adjacency.get(draft.id);
-      if (!neighbors) {
-        barycenter.set(draft.id, index);
-        return;
-      }
-      let sum = 0;
-      let count = 0;
-      for (const neighborId of neighbors) {
-        const position = refIndex.get(neighborId);
-        if (position === undefined) continue;
-        sum += position;
-        count += 1;
-      }
-      barycenter.set(draft.id, count > 0 ? sum / count : index);
-    });
-    layer.sort((left, right) => {
-      const groupDiff = groupRank(left) - groupRank(right);
-      if (groupDiff !== 0) return groupDiff;
-      const baryDiff = (barycenter.get(left.id) ?? 0) - (barycenter.get(right.id) ?? 0);
-      if (baryDiff !== 0) return baryDiff;
-      return left.label.localeCompare(right.label, 'zh-CN');
-    });
-  };
-
-  const sortedDepths = [...layers.keys()].sort((left, right) => right - left);
-  for (let iteration = 0; iteration < 6; iteration += 1) {
-    for (let k = 1; k < sortedDepths.length; k += 1) {
-      const refLayer = layers.get(sortedDepths[k - 1]);
-      const layer = layers.get(sortedDepths[k]);
-      if (!refLayer || !layer) continue;
-      sortByBarycenter(layer, indexOfLayer(refLayer));
-    }
-    for (let k = sortedDepths.length - 2; k >= 0; k -= 1) {
-      const refLayer = layers.get(sortedDepths[k + 1]);
-      const layer = layers.get(sortedDepths[k]);
-      if (!refLayer || !layer) continue;
-      sortByBarycenter(layer, indexOfLayer(refLayer));
-    }
-  }
-}
-
-/**
- * 把一层的节点按当前顺序（barycenter 排序后）均衡拆成多条视觉行：
- * - 总宽不超过 MAX_ROW_WIDTH 时保持单行；
- * - 超宽时行数 = ceil(总宽 / MAX_ROW_WIDTH)，节点数按行数均匀分配
- *   （余数分摊到前几行），避免贪心塞满导致最后一行过窄、视觉失衡。
- */
-function splitLayerIntoRows(layer: readonly SizedKnowledgeDraft[]): SizedKnowledgeDraft[][] {
-  if (layer.length <= 1) return [layer as SizedKnowledgeDraft[]];
-  const totalWidth = layer.reduce((width, node) => width + node.size.width, 0)
-    + NODE_GAP * Math.max(0, layer.length - 1);
-  if (totalWidth <= MAX_ROW_WIDTH) return [layer as SizedKnowledgeDraft[]];
-  const rowCount = Math.min(layer.length, Math.ceil(totalWidth / MAX_ROW_WIDTH));
-  const baseSize = Math.floor(layer.length / rowCount);
-  let remainder = layer.length % rowCount;
-  const rows: SizedKnowledgeDraft[][] = [];
-  let cursor = 0;
-  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
-    const size = baseSize + (remainder > 0 ? 1 : 0);
-    remainder = Math.max(0, remainder - 1);
-    rows.push(layer.slice(cursor, cursor + size));
-    cursor += size;
-  }
-  return rows.filter((row) => row.length > 0);
-}
-
-export function buildUnifiedIndexGraph({
+}export function buildUnifiedIndexGraph({
   ownerId,
   ownerLabel,
   index,

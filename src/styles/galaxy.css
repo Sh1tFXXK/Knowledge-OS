@@ -42,23 +42,6 @@
   color: #38bdf8;
 }
 
-.galaxy-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 4px;
-}
-
-.galaxy-stat-pill {
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: #94a3b8;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-}
-
 .galaxy-stat-pill.is-amber {
   color: #fbbf24;
   background: rgba(245, 158, 11, 0.1);
@@ -71,31 +54,6 @@
   border-color: rgba(56, 189, 248, 0.3);
 }
 
-.galaxy-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: 8px;
-  padding-left: 10px;
-  border-left: 1px solid rgba(148, 163, 184, 0.16);
-}
-
-.galaxy-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #94a3b8;
-  font-size: 10.5px;
-  white-space: nowrap;
-}
-
-.galaxy-legend-line {
-  width: 17px;
-  height: 0;
-  border-top: 2px solid #7dd3fc;
-  flex-shrink: 0;
-}
-
 .galaxy-legend-line.is-bridge {
   border-top: 2px dashed #fbbf24;
 }
@@ -103,12 +61,6 @@
 .galaxy-legend-line.is-relation {
   border-top-width: 1px;
   opacity: 0.55;
-}
-
-.galaxy-legend-hint {
-  color: #64748b;
-  font-size: 10px;
-  white-space: nowrap;
 }
 
 .galaxy-actions {
@@ -229,67 +181,11 @@
 }
 
 /* 滚动画板与 3D 透视舞台 */
-.galaxy-board-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 12px 14px 20px;
-  perspective: 1400px;
-  perspective-origin: 50% 35%;
-}
 
 /* 3D 子层的 translateZ 会扩大滚动区，在滚动容器内单独裁掉这部分视觉投影。 */
-.galaxy-board-clip {
-  overflow: hidden;
-  border-radius: 14px;
-}
-
-.galaxy-board-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.galaxy-board-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 999px;
-}
-
-.galaxy-board {
-  position: relative;
-  min-height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.24s ease-out;
-  background-image:
-    radial-gradient(ellipse at 18% 10%, rgba(56, 189, 248, 0.11) 0%, transparent 42%),
-    radial-gradient(ellipse at 82% 78%, rgba(245, 158, 11, 0.08) 0%, transparent 44%),
-    linear-gradient(118deg, transparent 10%, rgba(56, 189, 248, 0.035) 38%, transparent 54%, rgba(245, 158, 11, 0.03) 68%, transparent 90%),
-    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-  border-radius: 14px;
-}
 
 .galaxy-board.is-3d {
   transform: rotateX(var(--tilt-rx, 7deg)) rotateY(var(--tilt-ry, 0deg));
-}
-
-.galaxy-bridge-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.galaxy-edge-line,
-.galaxy-edge-halo,
-.galaxy-edge-anchor {
-  pointer-events: none;
-}
-
-.galaxy-edge-line {
-  stroke-linecap: round;
 }
 
 .galaxy-edge.is-active.is-node .galaxy-edge-line {
@@ -335,32 +231,10 @@
   stroke-opacity: 0.16;
 }
 
-.galaxy-edge-anchor {
-  transition: opacity 0.18s ease, r 0.18s ease;
-}
-
 @keyframes galaxy-edge-flow {
   to {
     stroke-dashoffset: -10;
   }
-}
-
-.galaxy-clusters {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
-  gap: 12px;
-  align-items: stretch;
-  transform-style: preserve-3d;
-}
-
-.galaxy-cluster-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  transform-style: preserve-3d;
 }
 
 .galaxy-cluster-col.is-hero {
@@ -400,16 +274,9 @@
 }
 
 @media (max-width: 980px) {
-  .galaxy-clusters {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .galaxy-search-input {
     width: 104px;
-  }
-
-  .galaxy-legend {
-    display: none;
   }
 
   /* 窄屏头部只留三项核心指标，避免标题与右侧动作重叠 */
@@ -418,38 +285,8 @@
   }
 }
 
-.galaxy-cluster-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  break-inside: avoid;
-  margin-bottom: 10px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(14, 22, 42, 0.08) 0%, rgba(8, 13, 26, 0.14) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 26px rgba(2, 6, 18, 0.65);
-  transform-style: preserve-3d;
-}
-
 /* 领域分居桥两侧，桥节点沿中线按所连领域的高度落位 */
-.galaxy-cluster-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.38fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 16px;
-}
 
-.galaxy-domain-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-
-.galaxy-domain-stack .galaxy-domain-card,
 .galaxy-domain-stack .galaxy-domain-card.is-large {
   flex: 0 0 auto;
   width: 100%;
@@ -459,14 +296,6 @@
   width: auto;
   align-self: flex-start;
   min-width: 0;
-}
-
-.galaxy-cluster-bridges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  transform-style: preserve-3d;
 }
 
 .galaxy-cluster-bridges.is-rail {
@@ -485,16 +314,6 @@
   pointer-events: none;
 }
 
-.galaxy-bridge-slot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  padding: 0 2px;
-}
-
 .galaxy-cluster-bridges.is-rail .galaxy-bridge-node {
   width: 100%;
   flex-direction: column;
@@ -508,45 +327,6 @@
   white-space: normal;
 }
 
-.galaxy-bridge-node {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 7px;
-  border: 1.5px solid rgba(251, 191, 36, 0.72);
-  background: linear-gradient(160deg, rgba(44, 32, 18, 0.98) 0%, rgba(22, 18, 14, 0.98) 100%);
-  color: #fffbeb;
-  cursor: pointer;
-  transform: translateZ(30px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 251, 235, 0.22),
-    0 2.5px 0 rgba(146, 64, 14, 0.75),
-    0 10px 18px rgba(2, 6, 18, 0.72);
-  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-}
-
-.galaxy-bridge-node b {
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.galaxy-bridge-facets {
-  font-size: 9.5px;
-  color: #fbbf24;
-  opacity: 0.88;
-}
-
-.galaxy-bridge-node:hover {
-  transform: translateZ(44px) translateY(-2px);
-  border-color: #fde68a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 251, 235, 0.3),
-    0 5px 0 rgba(180, 83, 9, 0.85),
-    0 24px 40px rgba(245, 158, 11, 0.22);
-}
-
 .galaxy-bridge-node.is-selected {
   border-color: #38bdf8;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
@@ -554,13 +334,6 @@
 
 .galaxy-bridge-node.is-dimmed {
   opacity: 0.22;
-}
-
-.galaxy-cluster-domains {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  align-items: flex-start;
 }
 
 .galaxy-cluster-domains.is-standalone {
@@ -582,24 +355,6 @@
   align-self: flex-start;
 }
 
-.galaxy-domain-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 180px;
-  padding: 5px 9px;
-  border-radius: 9px;
-  background: linear-gradient(180deg, rgba(18, 27, 50, 0.96) 0%, rgba(11, 17, 33, 0.96) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-top: 2px solid var(--facet-color, #38bdf8);
-  transform: translateZ(14px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 3px 0 rgba(6, 10, 22, 0.92),
-    0 8px 18px rgba(2, 6, 18, 0.55);
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.2s ease, box-shadow 0.18s ease;
-}
-
 .galaxy-domain-card.is-compact {
   flex: 0 1 auto;
   min-width: 112px;
@@ -615,10 +370,6 @@
   flex: 2 1 320px;
 }
 
-.galaxy-domain-card:hover {
-  transform: translateZ(22px) translateY(-1px);
-}
-
 .galaxy-domain-card.is-highlighted {
   background: rgba(18, 28, 52, 0.98);
   border-color: color-mix(in srgb, var(--facet-color, #38bdf8) 65%, transparent);
@@ -628,53 +379,11 @@
   opacity: 0.25;
 }
 
-.galaxy-domain-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  min-width: 0;
-  flex-wrap: nowrap;
-}
-
 .galaxy-domain-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
-}
-
-.galaxy-domain-head b {
-  font-size: 11.5px;
-  color: #f8fafc;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.galaxy-domain-kind-tag {
-  padding: 0 5px;
-  border-radius: 4px;
-  font-size: 9.5px;
-  color: color-mix(in srgb, var(--facet-color, #38bdf8) 85%, #e2e8f0);
-  background: color-mix(in srgb, var(--facet-color, #38bdf8) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--facet-color, #38bdf8) 28%, transparent);
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.galaxy-domain-count {
-  margin-left: auto;
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  color: #94a3b8;
-  background: rgba(15, 23, 42, 0.85);
-  flex: 0 0 auto;
-  white-space: nowrap;
 }
 
 /* 形态 1：星门枢纽徽章（0 独有成员的跨界中继域） */
@@ -701,62 +410,9 @@
   transform: translateZ(34px) translateY(-1px);
 }
 
-.galaxy-hub-ring {
-  position: absolute;
-  inset: -4px 0;
-  border-radius: 999px;
-  border: 1px dashed color-mix(in srgb, var(--facet-color, #38bdf8) 38%, transparent);
-  pointer-events: none;
-}
-
-.galaxy-hub-title {
-  font-size: 11.5px;
-  color: #f8fafc;
-  letter-spacing: 0.01em;
-}
-
-.galaxy-hub-badge {
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--facet-color, #38bdf8) 90%, #fff);
-  background: color-mix(in srgb, var(--facet-color, #38bdf8) 18%, rgba(15, 23, 42, 0.9));
-}
-
 /* 元领域向外指向的领域（PLT→关键字 / Token / 函数），把 8 条领域间关系放到卡片上 */
-.galaxy-hub-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-}
-
-.galaxy-hub-link {
-  padding: 0 4px;
-  border-radius: 4px;
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  background: rgba(245, 158, 11, 0.14);
-  color: #fcd34d;
-  font-size: 9.5px;
-  line-height: 1.45;
-  white-space: nowrap;
-}
 
 /* 目标领域头部的入向元关系徽章（← PLT） */
-.galaxy-domain-meta {
-  margin-left: 1px;
-  padding: 0 3px;
-  border-radius: 4px;
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  background: rgba(245, 158, 11, 0.12);
-  color: #fcd34d;
-  font-size: 9px;
-  line-height: 1.45;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
 
 /* 形态 2：树状分支骨架（有明确 Pillar 主干的领域） */
 .galaxy-domain-card.is-tree {
@@ -767,58 +423,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.galaxy-tree-branch {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  padding: 5px 6px;
-  border-radius: 7px;
-  background: rgba(11, 18, 35, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.1);
-}
-
-.galaxy-tree-stem {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-right: 8px;
-}
-
-.galaxy-tree-stem::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 8px;
-  height: 1.5px;
-  background: color-mix(in srgb, var(--facet-color, #38bdf8) 65%, transparent);
-}
-
-.galaxy-tree-stem .galaxy-chip {
-  border-color: color-mix(in srgb, var(--facet-color, #38bdf8) 60%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--facet-color, #38bdf8) 22%, rgba(20, 32, 58, 0.98)) 0%, rgba(15, 23, 44, 0.98) 100%);
-  color: #f0f9ff;
-  font-weight: 600;
-}
-
-.galaxy-tree-leaves {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding-left: 8px;
-  border-left: 1.5px solid color-mix(in srgb, var(--facet-color, #38bdf8) 42%, transparent);
-}
-
-.galaxy-tree-base {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding-top: 5px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.16);
 }
 
 /* 形态 3：高密度微格矩阵（Token / 关键字 等词表域） */
@@ -858,103 +462,13 @@
   background: radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--facet-color, #38bdf8) 12%, rgba(16, 25, 46, 0.96)) 0%, rgba(10, 16, 32, 0.96) 72%);
 }
 
-.galaxy-orbit-ring {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 8px;
-  border-radius: 12px;
-  border: 1px dashed color-mix(in srgb, var(--facet-color, #38bdf8) 36%, transparent);
-  background: rgba(8, 13, 28, 0.45);
-}
-
-.galaxy-orbit-cluster {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
 .galaxy-domain-card.is-orbit .galaxy-chip {
   border-radius: 999px;
   padding: 2px 8px;
   border-color: color-mix(in srgb, var(--facet-color, #38bdf8) 34%, rgba(148, 163, 184, 0.2));
 }
 
-.galaxy-domain-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.galaxy-pillar-block {
-  padding: 4px 6px;
-  border-radius: 6px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.1);
-}
-
-.galaxy-pillar-lead {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.galaxy-pillar-lead .galaxy-chip {
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #e0f2fe;
-  font-weight: 600;
-}
-
-.galaxy-pillar-arrow {
-  font-size: 10px;
-  color: #64748b;
-  margin-right: 1px;
-}
-
-.galaxy-pillar-kids {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-
-.galaxy-domain-empty {
-  font-size: 12px;
-  color: #64748b;
-  padding: 6px 0;
-}
-
 /* 概念方框（超高密度立体键帽） */
-.galaxy-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1.5px 6px;
-  border-radius: 5px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: linear-gradient(180deg, rgba(26, 38, 66, 0.94) 0%, rgba(17, 26, 46, 0.94) 100%);
-  color: #e2e8f0;
-  font-size: 11.5px;
-  line-height: 1.28;
-  text-align: left;
-  cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1.5px 0 rgba(5, 8, 18, 0.85);
-  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.18s ease;
-}
-
-.galaxy-chip:hover {
-  transform: translateY(-1px);
-  background: linear-gradient(180deg, rgba(36, 54, 92, 0.98) 0%, rgba(24, 36, 64, 0.98) 100%);
-  border-color: rgba(148, 163, 184, 0.45);
-}
-
-.galaxy-chip:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 rgba(5, 8, 18, 0.85);
-}
 
 .galaxy-chip.is-cross {
   border-color: rgba(245, 158, 11, 0.65);
@@ -964,15 +478,6 @@
 
 .galaxy-chip.is-cross .galaxy-chip-label {
   font-weight: 600;
-}
-
-.galaxy-chip-badge {
-  padding: 0 4px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.18);
 }
 
 .galaxy-chip.is-selected {
@@ -985,18 +490,12 @@
   opacity: 0.2;
 }
 
-.galaxy-btn:focus-visible,
-.galaxy-bridge-node:focus-visible,
-.galaxy-chip:focus-visible {
+.galaxy-btn:focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
 }
 
 @media (max-width: 980px) {
-  .galaxy-cluster-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .galaxy-cluster-bridges.is-rail {
     display: flex;
@@ -1009,12 +508,6 @@
 
   .galaxy-cluster-bridges.is-rail::before {
     display: none;
-  }
-
-  .galaxy-bridge-slot {
-    position: static;
-    width: auto;
-    padding: 0;
   }
 
   .galaxy-cluster-bridges.is-rail .galaxy-bridge-node {
@@ -1039,239 +532,16 @@
 }
 
 /* 卡片：隔离布局与绘制，尺寸变化不波及外部；内容不可见时跳过绘制 */
-.galaxy-domain-card {
-  contain: layout style paint;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 220px;
-}
-
-.galaxy-cluster {
-  contain: layout style paint;
-}
 
 /* 芯片：只做颜色/边框过渡（transform 过渡会强制逐帧重合成） */
-.galaxy-chip {
-  will-change: auto;
-  contain: layout style;
-}
-
-/* ── 全量节点库模式 ── */
-
-.galaxy-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-  flex-shrink: 0;
-}
-
-.galaxy-stat-pill.is-curated {
-  color: #7dd3fc;
-  background: rgba(56, 189, 248, 0.1);
-  border-color: rgba(56, 189, 248, 0.3);
-}
-
-.galaxy-library-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 12px 16px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.galaxy-library-summary {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  background: rgba(8, 13, 26, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.galaxy-library-summary-hint {
-  color: #64748b;
-  font-size: 10.5px;
-}
-
-.galaxy-library-group {
-  --lib-accent: #38bdf8;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(15, 23, 42, 0.5);
-  padding: 8px 10px 10px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 180px;
-}
-
-.galaxy-library-group.is-axiom { --lib-accent: #f59e0b; }
-.galaxy-library-group.is-l5 { --lib-accent: #a78bfa; }
-.galaxy-library-group.is-l4 { --lib-accent: #60a5fa; }
-.galaxy-library-group.is-l3 { --lib-accent: #34d399; }
-.galaxy-library-group.is-l2 { --lib-accent: #fbbf24; }
-.galaxy-library-group.is-atom { --lib-accent: #94a3b8; }
-
-.galaxy-library-group-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 7px;
-}
-
-.galaxy-library-group-head b {
-  color: #e2e8f0;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-
-.galaxy-library-group-head b::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lib-accent);
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-
-.galaxy-library-group-hint {
-  color: #64748b;
-  font-size: 10.5px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.galaxy-library-group-count {
-  color: var(--lib-accent);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.galaxy-library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 5px;
-}
-
-.galaxy-library-chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 25px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(30, 41, 59, 0.6);
-  color: #f1f5f9;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: center;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.galaxy-library-chip:hover {
-  background: rgba(51, 65, 85, 0.9);
-  border-color: rgba(148, 163, 184, 0.45);
-  color: #f8fafc;
-}
-
-.galaxy-library-chip.is-curated {
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(14, 46, 74, 0.7);
-  color: #bae6fd;
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.12);
-}
-
-.galaxy-library-chip.is-curated::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #38bdf8;
-  margin-right: 5px;
-  flex: 0 0 auto;
-}
-
-.galaxy-library-chip:focus-visible {
-  outline: 2px solid #38bdf8;
-  outline-offset: 1px;
-}
-
-.galaxy-library-empty {
-  padding: 40px 16px;
-  text-align: center;
-  color: #64748b;
-  font-size: 13px;
-  border: 1px dashed rgba(148, 163, 184, 0.22);
-  border-radius: 10px;
-}
-
-@media (max-width: 980px) {
-  .galaxy-library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  }
-
-  .galaxy-library-summary-hint {
-    display: none;
-  }
-}
 
 /* ── 空间韦恩图：领域圆重叠成集合，概念标签在圆内/交集里 ───────────────── */
-
-.galaxy-venn {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 12px 14px 14px;
-  overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background:
-    radial-gradient(ellipse at 22% 16%, rgba(56, 189, 248, 0.1) 0%, transparent 46%),
-    radial-gradient(ellipse at 80% 82%, rgba(245, 158, 11, 0.07) 0%, transparent 46%),
-    linear-gradient(rgba(148, 163, 184, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.028) 1px, transparent 1px),
-    #060a14;
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
 
 .galaxy-venn.is-dragging {
   cursor: grabbing;
 }
 
 /* ── 立体视角：容器给透视，stage 承载倾斜，圆/点用 translateZ 分层 ── */
-.galaxy-venn {
-  perspective: 1500px;
-  perspective-origin: 50% 38%;
-}
-
-.galaxy-venn-stage {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
 
 .galaxy-venn.is-3d .galaxy-venn-stage {
   transform: rotateX(var(--venn-rx, 9deg)) rotateY(var(--venn-ry, 0deg));
@@ -1300,55 +570,12 @@
 /* 深度分层由 JS 写入 --depth (-1 远 / +1 近) */
 
 /* ── 远景星层：3D 下后退成背景，2D 下隐藏 ── */
-.galaxy-venn-stars {
-  position: absolute;
-  inset: -8%;
-  pointer-events: none;
-  transform-style: preserve-3d;
-}
 
 .galaxy-venn:not(.is-3d) .galaxy-venn-stars {
   display: none;
 }
 
-.galaxy-venn-star {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  box-shadow: 0 0 4px rgba(226, 232, 240, 0.8);
-  animation: venn-star-twinkle 4.4s ease-in-out infinite;
-}
-
-@keyframes venn-star-twinkle {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.9; }
-}
-
-.galaxy-venn-world {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
-.galaxy-venn-svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
 /* 集合圆：重叠处自然加深，悬停时整圆点亮 */
-.galaxy-venn-circle {
-  fill-opacity: 0.06;
-  stroke-opacity: 0.34;
-  stroke-width: 1.2;
-  mix-blend-mode: screen;
-  transition: fill-opacity 0.18s ease, stroke-opacity 0.18s ease, opacity 0.18s ease;
-}
 
 .galaxy-venn-circle.is-focus {
   fill-opacity: 0.11;
@@ -1360,15 +587,6 @@
 }
 
 /* 领域间关系：低透明度织成一张网，悬停时整条链点亮 */
-.galaxy-venn-edge {
-  pointer-events: none;
-  transition: opacity 0.18s ease;
-}
-
-.galaxy-venn-edge path {
-  fill: none;
-  stroke-linecap: round;
-}
 
 .galaxy-venn-edge.is-node path {
   stroke: #7dd3fc;
@@ -1407,26 +625,6 @@
 }
 
 /* 领域名：反向缩放，任何倍率下都保持 11px 屏幕字号 */
-.galaxy-venn-domain-label {
-  position: absolute;
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  background: rgba(6, 10, 20, 0.86);
-  backdrop-filter: blur(4px);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-  cursor: default;
-  transform: translate(-50%, -50%) scale(var(--venn-inv, 1));
-  transform-origin: center;
-  transition: opacity 0.18s ease, box-shadow 0.18s ease;
-}
 
 .galaxy-venn-domain-label.is-hidden {
   opacity: 0;
@@ -1441,44 +639,13 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 45%, transparent);
 }
 
-.galaxy-venn-domain-count {
-  font-size: 9px;
-  font-weight: 500;
-  opacity: 0.7;
-  font-variant-numeric: tabular-nums;
-}
-
 /* 概念标签：低倍率退化成点，桥节点先显示标签，高倍率全部显示 */
-.galaxy-venn-node {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 3px;
-  border-radius: 4px;
-  border: 1px solid var(--node-color, #7dd3fc);
-  background: rgba(8, 13, 26, 0.9);
-  color: #e2e8f0;
-  font-size: 9px;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  cursor: pointer;
-  transition: opacity 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-}
 
 .galaxy-venn-node.is-bridge {
   z-index: 4;
   border-color: rgba(251, 191, 36, 0.8);
   background: linear-gradient(160deg, rgba(44, 32, 18, 0.96) 0%, rgba(22, 18, 14, 0.96) 100%);
   color: #fffbeb;
-}
-
-.galaxy-venn-node:hover {
-  z-index: 8;
-  border-color: #f8fafc;
-  box-shadow: 0 0 0 1.5px #f8fafc, 0 0 14px rgba(125, 211, 252, 0.45);
 }
 
 .galaxy-venn-node.is-focus {
@@ -1489,22 +656,6 @@
 
 .galaxy-venn-node.is-dimmed {
   opacity: 0.12;
-}
-
-.galaxy-venn-label {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.galaxy-venn-dot {
-  display: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--node-color, #7dd3fc);
-  box-shadow: 0 0 6px var(--node-color, #7dd3fc);
 }
 
 /* 语义缩放：点 → 桥标签 → 全标签 */
@@ -1547,68 +698,6 @@
   display: none;
 }
 
-.galaxy-venn-hint {
-  position: absolute;
-  left: 14px;
-  bottom: 12px;
-  z-index: 9;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: rgba(6, 10, 20, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  color: #64748b;
-  font-size: 10px;
-  pointer-events: none;
-}
-
-.galaxy-venn-controls {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  z-index: 9;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 8px;
-  background: rgba(6, 10, 20, 0.82);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  backdrop-filter: blur(6px);
-}
-
-.galaxy-venn-controls button {
-  min-width: 26px;
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 5px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(30, 41, 59, 0.72);
-  color: #f1f5f9;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.galaxy-venn-controls button:hover {
-  background: rgba(51, 65, 85, 0.9);
-  color: #f8fafc;
-}
-
-.galaxy-venn-zoom {
-  min-width: 38px;
-  text-align: right;
-  padding: 0 4px;
-  color: #64748b;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 980px) {
-  .galaxy-venn-hint {
-    display: none;
-  }
-}
-
 
 /* 真正 3D 模型交互舞台 */
 .galaxy-3d-stage {
@@ -1637,6 +726,27 @@
   display: block;
 }
 
+.galaxy-3d-gl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  background: transparent;
+}
+
+.galaxy-3d-atlas-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  background: transparent;
+  z-index: 1;
+}
+
 .galaxy-3d-labels {
   position: absolute;
   inset: 0;
@@ -1661,14 +771,12 @@
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.015em;
+  line-height: 1.15;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
   white-space: nowrap;
   cursor: pointer;
   will-change: transform, opacity;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 4px 16px color-mix(in srgb, var(--facet-color, #38bdf8) 28%, rgba(2, 6, 18, 0.85));
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
 
 .galaxy-3d-domain-label:hover {
@@ -1681,6 +789,224 @@
   background: rgba(8, 13, 28, 0.72);
 }
 
+/* 大类别领域：比普通领域多一层色晕，但弱于顶层领域 */
+.galaxy-3d-domain-label.is-major-domain {
+  border-width: 1.5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 22%, transparent),
+    0 6px 18px color-mix(in srgb, var(--facet-color, #38bdf8) 26%, rgba(2, 6, 18, 0.88));
+}
+
+/* 顶层领域：视觉重心最高，实边、流光渐变底、呼吸光环、旋转星冕与扩散冲击波 */
+
+/* 顶层领域额外特效层：旋转放射星芒 + 反向轨道虚线环（由 --galaxy-fx 控制强度） */
+.galaxy-domain-fx {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 184px;
+  height: 184px;
+  margin: -92px 0 0 -92px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 14%, transparent) 0%,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 6%, transparent) 42%,
+    transparent 72%
+  );
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--facet-color, #38bdf8) 42%, transparent));
+  opacity: calc(0.42 + var(--galaxy-fx, 1) * 0.34);
+  animation: galaxy-fx-pulse 2.4s ease-in-out infinite;
+}
+
+.galaxy-domain-fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 72%, #ffffff 28%) 0deg 1.1deg,
+    transparent 1.2deg 22.5deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent 0 56%, #000 60% 93%, transparent 97%);
+  mask: radial-gradient(farthest-side, transparent 0 56%, #000 60% 93%, transparent 97%);
+  animation: galaxy-root-orbit 9s linear infinite;
+}
+
+.galaxy-domain-fx::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 88%, transparent) 0deg 12deg,
+    transparent 12deg 30deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.4px), #000 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.4px), #000 100%);
+  animation: galaxy-root-orbit 6.2s linear infinite reverse;
+  opacity: 0.86;
+}
+
+.galaxy-3d-domain-label.is-root-domain {
+  padding: 4px 14px;
+  border-width: 2px;
+  border-style: solid;
+  background-image: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 32%, rgba(18, 31, 62, 0.98)) 0%,
+    rgba(8, 14, 30, 0.98) 34%,
+    rgba(8, 14, 30, 0.98) 58%,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 28%, rgba(18, 31, 62, 0.98)) 100%
+  );
+  background-size: 220% 100%;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--facet-color, #38bdf8) 42%, transparent),
+    0 0 16px color-mix(in srgb, var(--facet-color, #38bdf8) 22%, transparent),
+    0 1px 5px rgba(0, 0, 0, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 38%, transparent),
+    0 6px 18px color-mix(in srgb, var(--facet-color, #38bdf8) 34%, rgba(2, 6, 18, 0.92)),
+    0 0 26px color-mix(in srgb, var(--facet-color, #38bdf8) 28%, transparent);
+  animation:
+    galaxy-root-breathe 3.2s ease-in-out infinite,
+    galaxy-root-sheen 6s linear infinite;
+}
+
+/* 旋转星冕：沿标签边缘高速切割的锥形光束环，强度由 --galaxy-fx 驱动 */
+.galaxy-3d-domain-label.is-root-domain::before {
+  content: '';
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 90%, transparent) 22deg,
+    transparent 50deg,
+    rgba(255, 255, 255, 0.96) 76deg,
+    transparent 108deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 90%, transparent) 164deg,
+    transparent 202deg,
+    rgba(255, 255, 255, 0.92) 242deg,
+    transparent 282deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 90%, transparent) 324deg,
+    transparent 355deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.2px), #000 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.2px), #000 100%);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--facet-color, #38bdf8) 65%, transparent));
+  opacity: calc(0.42 + var(--galaxy-fx, 1) * 0.34);
+  animation: galaxy-root-orbit 5.4s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 扩散冲击波：从金色胶囊边缘向外炸开的两段式光环 */
+.galaxy-3d-domain-label.is-root-domain::after {
+  content: '';
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--facet-color, #38bdf8) 72%, #ffffff 28%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--facet-color, #38bdf8) 36%, transparent);
+  opacity: calc(0.34 + var(--galaxy-fx, 1) * 0.34);
+  animation: galaxy-root-ripple 2.8s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 大类别领域：较弱的单段旋转弧光，由 --galaxy-fx 控制存在感 */
+.galaxy-3d-domain-label.is-major-domain:not(.is-root-domain)::before {
+  content: '';
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 104px;
+  height: 104px;
+  margin: -52px 0 0 -52px;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 50deg,
+    color-mix(in srgb, var(--facet-color, #38bdf8) 72%, transparent) 88deg,
+    transparent 126deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%);
+  opacity: calc(0.22 + var(--galaxy-fx, 0.3) * 0.58);
+  animation: galaxy-root-orbit 6.8s linear infinite reverse;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes galaxy-root-breathe {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 34%, transparent),
+      0 6px 16px color-mix(in srgb, var(--facet-color, #38bdf8) 32%, rgba(2, 6, 18, 0.92)),
+      0 0 24px color-mix(in srgb, var(--facet-color, #38bdf8) 24%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 0 0 1.5px color-mix(in srgb, var(--facet-color, #38bdf8) 52%, transparent),
+      0 8px 22px color-mix(in srgb, var(--facet-color, #38bdf8) 42%, rgba(2, 6, 18, 0.9)),
+      0 0 42px color-mix(in srgb, var(--facet-color, #38bdf8) 34%, transparent);
+  }
+}
+
+@keyframes galaxy-root-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes galaxy-fx-pulse {
+  0%, 100% { transform: scale(0.96); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--facet-color, #38bdf8) 50%, transparent)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 12px color-mix(in srgb, var(--facet-color, #38bdf8) 68%, transparent)); }
+}
+
+@keyframes galaxy-root-ripple {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  72%, 100% { transform: scale(1.26); opacity: 0; }
+}
+
+@keyframes galaxy-root-sheen {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-3d-domain-label.is-root-domain,
+  .galaxy-domain-fx,
+  .galaxy-3d-domain-label.is-major-domain::before { animation: none; }
+  .galaxy-3d-domain-label.is-root-domain::before,
+  .galaxy-3d-domain-label.is-root-domain::after,
+  .galaxy-domain-fx::before,
+  .galaxy-domain-fx::after { animation: none; }
+}
+
 .galaxy-3d-domain-label.is-highlight {
   background: rgba(10, 22, 46, 0.92);
   border-color: #38bdf8;
@@ -1689,27 +1015,6 @@
 
 .galaxy-3d-domain-label.is-crossing {
   border-width: 2px;
-}
-
-.galaxy-3d-count {
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: #e2e8f0;
-  background: rgba(30, 41, 59, 0.95);
-}
-
-.galaxy-3d-cross-badge {
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #7dd3fc;
-  background: rgba(14, 116, 144, 0.32);
-  border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
 .galaxy-3d-node-label {
@@ -1736,6 +1041,19 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 3px 12px rgba(2, 6, 18, 0.85);
   transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* 概念层级：中间枢纽略实，基本叶节点最轻，保证视觉重心留在上层领域 */
+.galaxy-3d-node-label.is-leaf {
+  background: rgba(14, 23, 48, 0.86);
+  color: rgba(226, 232, 240, 0.9);
+  font-weight: 500;
+  border-color: color-mix(in srgb, var(--facet-color, #38bdf8) 42%, rgba(255, 255, 255, 0.14));
+}
+
+.galaxy-3d-node-label.is-core {
+  font-weight: 700;
+  border-color: color-mix(in srgb, var(--facet-color, #38bdf8) 68%, rgba(255, 255, 255, 0.22));
 }
 
 .galaxy-3d-node-label:hover {
@@ -1801,18 +1119,12 @@
   filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.35));
 }
 
-.galaxy-3d-bridge-tag {
-  font-size: 9px;
-  color: #fbbf24;
-  font-weight: 600;
-}
-
 .galaxy-3d-bottom-bar {
   position: absolute;
   left: 14px;
   right: 14px;
   bottom: 12px;
-  z-index: 2600;
+  z-index: 3400;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1908,7 +1220,7 @@
   flex-direction: column;
   gap: 8px;
   max-width: 340px;
-  z-index: 2600;
+  z-index: 3400;
   pointer-events: none;
 }
 
@@ -2024,12 +1336,6 @@
   color: #7dd3fc;
 }
 
-.galaxy-3d-cross-sub {
-  font-size: 10px;
-  color: #94a3b8;
-  font-variant-numeric: tabular-nums;
-}
-
 .galaxy-3d-cross-clear {
   margin-left: auto;
   display: inline-flex;
@@ -2117,14 +1423,6 @@
   opacity: 0.9;
 }
 
-.galaxy-3d-cross-count {
-  margin-left: auto;
-  font-size: 9.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #7dd3fc;
-}
-
 .galaxy-3d-cross-concepts {
   font-size: 9.5px;
   line-height: 1.35;
@@ -2179,136 +1477,169 @@
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.35);
 }
 
-/* 左侧星座导航胶囊栏 */
-.galaxy-3d-dock {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  width: 176px;
-  max-height: calc(100% - 62px);
-  display: flex;
-  flex-direction: column;
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(12, 20, 40, 0.86) 0%, rgba(7, 12, 26, 0.86) 100%);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 10px 26px rgba(2, 6, 18, 0.72);
-  z-index: 2600;
-  overflow: hidden;
-  transition: width 0.2s ease;
-}
 
-.galaxy-3d-dock.is-collapsed {
-  width: 68px;
-}
-
-.galaxy-3d-dock-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-  font-size: 11px;
-  font-weight: 600;
-  color: #cbd5e1;
-}
-
-.galaxy-3d-dock-toggle {
-  border: none;
-  background: rgba(30, 41, 59, 0.7);
-  color: #94a3b8;
-  width: 20px;
-  height: 18px;
-  border-radius: 5px;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.galaxy-3d-dock-toggle:hover {
-  color: #f8fafc;
-  background: rgba(56, 189, 248, 0.22);
-}
-
-.galaxy-3d-dock-filter {
-  padding: 6px 6px 2px;
-}
-
-.galaxy-3d-dock-filter input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 4px 7px;
-  border-radius: 6px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.78);
-  color: #e2e8f0;
-  font-size: 11px;
-  outline: none;
-}
-
-.galaxy-3d-dock-filter input:focus {
-  border-color: rgba(56, 189, 248, 0.55);
-}
-
-.galaxy-3d-dock-filter input::placeholder {
-  color: #64748b;
-}
-
-.galaxy-3d-dock-list {
-  display: flex;
-  flex-direction: column;
+/* 全量标签图集：所有概念与领域标签都参与无重叠排布，保持全部可读。 */
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label {
   gap: 2px;
-  padding: 5px;
-  overflow-y: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 0;
+  background: rgba(8, 14, 30, 0.78);
+  color: rgba(241, 245, 249, 0.98);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px rgba(2, 6, 16, 0.95);
+  box-shadow: inset 0 0 0 0.8px color-mix(in srgb, var(--facet-color, #38bdf8) 52%, transparent);
+  transition: background 0.1s ease, box-shadow 0.1s ease;
 }
 
-.galaxy-3d-dock-list::-webkit-scrollbar {
-  width: 4px;
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-group-head {
+  background: color-mix(in srgb, var(--facet-color, #38bdf8) 32%, rgba(8, 14, 30, 0.9));
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1.35px color-mix(in srgb, var(--facet-color, #38bdf8) 92%, transparent),
+    0 0 10px color-mix(in srgb, var(--facet-color, #38bdf8) 30%, transparent);
 }
 
-.galaxy-3d-dock-list::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 999px;
-}
-
-.galaxy-3d-dock-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 4px 7px;
-  border-radius: 7px;
-  border: 1px solid transparent;
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-leaf,
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-leaf.is-bridge,
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-leaf.is-core {
   background: transparent;
-  color: #f1f5f9;
-  font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  color: var(--facet-color, #e2e8f0);
+  border: 0;
+  font-weight: 600;
+  box-shadow: none;
+  padding: 1px 2px;
+  text-shadow:
+    0 1px 2px rgba(2, 6, 16, 0.98),
+    0 0 4px rgba(2, 6, 16, 0.95),
+    0 0 8px rgba(2, 6, 16, 0.85);
 }
 
-.galaxy-3d-dock-item:hover {
-  background: rgba(30, 41, 59, 0.72);
-  color: #f8fafc;
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-leaf:hover,
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-leaf.is-bridge:hover {
+  background: rgba(18, 38, 72, 0.96);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px #7dd3fc;
+  text-shadow: none;
 }
 
-.galaxy-3d-dock-item.is-active {
-  background: rgba(14, 46, 78, 0.85);
-  border-color: rgba(56, 189, 248, 0.55);
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-core {
+  font-weight: 700;
+  border: 0;
+  box-shadow: inset 0 0 0 0.8px color-mix(in srgb, var(--facet-color, #38bdf8) 66%, transparent);
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-pillar {
+  border: 0;
+  color: #f0f9ff;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-linked {
+  border: 0;
+  background: rgba(9, 24, 44, 0.74);
   color: #e0f2fe;
+  box-shadow: inset 0 0 0 0.6px rgba(56, 189, 248, 0.52);
 }
 
-.galaxy-3d-dock-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-bridge {
+  border: 0;
+  background: rgba(44, 30, 10, 0.8);
+  color: #fffbeb;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 0.7px rgba(251, 191, 36, 0.62);
 }
 
-.galaxy-3d-dock-type {
-  font-size: 8.5px;
-  color: #64748b;
+/* 着重领域：非分类概念只保留贴着节点的彩色文字，不再铺满深色小卡片，结构线与星体透出来。 */
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label:not(.is-group-head):not(.is-selected) {
+  background: transparent;
+  color: var(--facet-color, #e2e8f0);
+  border: 0;
+  box-shadow: none;
+  padding: 1px 2px;
+  font-weight: 600;
+  text-shadow:
+    0 1px 2px rgba(2, 6, 16, 0.98),
+    0 0 4px rgba(2, 6, 16, 0.96),
+    0 0 8px rgba(2, 6, 16, 0.88);
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label:not(.is-group-head):not(.is-selected):hover {
+  background: rgba(18, 38, 72, 0.96);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px #7dd3fc;
+  text-shadow: none;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-selected {
+  border: 0;
+  background: rgba(14, 48, 82, 0.96);
+  box-shadow: inset 0 0 0 1px #38bdf8;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label:hover {
+  border: 0;
+  background: rgba(18, 38, 72, 0.98);
+  box-shadow: inset 0 0 0 1px #7dd3fc;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-bridge-ring {
+  display: none;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label {
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 0;
+  background: rgba(12, 20, 42, 0.9);
+  backdrop-filter: none;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-shadow: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 80%, transparent);
+  transition: none;
+  animation: none;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label.is-root-domain,
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label.is-major-domain {
+  padding: 2px 9px;
+  border-width: 0;
+  border-style: solid;
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 88%, #ffffff 12%),
+    0 0 0 1px color-mix(in srgb, var(--facet-color, #38bdf8) 26%, transparent);
+  animation: none;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label.is-root-domain::before,
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label.is-root-domain::after,
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label.is-major-domain::before,
+.galaxy-3d-labels.is-atlas .galaxy-3d-domain-label .galaxy-domain-fx {
+  display: none;
+}
+
+.galaxy-3d-labels.is-atlas .galaxy-domain-dot {
+  width: 7px;
+  height: 7px;
+}
+
+/* 着重领域：分类标签压过 is-bridge 旧样式，分类色统一接管标签、节点与归属线。 */
+.galaxy-3d-labels.is-atlas .galaxy-3d-node-label.is-group-head {
+  font-size: 15px !important;
+  background: color-mix(in srgb, var(--facet-color, #38bdf8) 34%, rgba(3, 8, 20, 0.96));
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 1.35px color-mix(in srgb, var(--facet-color, #38bdf8) 98%, transparent),
+    0 0 14px color-mix(in srgb, var(--facet-color, #38bdf8) 46%, transparent);
+  text-shadow: 0 1px 2px rgba(2, 6, 16, 0.95);
+  padding: 2px 7px;
+  border-radius: 5px;
+  z-index: 3;
 }

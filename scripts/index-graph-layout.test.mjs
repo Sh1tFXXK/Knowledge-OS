@@ -4,7 +4,7 @@ import { buildUnifiedIndexGraph } from '../src/core/explanation-index/indexGraph
 import { buildExplanationIndex } from '../src/knowledge/explanationIndex.ts';
 
 const card = (id, title) => ({ nodeId: id, title, rootContent: '', tabs: [] });
-const node = (id, label) => ({ id, label, role: 'concept', card: card(id, label) });
+const node = (id, label) => ({ id, label, card: card(id, label) });
 const edge = (id, source, target) => ({
   id, source, target, type: 'belongs-to', label: 'contains', relationKind: 'structure',
 });

@@ -9,7 +9,6 @@ import {
   Search,
   ArrowRight,
   ExternalLink,
-  ChevronDown,
   Layers,
   Sparkles,
   Unlink,
@@ -107,7 +106,6 @@ interface BlockCardHandlers {
 interface ConceptBlockCardProps {
   block: BlockItem;
   nested: BlockItem[];
-  width: number;
   isContainerSlot: boolean;
   isCategoryCard: boolean;
   isDragging: boolean;
@@ -129,7 +127,6 @@ function areBlockCardPropsEqual(
   next: ConceptBlockCardProps,
 ): boolean {
   if (prev.block !== next.block) return false;
-  if (prev.width !== next.width) return false;
   if (prev.isContainerSlot !== next.isContainerSlot) return false;
   if (prev.isCategoryCard !== next.isCategoryCard) return false;
   if (prev.isDragging !== next.isDragging) return false;
@@ -157,7 +154,6 @@ function areBlockCardPropsEqual(
 const ConceptBlockCard = memo(function ConceptBlockCard({
   block,
   nested,
-  width,
   isContainerSlot,
   isCategoryCard,
   isDragging,
@@ -492,8 +488,8 @@ const BLOCK_COLORS = [
 const RELATION_TYPES = ['contains (包含)', 'extends (继承/派生)', 'depends (依赖)', 'relates (关联)', 'implements (实现)', 'forms (构成)'];
 
 // ── 默认积木放具体元概念，例如 def。类别名（关键字、内置类型、对象模型、函数与作用域）和连线不放。──
-export const DEFAULT_PYTHON_BLOCKS: BlockItem[] = PYTHON_CORE_ONTOLOGY_BLOCKS;
-export const DEFAULT_PYTHON_CONNECTIONS: BlockConnection[] = PYTHON_CORE_ONTOLOGY_CONNECTIONS;
+const DEFAULT_PYTHON_BLOCKS: BlockItem[] = PYTHON_CORE_ONTOLOGY_BLOCKS;
+const DEFAULT_PYTHON_CONNECTIONS: BlockConnection[] = PYTHON_CORE_ONTOLOGY_CONNECTIONS;
 
 export default function ConceptBlocksWorkspace() {
   const setSelectedNodeOnly = useGraphStore((s) => s.setSelectedNodeOnly);
@@ -2539,7 +2535,6 @@ export default function ConceptBlocksWorkspace() {
                 key={block.id}
                 block={block}
                 nested={nested}
-                width={getBlockWidth(block, isContainerSlot)}
                 isContainerSlot={isContainerSlot}
                 isCategoryCard={isCategoryCard}
                 isDragging={draggingBlockId === block.id}

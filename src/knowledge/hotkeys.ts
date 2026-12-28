@@ -7,7 +7,6 @@ import {
   Eye,
   Tag,
   Layers,
-  Compass,
   Database,
   PanelLeft,
   Network,
@@ -34,7 +33,7 @@ export type HotkeyScope =
  *  - `toggle-sidebar`：左栏折叠/展开（App 本地状态）。
  * 允许暂缺（此时该动作只能作为分组父级，点了不产生副作用）。
  */
-export type HotkeyBehavior =
+type HotkeyBehavior =
   | { kind: 'command'; command: HotkeyCommandId }
   | { kind: 'view'; view: AppView }
   | { kind: 'toggle-sidebar' };
@@ -230,15 +229,6 @@ const SIDEBAR_ACTION: HotkeyAction = {
 
 export const VIEW_ACTIONS: HotkeyAction[] = [
   {
-    id: 'global-view-universe',
-    label: '核心视图',
-    description: '切换到知识内核推理舞台',
-    icon: Compass,
-    shortcut: '1',
-    scope: 'global',
-    behavior: { kind: 'view', view: 'universe' },
-  },
-  {
     id: 'global-view-index',
     label: '解释索引',
     description: '切换到解释索引网格视图',
@@ -275,9 +265,6 @@ export const VIEW_ACTIONS: HotkeyAction[] = [
     behavior: { kind: 'view', view: 'supertags' },
   },
 ];
-
-export const GLOBAL_ACTIONS: HotkeyAction[] = [...VIEW_ACTIONS, SIDEBAR_ACTION];
-
 /**
  * 环形菜单第一级 —— **固定五扇区，不随指针位置变化**：
  * 目录 / 解释卡 / 问题卡 / 视图切换 / 导航切换。

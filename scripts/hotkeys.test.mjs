@@ -160,10 +160,10 @@ test('H5 各类动作按各自的前提拦截：目录项 / 知识点 / 焦点�
 
 test('H6 单键直达按焦点区域换键位：区域键位 + 全局键位，且无重复', () => {
   const expected = {
-    tree: ['1', '2', '3', '4', '5', 'B', 'Delete', 'F2', 'G', 'N', 'Q'],
-    explanation: ['1', '2', '3', '4', '5', 'B', 'E', 'I', 'M', 'T'],
-    'question-card': ['1', '2', '3', '4', '5', 'A', 'B', 'Delete', 'F2', 'K', 'N'],
-    global: ['1', '2', '3', '4', '5', 'B'],
+    tree: ['2', '3', '4', '5', 'B', 'Delete', 'F2', 'G', 'N', 'Q'],
+    explanation: ['2', '3', '4', '5', 'B', 'E', 'I', 'M', 'T'],
+    'question-card': ['2', '3', '4', '5', 'A', 'B', 'Delete', 'F2', 'K', 'N'],
+    global: ['2', '3', '4', '5', 'B'],
   };
   for (const scope of FOCUS_SCOPES) {
     const keys = getShortcutActions(scope).map((action) => action.shortcut).sort();

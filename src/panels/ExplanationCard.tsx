@@ -28,7 +28,6 @@ export default function ExplanationCard() {
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId);
   // 正文按需：选中节点变了就把它的 card 拉回来（已就绪时 ensureNodeContent 直接返回）
   const ensureNodeContent = useGraphStore((state) => state.ensureNodeContent);
-  const nodeContentVersion = useGraphStore((state) => state.nodeContentVersion);
   const nodeContentStatus = useGraphStore((state) => state.nodeContentStatus);
   useEffect(() => {
     if (selectedNodeId) void ensureNodeContent(selectedNodeId);
@@ -105,11 +104,6 @@ export default function ExplanationCard() {
     const kind = value ? value as KnowledgeNodeKind : undefined;
     updateKnowledgeNodeMeta(selectedNodeId, {
       kind,
-      role: kind === KnowledgeNodeKind.Mechanism
-        ? 'mechanism'
-        : nodeMeta.role === 'mechanism'
-          ? 'plain'
-          : nodeMeta.role,
       mechanismSpec: kind === KnowledgeNodeKind.Mechanism
         ? nodeMeta.mechanismSpec ?? createEmptyMechanismSpec(selectedNodeId)
         : undefined,
@@ -135,7 +129,7 @@ export default function ExplanationCard() {
   const activeTab = activeTabPath[activeTabPath.length - 1] ?? null;
   const activePagePath = useMemo(() => {
     if (!explanation || !activeTab || !activePageId) return [];
-    return findPagePath(explicitPagesForTab(explanation, activeTab), activePageId) ?? [];
+    return findPagePath(explicitPagesForTab(activeTab), activePageId) ?? [];
   }, [activePageId, activeTab, explanation]);
   const activePage = activePagePath[activePagePath.length - 1] ?? null;
   const activePathTab =

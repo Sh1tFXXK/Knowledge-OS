@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import type { HotkeyAction, HotkeyExecutionContext } from '../knowledge/hotkeys';
+import type { HotkeyAction } from '../knowledge/hotkeys';
 
-export interface UseHotkeysOptions {
+interface UseHotkeysOptions {
   actions: HotkeyAction[];
-  context: HotkeyExecutionContext;
   onExecuteAction: (action: HotkeyAction) => void;
   holdThresholdMs?: number;
 }
 
-export interface UseHotkeysResult {
+interface UseHotkeysResult {
   isOpen: boolean;
   isPinned: boolean;
   position: { x: number; y: number };
@@ -32,7 +31,6 @@ export function isEditableElement(el: EventTarget | null): boolean {
 
 export function useHotkeys({
   actions,
-  context,
   onExecuteAction,
   holdThresholdMs = 220,
 }: UseHotkeysOptions): UseHotkeysResult {

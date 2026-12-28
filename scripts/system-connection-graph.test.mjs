@@ -79,13 +79,13 @@ test('系统连接：同名系统合并方向（树宿主 + 知识边对端）',
   assert.deepEqual(graph.connectedSystems[0].relationTypes, ['belongs-to', 'enables']);
 });
 
-test('系统连接：ACM 骨架（subsystem）不算系统', () => {
+test('系统连接：只取直接父级，祖先目录骨架不算系统', () => {
   const graph = buildSystemConnectionGraph(
     'n_try',
     {
       n_try: node('n_try', 'try'),
       n_kw: node('n_kw', '关键字'),
-      n_ccs: node('n_ccs', '计算机科学', { role: 'subsystem' }),
+      n_ccs: node('n_ccs', '计算机科学'),
     },
     [],
     {},

@@ -11,7 +11,7 @@
  * - 失败安全：任何异常都返回 null 回退纯文本，绝不阻塞整张解释卡（与 MermaidDiagram 同策略）。
  */
 
-export type CodeTokenClass =
+type CodeTokenClass =
   | 'code-tok-keyword'
   | 'code-tok-string'
   | 'code-tok-comment'
@@ -20,7 +20,7 @@ export type CodeTokenClass =
   | 'code-tok-xmltag'
   | 'code-tok-yamlkey';
 
-export type CodeToken = { cls: CodeTokenClass | null; value: string };
+type CodeToken = { cls: CodeTokenClass | null; value: string };
 
 type LanguageFamily = 'c-like' | 'sql' | 'yaml' | 'xml' | 'json';
 

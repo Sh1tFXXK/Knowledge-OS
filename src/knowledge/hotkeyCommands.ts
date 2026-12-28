@@ -11,7 +11,7 @@
  * 界面意图**，不进 store、不落盘，故用 DOM 事件而非新增 store 切片。
  */
 
-export const HOTKEY_COMMAND_EVENT = 'knowledge-os:hotkey-command';
+const HOTKEY_COMMAND_EVENT = 'knowledge-os:hotkey-command';
 
 /**
  * 载荷形状相同的命令合并在一个联合成员里（id 为字面量联合）——

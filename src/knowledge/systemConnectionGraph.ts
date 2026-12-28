@@ -1,5 +1,5 @@
 import type {
-  NodeIndexEntry, KnowledgeEdge, KnowledgeNode, TreeNode } from '../types';
+  NodeIndexEntry, KnowledgeEdge } from '../types';
 
 export const SystemConnectionDirection = {
   Incoming: 'incoming',
@@ -45,21 +45,12 @@ interface BuildSystemConnectionGraphOptions {
 const DEFAULT_MAX_SYSTEMS = 7;
 
 /** 目录树最小形状：只要 id / nodeRef / children。 */
-export interface SystemConnectionTreeNode {
+interface SystemConnectionTreeNode {
   id: string;
   nodeRef?: string;
   children?: SystemConnectionTreeNode[];
 }
 
-/**
- * 选中节点在目录树里的宿主章节：沿祖先链收集带 nodeRef 的目录节点（如
- * 关键字 / 异常体系 / 内存管理章节）。目录隶属是真实的结构关系 —— 选中
- * 关键字章节下的 try 时，「关键字」应当出现在系统连接里，即使知识边真源
- * 没有为每个目录位置记一条 belongs-to。
- *
- * ACM 分类骨架（role: 'subsystem'，如 计算机科学 / 编程语言 / 知识宇宙）
- * 只是导航结构，不算系统连接。
- */
 /**
  * 选中节点在目录树里的直接宿主章节：每个挂载点的直接父节点（如 关键字 /
  * 异常体系 / 内存管理章节）。目录隶属是真实的结构关系 —— 选中关键字章节
@@ -72,13 +63,11 @@ export interface SystemConnectionTreeNode {
 export function collectTreeHostSystems(
   tree: SystemConnectionTreeNode,
   anchorId: string,
-  isSkeleton?: (nodeRef: string) => boolean,
 ): TreeNodeHostHit[] {
   const hits: TreeNodeHostHit[] = [];
   const walk = (node: SystemConnectionTreeNode, parent: SystemConnectionTreeNode | null) => {
     if (node.nodeRef === anchorId && parent?.nodeRef) {
       if (parent.nodeRef !== anchorId
-        && !isSkeleton?.(parent.nodeRef)
         && !hits.some((hit) => hit.nodeRef === parent.nodeRef)) {
         hits.push({ treeNodeId: parent.id, nodeRef: parent.nodeRef });
       }
@@ -89,7 +78,7 @@ export function collectTreeHostSystems(
   return hits;
 }
 
-export interface TreeNodeHostHit {
+interface TreeNodeHostHit {
   treeNodeId: string;
   nodeRef: string;
 }
@@ -153,10 +142,9 @@ export function buildSystemConnectionGraph(
   }
 
   // 目录宿主章节：目录隶属不落在知识边真源里，这里从树补齐（incoming = 宿主 contains 选中节点）。
-  // ACM 分类骨架（subsystem）只是导航结构，不算系统。
+  // collectTreeHostSystems 只取直接父级，祖先目录骨架不会算作系统。
   if (tree) {
-    const isSkeleton = (nodeRef: string) => nodePool[nodeRef]?.role === 'subsystem';
-    for (const host of collectTreeHostSystems(tree, currentSystem.id, isSkeleton)) {
+    for (const host of collectTreeHostSystems(tree, currentSystem.id)) {
       const hostNode = nodePool[host.nodeRef];
       if (!hostNode) continue;
       const connection = bySystemId.get(host.nodeRef) ?? {

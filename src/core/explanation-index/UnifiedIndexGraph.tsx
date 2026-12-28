@@ -14,7 +14,6 @@ import type { TypeRelationGraph } from '../../knowledge/typeRelations';
 import {
   TypeRelationKind,
   type ExplanationIndexSelection,
-  type ExplanationSelection,
   type KnowledgeEdge,
   type KnowledgeNode,
 } from '../../types';
@@ -62,7 +61,6 @@ interface Props {
   nodePool: Record<string, NodeIndexEntry>;
   /** 宇宙树里「知识节点 id → 目录分组标签」，容器框据此走包的双轴形态 */
   knowledgeGroups?: ReadonlyMap<string, string>;
-  activeSelection: ExplanationSelection | null;
   editable: boolean;
   /**
    * 删除能力独立开关（默认 true）：只把守"删除"相关能力（单节点删除按钮、成员删除、
@@ -255,7 +253,6 @@ export function UnifiedIndexGraph({
   excludedKnowledgeNodeIds = new Set(),
   nodePool,
   knowledgeGroups,
-  activeSelection,
   editable,
   deletable = true,
   isEditing,

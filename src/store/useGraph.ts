@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import type {
-  GraphNode,
-  GraphEdge,
   NotificationItem,
   ThemeType,
-  Perspective,
   TreeNode,
   NodeExplanation,
   Question,
@@ -15,9 +12,6 @@ import type {
   ExplanationTab,
   ExplanationTable,
   TreeRefSupplement,
-  Rule,
-  ViewScope,
-  ViewDataPack,
   AppView,
   ExplanationIndexSelection,
   ExplanationSelection,
@@ -30,8 +24,7 @@ import {
   createTreeEntry,
   genId,
 } from '../knowledge/defaults';
-import { extractSubgraph } from '../knowledge/extractSubgraph';
-import { assertFullPool, cardOf, cardOrEmpty, nodesMissingCard } from '../knowledge/poolIntegrity';
+import { assertFullPool, cardOrEmpty, nodesMissingCard } from '../knowledge/poolIntegrity';
 import {
   planIncompletePoolPersist,
   type IncompletePoolWrite,
@@ -61,7 +54,7 @@ import {
   removeTreeChild,
   updateTreeNode,
 } from '../knowledge/treeUtils';
-import { resolvePoolIdFromTree, resolvePoolIdFromTreeNode } from '../knowledge/treeSelection';
+import { resolvePoolIdFromTree } from '../knowledge/treeSelection';
 import {
   createTreeBindingEdge,
   createTreeBindingEdgesForSubtree,
@@ -131,17 +124,12 @@ function emptyStateForIndexFirst(): PersistedAppState {
     treeData: initialApp.treeData,
     nodePool: {},
     knowledgeEdges: [],
-    graph: initialApp.graph,
     questions: [],
-    rules: [],
-    perspectives: [],
     evolutionEvents: [],
     versionChains: [],
   } as unknown as PersistedAppState;
 }
-const DEFINITION_TAB_ID = 'def';
-
-function pagesForTab(card: NodeExplanation, tab: NodeExplanation['tabs'][number]): ExplanationPage[] {
+function pagesForTab(tab: NodeExplanation['tabs'][number]): ExplanationPage[] {
   if (tab.pages?.length) return tab.pages;
   return [];
 }
@@ -173,21 +161,7 @@ function findTabRecursive(tabs: ExplanationTab[], tabId: string): ExplanationTab
     }
   }
   return null;
-}
-
-/** 在 Tab 树中按 ID 查找路径（从根到目标，包含目标本身）。找不到返回 null。 */
-function findTabPath(tabs: ExplanationTab[], tabId: string): ExplanationTab[] | null {
-  for (const tab of tabs) {
-    if (tab.id === tabId) return [tab];
-    if (tab.tabs) {
-      const subPath = findTabPath(tab.tabs, tabId);
-      if (subPath) return [tab, ...subPath];
-    }
-  }
-  return null;
-}
-
-/** 在 Tab 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
+}/** 在 Tab 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
 function mapTabRecursive(
   tabs: ExplanationTab[],
   tabId: string,
@@ -198,40 +172,7 @@ function mapTabRecursive(
     if (tab.tabs) return { ...tab, tabs: mapTabRecursive(tab.tabs, tabId, fn) };
     return tab;
   });
-}
-
-/** 在 Tab 树中删除匹配 ID 的节点（返回新树）。 */
-function removeTabRecursive(tabs: ExplanationTab[], tabId: string): ExplanationTab[] {
-  return tabs
-    .filter((tab) => tab.id !== tabId)
-    .map((tab) => (tab.tabs ? { ...tab, tabs: removeTabRecursive(tab.tabs, tabId) } : tab));
-}
-
-/** 在 Page 树中按 ID 查找 Page 节点。 */
-function findPageRecursive(pages: ExplanationPage[], pageId: string): ExplanationPage | null {
-  for (const page of pages) {
-    if (page.id === pageId) return page;
-    if (page.pages) {
-      const found = findPageRecursive(page.pages, pageId);
-      if (found) return found;
-    }
-  }
-  return null;
-}
-
-/** 在 Page 树中按 ID 查找路径（从根到目标，包含目标本身）。 */
-function findPagePath(pages: ExplanationPage[], pageId: string): ExplanationPage[] | null {
-  for (const page of pages) {
-    if (page.id === pageId) return [page];
-    if (page.pages) {
-      const subPath = findPagePath(page.pages, pageId);
-      if (subPath) return [page, ...subPath];
-    }
-  }
-  return null;
-}
-
-/** 在 Page 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
+}/** 在 Page 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
 function mapPageRecursive(
   pages: ExplanationPage[],
   pageId: string,
@@ -242,41 +183,8 @@ function mapPageRecursive(
     if (page.pages) return { ...page, pages: mapPageRecursive(page.pages, pageId, fn) };
     return page;
   });
-}
-
-/** 在 Page 树中删除匹配 ID 的节点（返回新树）。 */
-function removePageRecursive(pages: ExplanationPage[], pageId: string): ExplanationPage[] {
-  return pages
-    .filter((page) => page.id !== pageId)
-    .map((page) => (page.pages ? { ...page, pages: removePageRecursive(page.pages, pageId) } : page));
-}
-
-/** 给 Page 树的某个节点追加一个子页面（返回新树）。 */
-function appendChildPage(
-  pages: ExplanationPage[],
-  parentPageId: string,
-  child: ExplanationPage,
-): ExplanationPage[] {
-  return mapPageRecursive(pages, parentPageId, (page) => ({
-    ...page,
-    pages: [...(page.pages ?? []), child],
-  }));
-}
-
-/** 给 Tab 树的某个节点追加一个子 Tab（返回新树）。 */
-function appendChildTab(
-  tabs: ExplanationTab[],
-  parentTabId: string,
-  child: ExplanationTab,
-): ExplanationTab[] {
-  return mapTabRecursive(tabs, parentTabId, (tab) => ({
-    ...tab,
-    tabs: [...(tab.tabs ?? []), child],
-  }));
-}
-
-/** 数据文件加载诊断。 */
-export interface DataLoadReport {
+}/** 数据文件加载诊断。 */
+interface DataLoadReport {
   loadedAt: number;
   /** 加载失败、已禁止回写的切片 */
   failures: SliceFailure[];
@@ -287,7 +195,7 @@ export interface DataLoadReport {
 }
 
 /** 外部修改与本地未保存编辑冲突的切片条目 */
-export interface ExternalConflictItem {
+interface ExternalConflictItem {
   key: PersistedSliceKey;
   file: string;
   label: string;
@@ -295,10 +203,6 @@ export interface ExternalConflictItem {
 }
 
 interface GraphState {
-  axioms: GraphNode[];
-  mechanisms: GraphNode[];
-  conclusions: GraphNode[];
-  edges: GraphEdge[];
   selectedNodeId: string | null;
   selectedTreeNodeId: string | null;
   focusNodeId: string | null;
@@ -317,8 +221,6 @@ interface GraphState {
   knowledgeEdges: KnowledgeEdge[];
 
   questions: Question[];
-  rules: Rule[];
-  perspectives: Perspective[];
   evolutionEvents: KnowledgeEvolutionEvent[];
   versionChains: VersionChain[];
 
@@ -330,12 +232,10 @@ interface GraphState {
    */
   linkImportJobs: LinkImportJob[];
   theme: ThemeType;
-  currentPerspective: Perspective | null;
   activeView: AppView;
   selectedSupertag: string | null;
   activeEventId: string | null;
   followSelection: boolean;
-  history: Array<{ action: string; data: unknown }>;
 
   /**
    * 最近一次数据文件加载的诊断结果。`failures` 里的切片处于"禁止回写"状态：
@@ -408,7 +308,7 @@ interface GraphState {
   removeContainmentRelation: (id: string) => boolean;
   updateKnowledgeNodeMeta: (
     id: string,
-    patch: Partial<Pick<KnowledgeNode, 'role' | 'dimensions' | 'tags' | 'kind' | 'mechanismSpec'>>,
+    patch: Partial<Pick<KnowledgeNode, 'dimensions' | 'tags' | 'kind' | 'mechanismSpec'>>,
   ) => void;
   updateKnowledgeEdgeRelationKind: (
     id: string,
@@ -419,10 +319,6 @@ interface GraphState {
     viewDimensions: NonNullable<KnowledgeNode['viewDimensions']>,
   ) => void;
 
-  addNode: (node: GraphNode, zone: 'axiom' | 'mechanism' | 'conclusion') => void;
-  removeNode: (id: string) => void;
-  addEdge: (edge: GraphEdge) => void;
-  removeEdge: (id: string) => void;
 
   addNotification: (message: string, type: NotificationItem['type']) => void;
   removeNotification: (id: string) => void;
@@ -431,7 +327,6 @@ interface GraphState {
   setActiveEvent: (id: string | null) => void;
   setFollowSelection: (follow: boolean) => void;
   openSupertag: (tag: string) => void;
-  undo: () => void;
 
   toggleQuestion: (id: string) => void;
   addQuestion: (text: string, relatedNodeId?: string) => void;
@@ -662,15 +557,7 @@ function snapshotState(state: GraphState): PersistedAppState {
     treeData: state.treeData,
     nodePool: persistedPool,
     knowledgeEdges: state.knowledgeEdges,
-    graph: {
-      axioms: state.axioms,
-      mechanisms: state.mechanisms,
-      conclusions: state.conclusions,
-      edges: state.edges,
-    },
     questions: state.questions,
-    rules: state.rules,
-    perspectives: state.perspectives,
     evolutionEvents: state.evolutionEvents,
     versionChains: state.versionChains,
   };
@@ -692,13 +579,7 @@ function applyPersisted(set: SetGraphState, data: PersistedAppState) {
     treeData: data.treeData,
     nodePool: data.nodePool,
     knowledgeEdges: data.knowledgeEdges,
-    axioms: data.graph.axioms,
-    mechanisms: data.graph.mechanisms,
-    conclusions: data.graph.conclusions,
-    edges: data.graph.edges,
     questions: data.questions,
-    rules: data.rules,
-    perspectives: data.perspectives,
     evolutionEvents: data.evolutionEvents,
     versionChains: data.versionChains,
     selectedNodeId: null,
@@ -1001,10 +882,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
   let initializePromise: Promise<void> | null = null;
 
   return {
-    axioms: initialApp.graph.axioms,
-    mechanisms: initialApp.graph.mechanisms,
-    conclusions: initialApp.graph.conclusions,
-    edges: initialApp.graph.edges,
     selectedNodeId: null,
     selectedTreeNodeId: null,
     focusNodeId: null,
@@ -1015,19 +892,15 @@ export const useGraphStore = create<GraphState>((set, get) => {
     nodePool: initialApp.nodePool,
     knowledgeEdges: initialApp.knowledgeEdges,
     questions: initialApp.questions,
-    rules: initialApp.rules,
-    perspectives: initialApp.perspectives,
     evolutionEvents: initialApp.evolutionEvents,
     versionChains: initialApp.versionChains,
     notifications: [],
     linkImportJobs: [],
     theme: 'dark',
-    currentPerspective: null,
-    activeView: 'universe',
+    activeView: 'galaxy',
     selectedSupertag: null,
     activeEventId: null,
     followSelection: true,
-    history: [],
     dataLoadReport: null,
     externalConflicts: [],
     nodeContentStatus: {},
@@ -1240,32 +1113,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // Update focusNodeId so RelationNetwork and questions follow the opened card,
       // but leave selectedTreeNodeId (left-panel cursor) untouched.
       const state = get();
-      const view = extractSubgraph(state.nodePool, state.knowledgeEdges, {
-        focus: id,
-        scope: 'neighbor',
-        dimension: state.currentPerspective?.id ?? 'all',
-      });
-      const axioms: GraphNode[] = [];
-      const mechanisms: GraphNode[] = [];
-      const conclusions: GraphNode[] = [];
-      const edges: GraphEdge[] = view.edges.map((e) => ({
-        id: e.id, source: e.source, target: e.target, type: e.type, label: e.label,
-      }));
-      for (const n of view.nodes) {
-        const gn: GraphNode = {
-          id: n.id, label: n.label, x: 0, y: 0,
-          color: n.role === 'axiom' ? '#ff6b6b' : n.role === 'subsystem' ? '#8b5cf6' : '#58B2DC',
-          size: n.id === id ? 14 : 9, zone: (n.role === 'axiom' ? 'axiom' : n.role === 'conclusion' ? 'conclusion' : 'mechanism') as GraphNode['zone'],
-          phase: 0, glow: n.id === id,
-        };
-        if (n.role === 'axiom') axioms.push(gn);
-        else if (n.role === 'conclusion') conclusions.push(gn);
-        else mechanisms.push(gn);
-      }
       set({
         selectedNodeId: id,
         focusNodeId: id,
-        axioms, mechanisms, conclusions, edges,
         selectedQuestionId: pickQuestionForFocus(state.questions, id),
         activeExplanationSelection:
           state.selectedNodeId === id ? state.activeExplanationSelection : null,
@@ -1369,42 +1219,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const treeNode = findTreeNodeById(state.treeData, treeNodeId);
       if (!treeNode?.nodeRef) return;
       const nodeId = treeNode.nodeRef;
-      const focusNodeId = nodeId;
-
-      // 鎻愬彇瀛愬浘鏁版嵁骞跺～鍏?graph
-      const view = extractSubgraph(state.nodePool, state.knowledgeEdges, {
-        focus: nodeId,
-        scope: 'neighbor',
-        dimension: state.currentPerspective?.id ?? 'all',
-      });
-
-      const axioms: GraphNode[] = [];
-      const mechanisms: GraphNode[] = [];
-      const conclusions: GraphNode[] = [];
-      const edges: GraphEdge[] = view.edges.map(e => ({
-        id: e.id,
-        source: e.source,
-        target: e.target,
-        type: e.type || 'related',
-        label: e.label || '',
-      }));
-
-      view.nodes.forEach(n => {
-        const gNode: GraphNode = {
-          id: n.id,
-          label: n.label,
-          x: n.layoutHint?.x ?? (0.2 + Math.random() * 0.6),
-          y: n.layoutHint?.y ?? (0.3 + Math.random() * 0.4),
-          color: n.layoutHint?.color ?? '#8b5cf6',
-          size: n.layoutHint?.size ?? 22,
-          zone: (n.role as any) || 'mechanism',
-          phase: Math.random() * Math.PI * 2,
-          glow: true,
-        };
-        if (n.role === 'axiom') axioms.push(gNode);
-        else if (n.role === 'conclusion') conclusions.push(gNode);
-        else mechanisms.push(gNode);
-      });
 
       set({
         // 星系里点目录树是「就地联动」，不应该把用户踢回索引视图。
@@ -1414,13 +1228,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
             : 'index',
         selectedTreeNodeId: treeNodeId,
         selectedNodeId: nodeId,
-        focusNodeId: focusNodeId,
-        selectedQuestionId: pickQuestionForFocus(state.questions, focusNodeId),
+        focusNodeId: nodeId,
+        selectedQuestionId: pickQuestionForFocus(state.questions, nodeId),
         activeExplanationSelection: null,
-        axioms,
-        mechanisms,
-        conclusions,
-        edges,
       });
     },
 
@@ -1630,67 +1440,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
       persist();
     },
 
-    addNode: (node, zone) => {
-      const state = get();
-      const key = (zone === 'axiom' ? 'axioms' : zone === 'mechanism' ? 'mechanisms' : 'conclusions') as 'axioms' | 'mechanisms' | 'conclusions';
-      set({
-        [key]: [...state[key], node],
-        history: [
-          ...state.history,
-          {
-            action: 'addNode',
-            data: {
-              axioms: state.axioms,
-              mechanisms: state.mechanisms,
-              conclusions: state.conclusions,
-            },
-          },
-        ],
-      });
-      persist();
-    },
-
-    removeNode: (id) => {
-      const state = get();
-      const prev = {
-        axioms: state.axioms,
-        mechanisms: state.mechanisms,
-        conclusions: state.conclusions,
-        edges: state.edges,
-        selectedNodeId: state.selectedNodeId,
-        hoveredNodeId: state.hoveredNodeId,
-      };
-
-      set({
-        axioms: state.axioms.filter((n) => n.id !== id),
-        mechanisms: state.mechanisms.filter((n) => n.id !== id),
-        conclusions: state.conclusions.filter((n) => n.id !== id),
-        edges: state.edges.filter((e) => e.source !== id && e.target !== id),
-        selectedNodeId: state.selectedNodeId === id ? null : state.selectedNodeId,
-        hoveredNodeId: state.hoveredNodeId === id ? null : state.hoveredNodeId,
-        history: [...state.history, { action: 'removeNode', data: prev }],
-      });
-      persist();
-    },
-
-    addEdge: (edge) => {
-      const state = get();
-      set({
-        edges: [...state.edges, edge],
-        history: [...state.history, { action: 'addEdge', data: [...state.edges] }],
-      });
-      persist();
-    },
-
-    removeEdge: (id) => {
-      const state = get();
-      set({
-        edges: state.edges.filter((e) => e.id !== id),
-        history: [...state.history, { action: 'removeEdge', data: [...state.edges] }],
-      });
-      persist();
-    },
-
     addNotification: (message, type) => {
       const id = genId('notif');
       set((s) => ({
@@ -1717,47 +1466,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const selectedSupertag = normalizeSupertag(tag);
       if (!selectedSupertag) return;
       set({ selectedSupertag, activeView: 'supertags' });
-    },
-
-    undo: () => {
-      const state = get();
-      const last = state.history[state.history.length - 1];
-      if (!last) return;
-      const data = last.data as Record<string, unknown>;
-      if (last.action === 'addNode') {
-        set({
-          axioms: data.axioms as GraphNode[],
-          mechanisms: data.mechanisms as GraphNode[],
-          conclusions: data.conclusions as GraphNode[],
-        });
-      } else if (last.action === 'removeNode') {
-        set({
-          axioms: data.axioms as GraphNode[],
-          mechanisms: data.mechanisms as GraphNode[],
-          conclusions: data.conclusions as GraphNode[],
-          edges: data.edges as GraphEdge[],
-          selectedNodeId: data.selectedNodeId as string | null,
-          hoveredNodeId: data.hoveredNodeId as string | null,
-        });
-      } else if (last.action === 'removeTreeNode') {
-        const treeData = data.treeData as TreeNode;
-        const nodePool = data.nodePool as Record<string, KnowledgeNode>;
-        const knowledgeEdges = (data.knowledgeEdges as KnowledgeEdge[]) ?? get().knowledgeEdges;
-        set({
-          treeData,
-          nodePool,
-          knowledgeEdges,
-          questions: (data.questions as Question[]) ?? get().questions,
-          selectedNodeId: data.selectedNodeId as string | null,
-          selectedTreeNodeId: data.selectedTreeNodeId as string | null,
-          selectedQuestionId: data.selectedQuestionId as string | null,
-          focusNodeId: data.focusNodeId as string | null,
-        });
-        persist();
-      } else if (last.action === 'addEdge') {
-        set({ edges: data as unknown as GraphEdge[] });
-      }
-      set((s) => ({ history: s.history.slice(0, -1) }));
     },
 
     toggleQuestion: (id) => {
@@ -2009,7 +1717,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
       const tab = findTabRecursive(cardOrEmpty(existing).tabs, tabId);
       if (!tab) return;
-      const pages = pagesForTab(cardOrEmpty(existing), tab);
+      const pages = pagesForTab(tab);
       const nextPages = mapPageRecursive(pages, pageId, (page) => ({ ...page, content }));
       if (nextPages.every((page, index) => page === pages[index])) return;
 
@@ -2027,7 +1735,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
       const tab = findTabRecursive(cardOrEmpty(existing).tabs, tabId);
       if (!tab) return;
-      const pages = pagesForTab(cardOrEmpty(existing), tab);
+      const pages = pagesForTab(tab);
       const nextPages = mapPageRecursive(pages, pageId, (page) => ({ ...page, table }));
       if (nextPages.every((page, index) => page === pages[index])) return;
 
@@ -2350,7 +2058,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         selectedQuestionId = null;
       }
 
-      // 10. Save state to store, record history for undo, and persist
+      // 10. Save state to store and persist
       set({
         treeData: nextTree,
         nodePool,
@@ -2360,22 +2068,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
         selectedNodeId,
         focusNodeId,
         selectedQuestionId,
-        history: [
-          ...state.history,
-          {
-            action: 'removeTreeNode',
-            data: {
-              treeData: state.treeData,
-              nodePool: state.nodePool,
-              knowledgeEdges: state.knowledgeEdges,
-              questions: state.questions,
-              selectedNodeId: state.selectedNodeId,
-              selectedTreeNodeId: state.selectedTreeNodeId,
-              selectedQuestionId: state.selectedQuestionId,
-              focusNodeId: state.focusNodeId,
-            },
-          },
-        ],
       });
       persist();
     },

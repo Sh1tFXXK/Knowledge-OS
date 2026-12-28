@@ -14,14 +14,12 @@ const POOL = {
     id: 'full',
     label: '全字段节点',
     tags: ['t'],
-    role: 'axiom',
     dimensions: ['d'],
     status: 'archived-redirect',
     redirectTo: 'full-2',
     canonicalNodeId: 'full',
     parentId: 'root',
     projection: false,
-    layoutHint: { x: 1 },
     locked: true,
     card: { nodeId: 'full', title: '全字段节点', rootContent: 'root', tabs: [{ id: 'x', label: 'X', content: 'c' }] },
   },
@@ -36,7 +34,6 @@ test('索引带出真源的全部非 card 字段（含冷门字段）', () => {
   assert.equal(full.canonicalNodeId, 'full');
   assert.equal(full.parentId, 'root');
   assert.equal(full.projection, false);
-  assert.deepEqual(full.layoutHint, { x: 1 });
   assert.equal(full.locked, true);
 });
 

@@ -31,7 +31,7 @@ export type ExplanationIndexOperation =
   | { kind: ExplanationIndexOperationKind.Merge }
   | { kind: ExplanationIndexOperationKind.SetWeight; weight: number };
 
-export interface ExplanationIndexMutationResult {
+interface ExplanationIndexMutationResult {
   explanation: NodeExplanation;
   selection: ExplanationIndexSelection;
   changed: boolean;
@@ -223,7 +223,7 @@ export function setExplanationIndexItemTags(
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return explanation;
-  const pages = explicitPagesForTab(explanation, tab);
+  const pages = explicitPagesForTab(tab);
   const location = findPageLocation(pages, selection.pageId);
   if (!location || areSupertagsEqual(location.page.tags ?? [], tags)) return explanation;
   const mapped = mapPages(pages, selection.pageId, (page) => ({
@@ -289,7 +289,7 @@ function renameItem(
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
-  const pages = explicitPagesForTab(explanation, tab);
+  const pages = explicitPagesForTab(tab);
   const mapped = mapPages(pages, selection.pageId, (page) => ({ ...page, label: trimmed }));
   return mapped.found
     ? changed(replaceTabPages(explanation, selection.tabId, mapped.items), selection)
@@ -315,7 +315,7 @@ function splitItem(
 
   if (selection.pageId === null) {
     const tab = findTab(explanation.tabs, selection.tabId);
-    if (!tab || tab.tabs?.length || explicitPagesForTab(explanation, tab).length > 0) {
+    if (!tab || tab.tabs?.length || explicitPagesForTab(tab).length > 0) {
       return unchanged(explanation, selection);
     }
     const pages = Array.from({ length: childCount }, () => createBlankPage(createId('page')));
@@ -327,7 +327,7 @@ function splitItem(
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
-  const pages = explicitPagesForTab(explanation, tab);
+  const pages = explicitPagesForTab(tab);
   let children: ExplanationPage[] = [];
   const mapped = mapPages(pages, selection.pageId, (page) => {
     if (page.pages?.length) return page;
@@ -363,14 +363,14 @@ function addChild(
     if (!tab) return unchanged(explanation, selection);
     const child = { ...createBlankPage(createId('page')), label: trimmed };
     return changed(
-      replaceTabPages(explanation, tab.id, [...explicitPagesForTab(explanation, tab), child]),
+      replaceTabPages(explanation, tab.id, [...explicitPagesForTab(tab), child]),
       contentSelection(explanation.nodeId, tab.id, child.id),
     );
   }
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
-  const pages = explicitPagesForTab(explanation, tab);
+  const pages = explicitPagesForTab(tab);
   const child: ExplanationPage = { ...createBlankPage(createId('page')), label: trimmed };
   const mapped = mapPages(pages, selection.pageId, (page) => {
     return { ...page, pages: [...(page.pages ?? []), child] };
@@ -410,7 +410,7 @@ function addSibling(
   if (!tab) return unchanged(explanation, selection);
   const sibling = createBlankPage(createId('page'));
   const inserted = insertPageSibling(
-    explicitPagesForTab(explanation, tab),
+    explicitPagesForTab(tab),
     selection.pageId,
     sibling,
   );
@@ -435,7 +435,7 @@ export function canRemoveExplanationIndexSelection(
   }
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return false;
-  const location = findPageLocation(explicitPagesForTab(explanation, tab), selection.pageId);
+  const location = findPageLocation(explicitPagesForTab(tab), selection.pageId);
   if (!location) return false;
   return true;
 }
@@ -464,7 +464,7 @@ function removeItem(
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
-  const removed = removePage(explicitPagesForTab(explanation, tab), selection.pageId);
+  const removed = removePage(explicitPagesForTab(tab), selection.pageId);
   if (!removed.found) return unchanged(explanation, selection);
   const nextExplanation = replaceTabPages(explanation, tab.id, removed.items);
   return changed(nextExplanation, contentSelection(explanation.nodeId, tab.id, null));
@@ -484,7 +484,7 @@ function mergeItem(
 
   if (selection.pageId === null) {
     const tab = findTab(explanation.tabs, selection.tabId);
-    if (!tab || (!tab.tabs?.length && explicitPagesForTab(explanation, tab).length === 0)) {
+    if (!tab || (!tab.tabs?.length && explicitPagesForTab(tab).length === 0)) {
       return unchanged(explanation, selection);
     }
     const mapped = mapTabs(explanation.tabs, tab.id, (item) => ({
@@ -503,7 +503,7 @@ function mergeItem(
 
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
-  const pages = explicitPagesForTab(explanation, tab);
+  const pages = explicitPagesForTab(tab);
   let didMerge = false;
   const mapped = mapPages(pages, selection.pageId, (page) => {
     if (!page.pages?.length) return page;
@@ -538,7 +538,7 @@ function setWeight(
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return unchanged(explanation, selection);
   const mapped = mapPages(
-    explicitPagesForTab(explanation, tab),
+    explicitPagesForTab(tab),
     selection.pageId,
     (page) => ({ ...page, weight }),
   );

@@ -1,4 +1,3 @@
-import type { NodeIndexEntry } from '../types';
 import { useState, useMemo } from 'react';
 import { useGraphStore } from '../store/useGraph';
 import type { QuestionAnswerStep } from '../types';

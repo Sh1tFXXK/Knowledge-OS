@@ -1,5 +1,4 @@
 import type { NodeIndexEntry } from '../../types';
-import type { KnowledgeNode } from '../../types';
 import type { MatrixProjection } from '../../knowledge/projection';
 
 export default function ProjectionReferences({

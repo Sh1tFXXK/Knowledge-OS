@@ -15,14 +15,17 @@
   background: var(--bg-primary);
 }
 
-#app.is-index-focus,
-#app.is-galaxy-full {
+#app.is-index-focus {
   grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+/* 星系视图：保留左侧目录树，仅隐藏右侧详情面板 */
+#app.is-galaxy-full {
+  grid-template-columns: var(--left-panel-width) minmax(0, 1fr) 0;
 }
 
 #app.is-index-focus .left-panel,
 #app.is-index-focus .right-panel,
-#app.is-galaxy-full .left-panel,
 #app.is-galaxy-full .right-panel {
   visibility: hidden;
   pointer-events: none;
@@ -573,17 +576,6 @@ body.is-resizing-left-panel {
   box-shadow: 0 0 7px rgba(251, 191, 36, 0.45);
 }
 
-.tree-node-cross-hosts {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 3px;
-  margin-left: 5px;
-  font-size: 9.5px;
-  color: rgba(253, 230, 138, 0.85);
-  letter-spacing: 0.02em;
-}
-
 /* 子类的紧凑继承标记：紧跟图标，面板再窄也不会被截掉（完整父类名在 tooltip 里） */
 .tree-node-extends-mark {
   flex-shrink: 0;
@@ -593,18 +585,6 @@ body.is-resizing-left-panel {
   font-weight: 700;
   color: #60a5fa;
   text-shadow: 0 0 6px rgba(96, 165, 250, 0.7);
-}
-
-.tree-node-cross-host {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.22);
-}
-
-.tree-node-cross-host-sep {
-  margin-right: 3px;
-  color: rgba(56, 189, 248, 0.85);
 }
 
 .tree-node-label {
@@ -751,23 +731,9 @@ body.is-resizing-left-panel {
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
 }
-
-.tree-axis-v--api {
-  border-left-color: rgba(139, 92, 246, 0.32);
-}
-.tree-axis-v--api:hover {
-  border-left-color: rgba(139, 92, 246, 0.6);
-}
 .tree-axis-v--api > .tree-axis-v-label,
 .tree-axis-v--api > .tree-axis-v-tip {
   color: rgba(167, 139, 250, 0.9);
-}
-
-.tree-axis-v--pkg {
-  border-left-color: rgba(138, 152, 186, 0.38);
-}
-.tree-axis-v--pkg:hover {
-  border-left-color: rgba(138, 152, 186, 0.62);
 }
 
 /* 领域寄放：独立领域摆在某个目录下，不是它的下级。
@@ -803,73 +769,12 @@ body.is-resizing-left-panel {
 }
 
 /* Perspectives Section - Enhanced */
-.perspectives-section {
-  border-top: 1px solid var(--border-secondary);
-  flex-shrink: 0;
-}
-
-.perspectives-section--enhanced {
-  padding: var(--space-md);
-  background: linear-gradient(180deg, rgba(15,15,25,0.3) 0%, rgba(15,15,25,0.6) 100%);
-}
-
-.perspectives-header {
-  margin-bottom: var(--space-sm);
-  padding-bottom: var(--space-xs);
-  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
-}
-
-.perspectives-label {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
 
 /* Perspective Bars - Clean Minimal Design */
-.perspectives-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: var(--space-md);
-}
-
-.perspective-orb {
-  width: 100%;
-  min-height: 36px;
-  padding: 10px 14px 10px 20px;
-  border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-  border-radius: 6px;
-}
 
 /* Left accent line - only visible on hover/active */
-.perspective-orb::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 0;
-  background: var(--orb-color, var(--accent-purple));
-  border-radius: 2px;
-  transition: height 0.2s ease;
-}
 
 /* Hover state - subtle */
-.perspective-orb:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.perspective-orb:hover::before {
-  height: 20px;
-}
 
 /* Active state - clear indicator */
 .perspective-orb.active {
@@ -882,17 +787,6 @@ body.is-resizing-left-panel {
 }
 
 /* Label - clean typography */
-.orb-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  transition: color 0.2s ease;
-  letter-spacing: 0.01em;
-}
-
-.perspective-orb:hover .orb-label {
-  color: var(--text-secondary);
-}
 
 .perspective-orb.active .orb-label {
   color: var(--text-primary);
@@ -900,9 +794,6 @@ body.is-resizing-left-panel {
 }
 
 /* Remove the dot indicator for cleaner look */
-.orb-label::before {
-  display: none;
-}
 
 .perspective-orb.active .orb-label {
   color: #fff;
@@ -910,66 +801,6 @@ body.is-resizing-left-panel {
 }
 
 /* Coordinate System */
-.coordinate-system {
-  padding: 4px 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-.coordinate-header {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  margin-bottom: var(--space-xs);
-  opacity: 0.8;
-}
-
-.coordinate-display {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: space-around;
-}
-
-.coordinate-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.coord-label {
-  font-size: 9px;
-  color: var(--text-tertiary);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.coord-value {
-  font-size: 13px;
-  color: var(--accent-purple);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  text-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
-}
-
-.perspectives-section--compact .perspectives-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px var(--space-md);
-  font-size: 11px;
-  color: var(--text-tertiary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-
-.perspectives-section--compact #perspectives-container {
-  max-height: 120px;
-  overflow-y: auto;
-}
 
 .tree-tools-bar {
   display: flex;
@@ -1010,17 +841,6 @@ body.is-resizing-left-panel {
   padding: 6px 10px;
 }
 
-.card-meta-details {
-  margin-top: var(--space-sm);
-  font-size: 10px;
-  color: var(--text-tertiary);
-}
-
-.card-meta-details summary {
-  cursor: pointer;
-  padding: 4px 0;
-}
-
 .explanation-panel {
   flex: 4 1 0;
   min-height: 360px;
@@ -1039,46 +859,12 @@ body.is-resizing-left-panel {
   overflow-y: auto;
 }
 
-.perspective-item {
-  display: flex;
-  align-items: center;
-  padding: 5px var(--space-md);
-  cursor: pointer;
-  transition: background var(--transition-fast);
-  gap: 8px;
-}
-
-.perspective-item:hover {
-  background: rgba(139, 92, 246, 0.06);
-}
-
 .perspective-item.active {
   background: rgba(139, 92, 246, 0.1);
 }
 
-.perspective-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.perspective-name {
-  flex: 1;
-  font-size: 12px;
-  color: var(--text-primary);
-}
-
-.perspective-count {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  font-family: var(--font-mono);
-}
-
 /* ═══════════════════════════════════════════
-   Center Area — 上下两段布局
-   上：.center-hero   漏斗图独占
-   下：.center-bottom 规则条 + 子系统卡片
+   Center Area
 ═══════════════════════════════════════════ */
 .center-area {
   grid-area: center;
@@ -1086,147 +872,6 @@ body.is-resizing-left-panel {
   flex-direction: column;
   overflow: hidden;
   background: var(--bg-primary);
-}
-
-.center-full {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* 上半：漏斗图主视图，flex:1 撑满剩余高度，不被任何东西遮挡 */
-.center-hero {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
-}
-
-.kernel-caption {
-  position: absolute;
-  top: 6px;
-  left: 10px;
-  z-index: 2;
-  pointer-events: none;
-  font-size: 10px;
-  color: var(--text-tertiary);
-  opacity: 0.65;
-}
-
-/* 漏斗图背景光晕 — 增强视觉效果 */
-.center-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 40% at 50% 25%, rgba(139,92,246,0.15) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 35% at 30% 50%, rgba(236,72,153,0.12) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 35% at 70% 75%, rgba(6,182,212,0.12) 0%, transparent 65%),
-    linear-gradient(180deg, rgba(139,92,246,0.03) 0%, rgba(236,72,153,0.05) 50%, rgba(6,182,212,0.03) 100%);
-  pointer-events: none;
-  z-index: 0;
-  animation: bgPulse 8s ease-in-out infinite;
-}
-
-/* 增强背景层 */
-.kernel-bg-enhanced {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(139,92,246,0.08) 0%, transparent 50%),
-    radial-gradient(circle at 20% 80%, rgba(236,72,153,0.06) 0%, transparent 40%),
-    radial-gradient(circle at 80% 20%, rgba(6,182,212,0.06) 0%, transparent 40%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* 上下文标题 */
-.kernel-context-header {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 10;
-  pointer-events: none;
-  padding: 4px 12px;
-  background: rgba(15, 15, 25, 0.55);
-  border: 0;
-  border-radius: 4px;
-  backdrop-filter: blur(12px);
-}
-
-.context-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--accent-purple);
-  letter-spacing: 0.05em;
-  margin-bottom: 4px;
-  text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-}
-
-.context-subtitle {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  opacity: 0.8;
-}
-
-/* 背景脉动动画 */
-@keyframes bgPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.85; }
-}
-
-#graph-canvas {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  z-index: 1;
-}
-
-/* Graph Zone Labels */
-.zone-label {
-  position: absolute;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.7;
-}
-
-.zone-label .zone-subtitle {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--text-tertiary);
-  opacity: 0.6;
-  display: block;
-  margin-top: 2px;
-}
-
-/* Graph Title */
-.graph-title {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.graph-title h2 {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: 0.05em;
-}
-
-.graph-title p {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  margin-top: 2px;
 }
 
 /* 中心：统一视图容器 */
@@ -1238,19 +883,6 @@ body.is-resizing-left-panel {
   flex-direction: column;
   overflow: hidden;
 }
-.center-full { display: none; } /* deprecated */
-
-/* 下半：规则（可折叠）+ 邻域条，限制高度给漏斗留空间 */
-.center-bottom {
-  flex-shrink: 0;
-  max-height: 88px;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border-secondary);
-  background: var(--bg-secondary);
-  overflow: hidden;
-}
-
 /* Right Panel — 标签切换，一次只显示一块 */
 .right-panel {
   grid-area: right;
@@ -1282,32 +914,6 @@ body.is-resizing-right-panel .right-panel-resize-handle {
 body.is-resizing-right-panel {
   cursor: col-resize;
   user-select: none;
-}
-
-.right-panel-tabs {
-  display: flex;
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--border-secondary);
-  padding: 4px 6px;
-  gap: 4px;
-}
-
-.right-panel-tab {
-  flex: 1;
-  padding: 6px 4px;
-  font-size: 11px;
-  color: var(--text-tertiary);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.right-panel-tab:hover {
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .right-panel-tab.active {
@@ -1363,42 +969,6 @@ body.is-resizing-right-panel {
   font-weight: 400;
 }
 
-.right-section-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Bottom Panel — 已并入 .center-bottom，此规则保留兼容性 */
-.bottom-panel {
-  display: none;
-}
-
-.bottom-left {
-  width: 200px;
-  flex-shrink: 0;
-  padding: var(--space-md);
-  border-right: 1px solid var(--border-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.bottom-center {
-  flex: 1;
-  padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.bottom-right {
-  width: 100px;
-  flex-shrink: 0;
-  padding: var(--space-md);
-  border-left: 1px solid var(--border-secondary);
-}
-
 /* Toolbar */
 .toolbar {
   grid-area: toolbar;
@@ -1409,79 +979,6 @@ body.is-resizing-right-panel {
   border-top: 1px solid var(--border-secondary);
   gap: var(--space-md);
   z-index: 100;
-}
-
-.toolbar-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  letter-spacing: 0.02em;
-}
-
-.toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex: 1;
-  overflow-x: auto;
-}
-
-.toolbar-status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-shrink: 0;
-}
-
-.toolbar-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  border: 1px solid transparent;
-  background: none;
-  font-family: var(--font-sans);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.toolbar-item:hover {
-  background: var(--accent-purple-dim);
-  color: var(--text-primary);
-  border-color: rgba(139, 92, 246, 0.3);
-}
-
-.toolbar-item-primary {
-  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
-  color: #fff;
-  border-color: var(--accent-purple);
-}
-
-.toolbar-item-primary:hover {
-  opacity: 0.9;
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
-}
-
-.toolbar-item .item-icon {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.toolbar-divider {
-  width: 1px;
-  height: 20px;
-  background: var(--border-secondary);
-  flex-shrink: 0;
-  margin: 0 4px;
 }
 
 /* Shared Input */
@@ -1606,24 +1103,9 @@ body.is-resizing-right-panel {
   to   { transform: translateX(0);    opacity: 1; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
 }
 
 /* Apply animations to specific elements */
@@ -1655,17 +1137,6 @@ body.is-resizing-right-panel {
 
 .perspective-orb.active {
   animation: pulse 2s ease-in-out infinite;
-}
-
-.coord-value {
-  animation: pulse 3s ease-in-out infinite;
-}
-
-.tree-node-ref {
-  color: var(--accent-purple);
-  font-size: 9px;
-  opacity: 0.7;
-  margin-left: 3px;
 }
 
 /* 问题卡拖入目录树时的目标行高亮（与目录拖拽的 drop-target 区分色） */

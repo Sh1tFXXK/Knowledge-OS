@@ -83,7 +83,7 @@ async function fetchSlice<T>(
 }
 
 /** 外部修改过的切片重载结果：失败列表用于上报冲突（禁止用旧内存态回写该切片）。 */
-export interface ReloadedSlices {
+interface ReloadedSlices {
   patches: Partial<PersistedAppState>;
   loadedKeys: PersistedSliceKey[];
   /** 失败只收「会落盘」的切片：派生索引失败不构成「禁止回写」（见下方收集处） */
@@ -172,7 +172,7 @@ export async function reloadSlicesFromFiles(keys: readonly LoadableSliceKey[]): 
   return { patches, loadedKeys, failures, warnings };
 }
 
-export interface ExternalChangeMessage {
+interface ExternalChangeMessage {
   type: 'changed';
   file: string;
   mtimeMs: number;

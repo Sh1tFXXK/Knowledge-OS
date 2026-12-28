@@ -1,5 +1,5 @@
 import type {
-  NodeIndexEntry, AtomBinding, KnowledgeNode, ViewDimension, ViewSection } from '../types';
+  NodeIndexEntry, AtomBinding, ViewDimension, ViewSection } from '../types';
 import { hasSupertag } from './supertags';
 
 export interface MatrixProjection {
@@ -27,22 +27,6 @@ export function resolveSectionAtoms(
 
   return atoms.filter((atom) => !!nodePool[atom.nodeId]);
 }
-
-export function collectProjectedNodeIds(
-  viewDimensions: ViewDimension[] | undefined,
-  nodePool: Record<string, NodeIndexEntry>,
-): Set<string> {
-  const ids = new Set<string>();
-  for (const dim of viewDimensions ?? []) {
-    for (const section of dim.sections) {
-      for (const atom of resolveSectionAtoms(section, nodePool)) {
-        ids.add(atom.nodeId);
-      }
-    }
-  }
-  return ids;
-}
-
 export function removeNodeRefsFromViewDimensions(
   viewDimensions: ViewDimension[] | undefined,
   removedIds: Set<string>,

@@ -1,13 +1,12 @@
 import type { NodeIndexEntry } from '../types';
 import { useState, useMemo } from 'react';
 import { useGraphStore } from '../store/useGraph';
-import type { KnowledgeNode } from '../types';
 import { useDebouncedValue, useProgressiveRender } from './useProgressiveRender';
 
 type ViewMode = 'table' | 'cards';
-type SortBy = 'name' | 'role' | 'created' | 'dimensions';
+type SortBy = 'name' | 'created' | 'dimensions';
 type SortOrder = 'asc' | 'desc';
-type GroupBy = 'none' | 'role' | 'dimension' | 'shared';
+type GroupBy = 'none' | 'dimension' | 'shared';
 
 /** 池内数据来自外部文件与导入脚本，字段类型不能假设，渲染前统一兜底。 */
 function labelOf(node: NodeIndexEntry): string {
@@ -41,10 +40,8 @@ function previewOf(node: NodeIndexEntry): string {
 
 export default function NodeDatabase() {
   const nodePool = useGraphStore((s) => s.nodePool);
-  const perspectives = useGraphStore((s) => s.perspectives);
   const openCard = useGraphStore((s) => s.openCard);
   const removeKnowledgeNode = useGraphStore((s) => s.removeKnowledgeNode);
-  const updateKnowledgeNodeMeta = useGraphStore((s) => s.updateKnowledgeNodeMeta);
   const addNotification = useGraphStore((s) => s.addNotification);
 
   const [viewMode, setViewMode] = useState<ViewMode>('table');
@@ -52,7 +49,6 @@ export default function NodeDatabase() {
   const [sortBy, setSortBy] = useState<SortBy>('name');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [groupBy, setGroupBy] = useState<GroupBy>('none');
-  const [filterRole, setFilterRole] = useState<string>('all');
   const [filterDimension, setFilterDimension] = useState<string>('all');
 
   // 收集所有存在的维度（动态从节点中提取）
@@ -91,11 +87,6 @@ export default function NodeDatabase() {
       );
     }
 
-    // 角色过滤
-    if (filterRole !== 'all') {
-      result = result.filter((node) => node.role === filterRole);
-    }
-
     // 维度过滤
     if (filterDimension !== 'all') {
       result = result.filter((node) =>
@@ -104,7 +95,7 @@ export default function NodeDatabase() {
     }
 
     return result;
-  }, [nodes, debouncedSearch, filterRole, filterDimension]);
+  }, [nodes, debouncedSearch, filterDimension]);
 
   // 排序
   const sortedNodes = useMemo(() => {
@@ -115,9 +106,6 @@ export default function NodeDatabase() {
       switch (sortBy) {
         case 'name':
           compareValue = labelOf(a).localeCompare(labelOf(b), 'zh-CN');
-          break;
-        case 'role':
-          compareValue = (a.role || '').localeCompare(b.role || '', 'zh-CN');
           break;
         case 'dimensions':
           compareValue = (a.dimensions?.length || 0) - (b.dimensions?.length || 0);
@@ -144,13 +132,6 @@ export default function NodeDatabase() {
       let groupKey = '未分类';
 
       switch (groupBy) {
-        case 'role':
-          groupKey = node.role === 'axiom' ? '公理'
-            : node.role === 'mechanism' ? '机制'
-            : node.role === 'conclusion' ? '结论'
-            : node.role === 'subsystem' ? '子系统'
-            : '其他';
-          break;
         case 'dimension':
           const dims = dimensionsOf(node);
           groupKey = dims.length > 0 ? dims[0] : '无维度';
@@ -171,7 +152,7 @@ export default function NodeDatabase() {
 
   // 渐进渲染：滚动接近底部自动扩容；搜索/过滤/排序变化时回到初始量
   const { renderLimit, sentinelRef } = useProgressiveRender(
-    [debouncedSearch, filterRole, filterDimension, groupBy, sortBy, sortOrder].join('|'),
+    [debouncedSearch, filterDimension, groupBy, sortBy, sortOrder].join('|'),
     filteredNodes.length,
   );
 
@@ -222,19 +203,6 @@ export default function NodeDatabase() {
 
           <select
             className="input"
-            value={filterRole}
-            onChange={(e) => setFilterRole(e.target.value)}
-            style={{ width: 100, fontSize: 11 }}
-          >
-            <option value="all">所有角色</option>
-            <option value="axiom">公理</option>
-            <option value="mechanism">机制</option>
-            <option value="conclusion">结论</option>
-            <option value="subsystem">子系统</option>
-          </select>
-
-          <select
-            className="input"
             value={filterDimension}
             onChange={(e) => setFilterDimension(e.target.value)}
             style={{ width: 120, fontSize: 11 }}
@@ -252,7 +220,6 @@ export default function NodeDatabase() {
             style={{ width: 100, fontSize: 11 }}
           >
             <option value="none">不分组</option>
-            <option value="role">按角色</option>
             <option value="dimension">按维度</option>
             <option value="shared">按共享</option>
           </select>
@@ -299,9 +266,6 @@ export default function NodeDatabase() {
                     <th onClick={() => toggleSort('name')} style={{ cursor: 'pointer' }}>
                       名称 {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
                     </th>
-                    <th onClick={() => toggleSort('role')} style={{ cursor: 'pointer' }}>
-                      角色 {sortBy === 'role' && (sortOrder === 'asc' ? '↑' : '↓')}
-                    </th>
                     <th onClick={() => toggleSort('dimensions')} style={{ cursor: 'pointer' }}>
                       维度 {sortBy === 'dimensions' && (sortOrder === 'asc' ? '↑' : '↓')}
                     </th>
@@ -317,15 +281,6 @@ export default function NodeDatabase() {
                           {node.shared && <span title="共享节点">⟳</span>}
                           <span>{labelOf(node)}</span>
                         </div>
-                      </td>
-                      <td>
-                        <span className={`role-badge role-${node.role || 'plain'}`}>
-                          {node.role === 'axiom' ? '公理'
-                            : node.role === 'mechanism' ? '机制'
-                            : node.role === 'conclusion' ? '结论'
-                            : node.role === 'subsystem' ? '子系统'
-                            : '-'}
-                        </span>
                       </td>
                       <td>
                         <div className="dimension-tags">
@@ -379,15 +334,6 @@ export default function NodeDatabase() {
                       </button>
                     </div>
                     <div className="node-card-body">
-                      <div className="node-card-meta">
-                        <span className={`role-badge role-${node.role || 'plain'}`}>
-                          {node.role === 'axiom' ? '公理'
-                            : node.role === 'mechanism' ? '机制'
-                            : node.role === 'conclusion' ? '结论'
-                            : node.role === 'subsystem' ? '子系统'
-                            : '其他'}
-                        </span>
-                      </div>
                       {dimensionsOf(node).length > 0 && (
                         <div className="dimension-tags">
                           {dimensionsOf(node).map((dim) => (

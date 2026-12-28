@@ -31,7 +31,6 @@ const transition = (id, source, target) => ({
 function makeFixture({ statesInTree }) {
   const pool = {
     mech: node('mech', KnowledgeNodeKind.Mechanism, {
-      role: 'mechanism',
       mechanismSpec: {
         phenomenonNodeId: 'mech',
         triggerNodeIds: ['trigger'],
@@ -43,7 +42,7 @@ function makeFixture({ statesInTree }) {
         failureNodeIds: [],
       },
     }),
-    trigger: { ...node('trigger', KnowledgeNodeKind.Event), role: 'mechanism' },
+    trigger: { ...node('trigger', KnowledgeNodeKind.Event) },
     participant: node('participant', KnowledgeNodeKind.Concept),
     s1: stateNode('s1'),
     s2: stateNode('s2'),

@@ -45,11 +45,11 @@ interface UniverseTreeProps {
 
 /* ---- Context Menu ---- */
 function ContextMenu({
-  x, y, nodeId, hasChildren, onClose,
+  x, y, onClose,
   onAdd, onRename, onDelete, onAddQuestion, onMove, onCopy,
   canDelete = true, canMove = true, canCopy = true,
 }: {
-  x: number; y: number; nodeId: string; hasChildren: boolean;
+  x: number; y: number;
   onClose: () => void;
   onAdd: () => void; onRename: () => void; onDelete: () => void;
   onMove: () => void;
@@ -154,29 +154,43 @@ function createTreeSelectionStore(initial: Iterable<string>): TreeSelectionStore
  * 数据真源仍是 concept-blocks.json；目录树只读它来标形态，不写入。
  * 与 selectionStore 同法：外部 store + 每个节点自订阅，避免整树重渲染。
  */
+interface TreeCrossHost {
+  id: string;
+  label: string;
+}
+
 interface TreeCrossStore {
   has: (nodeRef: string) => boolean;
-  hostsOf: (nodeRef: string) => string[];
+  hostsOf: (nodeRef: string) => TreeCrossHost[];
+  /** 节点在树中作为领域根时对应的 facet；子级沿树继承这个视角，用来去掉重复的本领域标签。 */
+  facetOfRef: (nodeRef: string) => string | null;
   subscribe: (listener: () => void) => () => void;
-  set: (refs: Set<string>, hosts: Map<string, string[]>) => void;
+  set: (
+    refs: Set<string>,
+    hosts: Map<string, TreeCrossHost[]>,
+    facetOfRef: Map<string, string>,
+  ) => void;
 }
 
 const crossNodeStore: TreeCrossStore = (() => {
   let refs = new Set<string>();
-  let hosts = new Map<string, string[]>();
+  let hosts = new Map<string, TreeCrossHost[]>();
+  let facetByRef = new Map<string, string>();
   const listeners = new Set<() => void>();
   return {
     has: (nodeRef) => refs.has(nodeRef),
     hostsOf: (nodeRef) => hosts.get(nodeRef) ?? [],
+    facetOfRef: (nodeRef) => facetByRef.get(nodeRef) ?? null,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
-    set: (nextRefs, nextHosts) => {
+    set: (nextRefs, nextHosts, nextFacetByRef) => {
       refs = nextRefs;
       hosts = nextHosts;
+      facetByRef = nextFacetByRef;
       for (const listener of listeners) listener();
     },
   };
@@ -241,6 +255,7 @@ const TreeItem = memo(({
   onDragEndNode,
   onDragOverNode,
   onDropNode,
+  perspectiveFacetId = null,
 }: {
   node: TreeNode;
   level?: number;
@@ -276,6 +291,8 @@ const TreeItem = memo(({
   onDragEndNode: () => void;
   onDragOverNode: (nodeId: string) => void;
   onDropNode: (nodeId: string, nextParentId: string) => void;
+  /** 当前目录树的领域视角：祖先已经是某个领域时，交叉标签不再重复该领域。 */
+  perspectiveFacetId?: string | null;
 }) => {
   const isTreeRoot = level === 0;
   const [isOpen, setIsOpen] = useState(isTreeRoot);
@@ -296,6 +313,15 @@ const TreeItem = memo(({
     () => (poolId ? crossNodeStore.has(poolId) : false),
   );
   const crossHosts = isCross && poolId ? crossNodeStore.hostsOf(poolId) : [];
+  const ownFacetId = useSyncExternalStore(
+    crossNodeStore.subscribe,
+    () => (poolId ? crossNodeStore.facetOfRef(poolId) : null),
+  );
+  const childPerspective = ownFacetId ?? perspectiveFacetId;
+  // 视角下的宿主：当前目录已经处在某个领域之下时，该领域不算“交叉出去”的目标。
+  const visibleCrossHosts = perspectiveFacetId
+    ? crossHosts.filter((host) => host.id !== perspectiveFacetId)
+    : crossHosts;
   // 继承关系：本节点是「子类」时，指向父类的信息（来自 knowledge-edges.json 的 extends 边）
   const extendsInfo = useSyncExternalStore(
     extendsStore.subscribe,
@@ -528,7 +554,8 @@ const TreeItem = memo(({
       onDragStartNode={onDragStartNode}
       onDragEndNode={onDragEndNode}
       onDragOverNode={onDragOverNode}
-      onDropNode={onDropNode} />
+      onDropNode={onDropNode}
+      perspectiveFacetId={childPerspective} />
   );
 
   return (
@@ -616,7 +643,7 @@ const TreeItem = memo(({
           {isCross && (
             <span
               className="tree-node-cross-tag"
-              title={crossHosts.length ? `交叉：${crossHosts.join(' × ')}` : '交叉概念'}
+              title={visibleCrossHosts.length ? `交叉：${visibleCrossHosts.map((host) => host.label).join(' × ')}` : '交叉概念'}
             >
               ◆×{Math.max(crossHosts.length, 2)}
             </span>
@@ -644,16 +671,6 @@ const TreeItem = memo(({
           ) : (
             <span className="tree-node-label" title={node.name}>
               {node.name}
-            </span>
-          )}
-          {isCross && crossHosts.length > 0 && (
-            <span className="tree-node-cross-hosts">
-              {crossHosts.map((host, idx) => (
-                <span className="tree-node-cross-host" key={host}>
-                  {idx > 0 && <span className="tree-node-cross-host-sep">×</span>}
-                  {host}
-                </span>
-              ))}
             </span>
           )}
           {extendsInfo && (
@@ -739,8 +756,7 @@ const TreeItem = memo(({
       {contextMenu && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }} onClick={() => setContextMenu(null)} />
-          <ContextMenu x={contextMenu.x} y={contextMenu.y} nodeId={node.id}
-            hasChildren={hasChildren}
+          <ContextMenu x={contextMenu.x} y={contextMenu.y}
             canDelete={level > 0}
             canMove={level > 0}
             canCopy={level > 0}
@@ -869,7 +885,6 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
   const loadDemoData = useGraphStore(s => s.loadDemoData);
 
   const [search, setSearch] = useState('');
-  const [showPerspectives, setShowPerspectives] = useState(false);
   const [showTreeTools, setShowTreeTools] = useState(false);
   const [showAddRoot, setShowAddRoot] = useState(false);
   const [newRootName, setNewRootName] = useState('');
@@ -905,16 +920,23 @@ const PoolKnowledgeSelect = memo(function PoolKnowledgeSelect({
         if (cancelled || seq !== reloadSeq || result.source === 'defaults') return;
         const graph = buildGalaxyGraph(result.save.blocks, result.save.connections);
         const facetLabel = new Map(graph.facets.map((f) => [f.id, f.label]));
+        const facetByRef = new Map<string, string>();
+        for (const f of graph.facets) {
+          if (f.nodeId && !facetByRef.has(f.nodeId)) facetByRef.set(f.nodeId, f.id);
+        }
         const refs = new Set<string>();
-        const hosts = new Map<string, string[]>();
+        const hosts = new Map<string, TreeCrossHost[]>();
         for (const n of graph.nodes) {
           if (n.facets.length < 2) continue;
           // 树的 nodeRef 指向节点池 id；块 id 只是画布积木 id。
           if (!n.nodeId) continue;
           refs.add(n.nodeId);
-          hosts.set(n.nodeId, n.facets.map((fid) => facetLabel.get(fid) ?? fid));
+          hosts.set(
+            n.nodeId,
+            n.facets.map((fid) => ({ id: fid, label: facetLabel.get(fid) ?? fid })),
+          );
         }
-        crossNodeStore.set(refs, hosts);
+        crossNodeStore.set(refs, hosts, facetByRef);
       });
     };
     reload();
@@ -1972,12 +1994,4 @@ function isInvalidDirectoryTransferTarget(
   }
 
   return !hasEffectiveMove;
-}
-
-function isInvalidManualMoveTarget(
-  root: TreeNode,
-  sourceId: string,
-  targetId: string,
-): boolean {
-  return isInvalidDirectoryTransferTarget(root, 'move', [sourceId], targetId);
 }

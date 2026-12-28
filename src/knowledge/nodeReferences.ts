@@ -27,7 +27,7 @@ interface KnowledgeReferenceNodePart {
   reference: KnowledgeReference;
 }
 
-export type KnowledgeReferencePart =
+type KnowledgeReferencePart =
   | KnowledgeReferenceTextPart
   | KnowledgeReferenceNodePart;
 
@@ -242,7 +242,7 @@ function knowledgeReferenceTerms(label: string): readonly string[] {
   return sorted;
 }
 
-export function collectKnowledgeReferences(
+function collectKnowledgeReferences(
   nodePool: Record<string, NodeIndexEntry>,
   excludedNodeIds: ReadonlySet<string> = new Set<string>(),
 ): KnowledgeReference[] {

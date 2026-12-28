@@ -1,29 +1,6 @@
 // Knowledge OS - Type Definitions
 
-export interface GraphNode {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  color: string;
-  size: number;
-  zone: 'axiom' | 'mechanism' | 'conclusion';
-  px?: number;
-  py?: number;
-  phase: number;
-  glow: boolean;
-  description?: string;
-}
-
-export interface GraphEdge {
-  id: string;
-  source: string;
-  target: string;
-  type: string;
-  label: string;
-}
-
-export type AppView = 'universe' | 'index' | 'mechanism' | 'database' | 'questions' | 'supertags' | 'blocks' | 'galaxy';
+export type AppView = 'index' | 'mechanism' | 'database' | 'questions' | 'supertags' | 'blocks' | 'galaxy';
 
 /** 挂在目录引用上的路径特化补充（如 MySQL / PostgreSQL 方言差异） */
 export interface TreeRefSupplement {
@@ -54,9 +31,6 @@ export interface TreeNode {
   children?: TreeNode[];
 }
 
-/** 推理漏斗中的层级角色（B 区局部镜头布局用） */
-export type KnowledgeRole = 'axiom' | 'mechanism' | 'conclusion' | 'subsystem' | 'plain';
-
 export enum KnowledgeNodeKind {
   Concept = 'concept',
   Entity = 'entity',
@@ -67,7 +41,7 @@ export enum KnowledgeNodeKind {
   Evidence = 'evidence',
 }
 
-export type AtomAttrValue = string | number;
+type AtomAttrValue = string | number;
 
 /** A projection-space binding to a node-pool atom. */
 export interface AtomBinding {
@@ -91,7 +65,7 @@ export interface BPlusTreeNode {
 }
 
 /** 一棵 B+ 树实例。挂在 ViewSection.config.btree 上，由 BPlusTreeSection 渲染。 */
-export interface BPlusTreeData {
+interface BPlusTreeData {
   /** 分支因子（每个内部节点最多多少子指针） */
   fanout: number;
   nodes: BPlusTreeNode[];
@@ -119,14 +93,14 @@ export interface ViewSection {
 }
 
 /** Semantic group overlay across one or more rendered sections. */
-export interface SemanticGroup {
+interface SemanticGroup {
   id: string;
   label: string;
   nodeId?: string;
   members: string[];
 }
 
-export interface ClassificationScopeMeta {
+interface ClassificationScopeMeta {
   id: string;
   name: string;
   target: 'object' | 'parts' | 'children';
@@ -155,7 +129,6 @@ export interface KnowledgeNode {
   shared?: boolean;
   locked?: boolean;
   tags?: string[];
-  role?: KnowledgeRole;
   /** 多维视角标签（左侧切面过滤） */
   dimensions?: string[];
   /** Projection dimensions. Dimensions reference nodePool atoms; they do not own them. */
@@ -205,7 +178,7 @@ export enum TypeRelationKind {
   Extends = 'extends',
 }
 
-/** 边表：关系数据，供关系网 / 漏斗 / 子系统消费；解释卡不读 */
+/** 边表：节点之间的语义关系，供关系网 / 解释索引 / 系统连接消费；解释卡不读 */
 export interface KnowledgeEdge {
   id: string;
   source: string;
@@ -236,62 +209,6 @@ export enum KnowledgeRelationKind {
   Constraint = 'constraint',
   Evidence = 'evidence',
   Reference = 'reference',
-}
-
-export type ViewScope = 'local' | 'neighbor' | 'global';
-
-export type LayoutHint = 'funnel' | 'neighbor' | 'force';
-
-export interface ViewNode {
-  id: string;
-  label: string;
-  role: KnowledgeRole;
-  isFocus: boolean;
-  dimmed: boolean;
-  zone?: 'axiom' | 'mechanism' | 'conclusion';
-  layoutHint?: {
-    x?: number;
-    y?: number;
-    color?: string;
-    size?: number;
-  };
-}
-
-export interface ViewEdge {
-  id: string;
-  source: string;
-  target: string;
-  type: string;
-  label: string;
-  dimmed: boolean;
-}
-
-export interface ViewDataPack {
-  nodes: ViewNode[];
-  edges: ViewEdge[];
-  layoutHint: LayoutHint;
-  meta: {
-    focus: string | null;
-    scope: ViewScope;
-    dimension: string;
-    nodeCount: number;
-    edgeCount: number;
-    activeNodeCount: number;
-    activeEdgeCount: number;
-  };
-}
-
-export interface Perspective {
-  id: string;
-  name: string;
-  nameEn: string;
-  color: string;
-  description?: string;
-}
-
-export interface Rule {
-  premise: string[];
-  result: string;
 }
 
 export interface ExplanationTableColumn {

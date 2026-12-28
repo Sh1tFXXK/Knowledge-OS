@@ -1,6 +1,6 @@
 import { cardOf } from './poolIntegrity';
 import type {
-  NodeIndexEntry, KnowledgeNode, Question, QuestionAnswerStep, ViewDimension, ViewSection } from '../types';
+  NodeIndexEntry, Question, QuestionAnswerStep, ViewDimension, ViewSection } from '../types';
 import { resolveSectionAtoms } from './projection';
 
 function firstTabContent(node: NodeIndexEntry): string {
@@ -14,7 +14,7 @@ function sectionTitle(section: ViewSection): string {
   return section.title?.trim() || section.layout;
 }
 
-export interface AnswerStepPlacement {
+interface AnswerStepPlacement {
   node: NodeIndexEntry;
   dimension: ViewDimension;
   section: ViewSection;

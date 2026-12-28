@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SectionProps } from './SectionRenderer';
-import type { BPlusTreeData, BPlusTreeNode } from '../../types';
+import type { BPlusTreeNode } from '../../types';
 
 /**
  * B+ 树实例结构渲染器。
@@ -15,22 +15,8 @@ import type { BPlusTreeData, BPlusTreeNode } from '../../types';
  *  4. 查询路径高亮：输入 key，按二分路由高亮 root→...→leaf
  */
 
-const CELL_W = 34;   // 键/指针格子宽
-const CELL_H = 26;   // 格子高
 const ROW_GAP = 70;  // 行间距（给连线留空间）
 const NODE_GAP = 16; // 同行节点间距
-
-interface NodeBox {
-  id: number;
-  node: BPlusTreeNode;
-  depth: number;
-  /** 该节点子树（含自身）的叶子数，用于宽度权重 */
-  leafWeight: number;
-  /** 渲染后由 DOM 测得的中心坐标 */
-  cx: number;
-  cy: number;
-  width: number;
-}
 
 interface Edge {
   id: string;
@@ -47,7 +33,7 @@ interface LeafLink {
   toId: number;
 }
 
-export function BPlusTreeSection({ section, dimension }: SectionProps) {
+export function BPlusTreeSection({ section }: SectionProps) {
   const tree = section.config?.btree;
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const boxRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());

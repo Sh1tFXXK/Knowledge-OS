@@ -31,7 +31,7 @@ const outIndex = args.includes('--out')
  * 索引保留的字段：除 `card` 外的**全部**字段（白名单式枚举在这里是危险品）。
  *
  * 为什么不能维护白名单：真源里有些字段只出现在少数节点上（status 109 个、
- * redirectTo/canonicalNodeId 45 个、parentId 22 个、projection 10 个、layoutHint 3 个），
+ * redirectTo/canonicalNodeId 45 个、parentId 22 个、projection 10 个），
  * 白名单漏掉任何一个，整池回写时它就会被静默抹掉 —— 首屏只装了索引，内存里没有这些
  * 字段，回写就是"用索引覆盖真源"。这类丢字段不报错、事后极难归因。
  *

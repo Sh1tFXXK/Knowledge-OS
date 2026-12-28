@@ -18,7 +18,6 @@ import './styles/timeline.css';
 
 import TopBar from './layout/TopBar';
 import UniverseTree from './layout/UniverseTree';
-import FocusStage from './core/FocusStage';
 import RightSidePanel from './layout/RightSidePanel';
 import ErrorBoundary from './components/ErrorBoundary';
 import DataLoadBanner from './components/DataLoadBanner';
@@ -205,7 +204,6 @@ export default function App() {
 
   const hotkeys = useHotkeys({
     actions: shortcutActions,
-    context: hotkeyContext,
     onExecuteAction: executeHotkeyAction,
   });
 
@@ -274,7 +272,7 @@ export default function App() {
           <section className="center-view" id="center-view" style={{ height: '100%', padding: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h2 style={{ margin: 0, fontSize: 15 }}>🗄️ 节点库</h2>
-              <button className="btn btn-sm" onClick={() => setActiveView('universe')}>← 返回视图</button>
+              <button className="btn btn-sm" onClick={() => setActiveView('index')}>← 返回索引</button>
             </div>
             <NodeDatabase />
           </section>
@@ -282,7 +280,7 @@ export default function App() {
           <section className="center-view" id="center-view" style={{ height: '100%', padding: 16 }}>
             <div className="qdb-page-header">
               <h2 className="qdb-page-title">❓ 问题库</h2>
-              <button className="btn btn-sm" onClick={() => setActiveView('universe')}>← 返回视图</button>
+              <button className="btn btn-sm" onClick={() => setActiveView('index')}>← 返回索引</button>
             </div>
             <QuestionDatabase />
           </section>
@@ -290,7 +288,7 @@ export default function App() {
           <section className="center-view" id="center-view" style={{ height: '100%', padding: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h2 style={{ margin: 0, fontSize: 15 }}># Supertag 库</h2>
-              <button className="btn btn-sm" onClick={() => setActiveView('universe')}>← 返回视图</button>
+              <button className="btn btn-sm" onClick={() => setActiveView('index')}>← 返回索引</button>
             </div>
             <SupertagLibrary />
           </section>
@@ -307,9 +305,8 @@ export default function App() {
             <GalaxyView />
           </section>
         ) : (
-          /* 默认：永远显示推理内核（核心视图） */
           <section className="center-view" id="center-view">
-            <FocusStage />
+            <TemporalIndexWorkspace />
           </section>
         )}
         </Suspense>

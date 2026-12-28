@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { facetLabel, evolutionEventTypeLabel } from '../../knowledge/timelineEvolution';
 import type { KnowledgeEvolutionEvent } from '../../knowledge/timelineEvolution';
-import type { KnowledgeNode } from '../../types';
 
 function formatEventDate(occurredAt: number): string {
   if (!occurredAt) return '';

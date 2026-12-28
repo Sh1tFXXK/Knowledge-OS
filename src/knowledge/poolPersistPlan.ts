@@ -13,7 +13,7 @@ import type { NodeIndexEntry } from '../types';
 
 const DERIVED_KEYS = new Set(['tabCount', 'hasRoot']);
 
-export interface NodeFieldPatch {
+interface NodeFieldPatch {
   id: string;
   patch: Record<string, unknown>;
 }
@@ -27,7 +27,7 @@ export interface IncompletePoolWrite {
   blockedIds: string[];
 }
 
-export type IncompletePoolPlan =
+type IncompletePoolPlan =
   | { kind: 'clean'; blockedIds: string[] }
   | IncompletePoolWrite;
 

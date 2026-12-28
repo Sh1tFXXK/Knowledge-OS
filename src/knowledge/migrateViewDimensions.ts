@@ -1,5 +1,5 @@
 import type {
-  NodeIndexEntry, AtomBinding, KnowledgeNode, ViewDimension, ViewSection } from '../types';
+  NodeIndexEntry, AtomBinding, ViewDimension, ViewSection } from '../types';
 import { createKnowledgeNode } from './defaults';
 import type {
   PersistedAppState } from './state';

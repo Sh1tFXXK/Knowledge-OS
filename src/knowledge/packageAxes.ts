@@ -19,7 +19,7 @@ export const PACKAGE_AXIS_HORIZONTAL_GROUP = '子包';
 export const PACKAGE_AXIS_VERTICAL_LABEL = 'API 组成';
 
 /** 分组标签 → CSS 变体后缀（中文标签不能直接做 class 名；未登记的分组走 other 中性样式） */
-export const PACKAGE_AXIS_GROUP_VARIANT: Record<string, string> = {
+const PACKAGE_AXIS_GROUP_VARIANT: Record<string, string> = {
   'API 组成': 'api',
   '子包': 'pkg',
 };

@@ -18,9 +18,9 @@ import {
 
 const CONCEPT_BLOCKS_FILE = 'concept-blocks.json';
 
-export type ConceptBlocksSaveSource = 'server' | 'localStorage' | 'defaults';
+type ConceptBlocksSaveSource = 'server' | 'localStorage' | 'defaults';
 
-export interface ConceptBlocksLoadResult {
+interface ConceptBlocksLoadResult {
   save: ConceptBlocksSave;
   source: ConceptBlocksSaveSource;
   /** 服务端文件缺失时需要一次性上传的载荷（把 localStorage 存档或默认画布立为真源）；其余场景 null */
@@ -112,7 +112,7 @@ export async function loadConceptBlocks(defaults: ConceptBlocksDefaults): Promis
   };
 }
 
-export type ConceptBlocksSaveResult = 'ok' | 'conflict' | 'failed';
+type ConceptBlocksSaveResult = 'ok' | 'conflict' | 'failed';
 
 /**
  * 防抖后的保存出口。真源是 data/concept-blocks.json；

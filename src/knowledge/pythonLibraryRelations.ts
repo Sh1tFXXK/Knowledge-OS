@@ -15,9 +15,9 @@ import type { NodeIndexEntry } from '../types';
 import type { BlockConnection } from './conceptBlocks';
 import { classifyPythonNode, LIBRARY_DOMAINS } from './pythonLibraryProjection';
 
-export type PythonRelationKind = 'mention' | 'sequence';
+type PythonRelationKind = 'mention' | 'sequence';
 
-export interface PythonRelation {
+interface PythonRelation {
   source: string;
   target: string;
   label: string;
@@ -25,7 +25,7 @@ export interface PythonRelation {
 }
 
 /** data/python-relations.json 的紧凑行格式：源节点、目标节点、关系文案、类型。 */
-export type PythonRelationRow = readonly [string, string, string, string];
+type PythonRelationRow = readonly [string, string, string, string];
 
 export function parsePythonRelationRows(rows: readonly PythonRelationRow[]): PythonRelation[] {
   return rows.map((row) => ({

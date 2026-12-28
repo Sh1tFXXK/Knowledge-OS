@@ -38,7 +38,7 @@ function errorMessage(error: unknown): string {
  * - `failed` 是"文件在但不该采信"（非 2xx / 非法 JSON / 形状不合法 / 错误信封），
  *   上层必须保留既有状态，并**禁止**把这份状态回写给该文件。
  */
-export type SliceLoad<T> =
+type SliceLoad<T> =
   | { status: 'loaded'; value: T; warnings: string[] }
   | { status: 'missing' }
   | { status: 'failed'; reason: string };

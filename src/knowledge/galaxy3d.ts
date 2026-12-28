@@ -25,7 +25,7 @@ export interface Camera3D {
   fov: number;
 }
 
-export interface ProjectedPoint {
+interface ProjectedPoint {
   sx: number;
   sy: number;
   depth: number;
@@ -36,7 +36,7 @@ export interface ProjectedPoint {
   rz: number;
 }
 
-export interface PillarNest3D {
+interface PillarNest3D {
   id: string;
   pos: Vec3;
   radius: number;
@@ -55,6 +55,11 @@ export interface Domain3D {
   totalCount: number;
   isHub: boolean;
   archetype: 'beacon' | 'constellation' | 'ring';
+  /** 视觉层级：顶层领域最重，随领域规模递减 */
+  visualWeight: number;
+  visualLevel: 'root-domain' | 'domain';
+  /** 特效强度：由 visualWeight 连续映射；顶层领域拉满，类别领域按体量衰减 */
+  effectWeight: number;
   pillarNests: PillarNest3D[];
 }
 
@@ -68,9 +73,14 @@ export interface Concept3D {
   hasCrossEdge: boolean;
   rankScore: number;
   color: string;
+  /** 视觉层级：领域核心 > 支柱/枢纽概念 > 基本叶节点 */
+  visualWeight: number;
+  visualLevel: 'concept' | 'leaf';
+  /** 特效强度：由 visualWeight 连续映射；基本节点几乎熄灭 */
+  effectWeight: number;
 }
 
-export interface Edge3D {
+interface Edge3D {
   id: string;
   srcId: string;
   dstId: string;
@@ -80,7 +90,7 @@ export interface Edge3D {
   bundleMid?: Vec3;
 }
 
-export interface GalaxyScene3D {
+interface GalaxyScene3D {
   domains: Domain3D[];
   domainMap: Map<string, Domain3D>;
   concepts: Concept3D[];
@@ -317,6 +327,37 @@ export function buildGalaxyScene3D(
     addPairWeight(c.sourceBlockId, c.targetBlockId, 3.0);
   }
 
+  // 视觉权重只由数据决定：显式 level（tree-data 派生）决定层级，成员规模决定同级体量。
+  // 不再按 domain_/cat_ 前缀或固定顶层名单自造层级。
+  const maxMembers = Math.max(1, ...graph.facets.map((f) => f.members.length));
+  const facetLevelOf = (facet: GalaxyFacet): number =>
+    Math.max(0, Math.round(Number.isFinite(facet.level) ? (facet.level as number) : 0));
+  const maxLevel = Math.max(1, ...graph.facets.map(facetLevelOf));
+  const domainVisualWeight = (level: number, totalCount: number): number => {
+    const levelNorm = 1 - Math.min(1, Math.max(0, level) / maxLevel);
+    const sizeNorm = Math.sqrt(Math.min(1, totalCount / maxMembers));
+    return 0.6 + 0.25 * levelNorm + 0.15 * sizeNorm;
+  };
+  const conceptVisualWeight = (
+    node: GalaxyNode,
+    opts: { isPillar: boolean; hasCross: boolean; isBridge?: boolean },
+  ): number => {
+    let weight = 0.16 + 0.3 * Math.sqrt(Math.min(1, node.degree / 12));
+    if (opts.isPillar) weight += 0.04;
+    if (opts.hasCross) weight += 0.04;
+    if (opts.isBridge) weight += 0.05;
+    return Math.min(0.55, weight);
+  };
+  /** 特效强度只由数据派生的 visualWeight 连续换算，不做顶层/类别分支。 */
+  const domainEffectWeight = (weight: number): number => {
+    const t = Math.max(0, Math.min(1, (weight - 0.6) / 0.4));
+    return 0.45 + 0.55 * Math.pow(t, 1.15);
+  };
+  const conceptEffectWeight = (weight: number): number => {
+    const t = Math.max(0, Math.min(1, (weight - 0.16) / 0.39));
+    return 0.4 * Math.pow(t, 1.8);
+  };
+
   // 统计每个领域的独有概念数
   const exclusiveByFacet = new Map<string, GalaxyNode[]>();
   for (const f of graph.facets) exclusiveByFacet.set(f.id, []);
@@ -520,6 +561,9 @@ export function buildGalaxyScene3D(
     const rankScore = (domainCrossScore.get(facet.id) ?? 0) * 5 + facet.members.length * 0.4;
     const orbitRadius = orbitRadiusMap.get(facet.id)!;
     const shellRadius = shellRadiusMap.get(facet.id)!;
+    const level = facetLevelOf(facet);
+    const visualWeight = domainVisualWeight(level, facet.members.length);
+    const visualLevel: Domain3D['visualLevel'] = level === 0 ? 'root-domain' : 'domain';
     return {
       facet,
       pos,
@@ -533,6 +577,9 @@ export function buildGalaxyScene3D(
       totalCount: facet.members.length,
       isHub,
       archetype,
+      visualWeight,
+      visualLevel,
+      effectWeight: domainEffectWeight(visualWeight),
       pillarNests: [],
     };
   });
@@ -677,6 +724,7 @@ export function buildGalaxyScene3D(
       }
 
       const hasCross = (nodeCrossDegree.get(n.id) ?? 0) > 0;
+      const visualWeight = conceptVisualWeight(n, { isPillar: directIds.has(n.id), hasCross });
       concepts.push({
         node: n,
         pos: worldPos,
@@ -687,6 +735,9 @@ export function buildGalaxyScene3D(
         hasCrossEdge: hasCross,
         rankScore: (nodeCrossDegree.get(n.id) ?? 0) + (directIds.has(n.id) ? 2 : 0),
         color: d.facet.color,
+        visualWeight,
+        visualLevel: n.degree <= 1 && !hasCross ? 'leaf' : 'concept',
+        effectWeight: conceptEffectWeight(visualWeight),
       });
     };
 
@@ -872,6 +923,11 @@ export function buildGalaxyScene3D(
       hasCrossEdge: true,
       rankScore: cn.facets.length * 4 + (nodeCrossDegree.get(cn.id) ?? 0),
       color: '#fbbf24',
+      visualWeight: conceptVisualWeight(cn, { isPillar: false, hasCross: true, isBridge: true }),
+      visualLevel: 'concept',
+      effectWeight: conceptEffectWeight(
+        conceptVisualWeight(cn, { isPillar: false, hasCross: true, isBridge: true }),
+      ),
     });
 
     for (const fid of cn.facets) {
