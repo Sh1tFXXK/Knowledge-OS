@@ -760,27 +760,38 @@ function buildMarkdownDocument({
 }
 
 export async function prepareWebImport(options) {
+  // 进度上报：导入作为**后台任务**跑（见 scripts/import/link-import-api.mjs），阶段要报出来
+  const report = typeof options.onProgress === 'function' ? options.onProgress : () => {};
   const sourceUrl = normalizeWebUrl(options.url).href;
   const rawContentUrl = githubRawContentUrl(sourceUrl);
+  report({ stage: 'fetch', message: '正在抓取网页正文' });
   const fetchedPage = await fetchWebPage(rawContentUrl ?? sourceUrl, options);
   const page = rawContentUrl
     ? { ...fetchedPage, url: sourceUrl, contentType: 'text/markdown' }
     : fetchedPage;
+  report({ stage: 'extract', message: '正在提取正文与章节结构' });
   const extracted = extractWebDocument(page);
   const shouldTranslate = options.translate !== false && extracted.language !== 'zh';
   const translator = options.translationService ?? createTranslationService({
     engine: options.translationEngine ?? 'auto',
+    // `link-import-api.mjs` 传进来的运行时 env（`aiEnv`），自建翻译服务地址从这里读。
+    runtimeEnv: options.aiEnv ?? process.env,
     onWarning: options.onWarning,
   });
+  if (shouldTranslate) report({ stage: 'translate', message: '正在翻译正文（保留 Markdown 结构）' });
   let title = shouldTranslate ? await translator.translate(extracted.title, extracted.language) : extracted.title;
   const sourceMarkdown = polishArticleMarkdown(extracted.markdown).contentMarkdown;
   let markdown = shouldTranslate
     ? await translateMarkdownPreservingStructure(sourceMarkdown, extracted.language, translator)
     : sourceMarkdown;
+  // ★ 引擎全挂时 `translation.mjs` 已降级为「保留原文」（并报了警告），
+  //   此时不能再声称已翻译 —— 结果面板与笔记 front matter 都要说真话。
+  const actuallyTranslated = shouldTranslate && !translator.degraded;
   let categories = [];
   let aiKeywords = [];
   let questions = extractQuestions(markdown);
 
+  report({ stage: 'build', message: '正在生成知识节点' });
   const built = buildWebNodes({
     title,
     markdown,
@@ -797,7 +808,7 @@ export async function prepareWebImport(options) {
     sourceUrl: page.url,
     sourceHost: new URL(page.url).hostname,
     language: extracted.language,
-    translated: shouldTranslate,
+    translated: actuallyTranslated,
     categories,
     questions,
     structureMode,
@@ -807,7 +818,7 @@ export async function prepareWebImport(options) {
       sourceUrl: page.url,
       sourceTitle: extracted.title,
       language: extracted.language,
-      translated: shouldTranslate,
+      translated: actuallyTranslated,
       date,
       keywords: built.tags,
       categories,
@@ -948,6 +959,7 @@ export async function importWebLink(options) {
   );
 
   const notesPath = await resolveNotesPath(projectRoot, prepared);
+  options.onProgress?.({ stage: 'write', message: '正在写入数据文件与 Markdown' });
   await Promise.all([
     writeFileAtomically(poolPath, `${JSON.stringify(pool, null, 2)}\n`),
     writeFileAtomically(treePath, `${JSON.stringify(tree, null, 2)}\n`),

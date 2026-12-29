@@ -1,3 +1,4 @@
+import { cardOrEmpty } from '../../knowledge/poolIntegrity';
 import type { SectionProps } from './SectionRenderer';
 import { useAtomRect } from './useAtomRect';
 
@@ -23,7 +24,7 @@ export function ChainSection({
             key={atom.nodeId}
             atomId={atom.nodeId}
             label={node.label}
-            desc={atom.desc ?? node.card.tabs[0]?.content ?? ''}
+            desc={atom.desc ?? cardOrEmpty(node).tabs[0]?.content ?? ''}
             color={dimension.color}
             selected={selectedNodeId === atom.nodeId}
             groupSelected={groupSelectedIds.has(atom.nodeId)}

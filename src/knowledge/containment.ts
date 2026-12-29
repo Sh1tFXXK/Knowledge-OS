@@ -3,7 +3,7 @@ import type { KnowledgeEdge } from '../types';
 export const CONTAINMENT_EDGE_TYPE = 'belongs-to' as const;
 export const CONTAINMENT_EDGE_LABEL = 'contains' as const;
 
-export interface DirectContainmentRelation {
+interface DirectContainmentRelation {
   edge: KnowledgeEdge;
 }
 

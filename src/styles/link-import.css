@@ -241,6 +241,32 @@
   opacity: 0.62;
 }
 
+/* Go 文档（pkg.go.dev）链接的识别提示：左侧色条 + 中性底，不抢输入框的视觉重心 */
+.link-import-godoc-hint {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  margin-top: -4px;
+  padding: 8px 10px;
+  border-left: 3px solid rgba(6, 182, 212, 0.6);
+  border-radius: 4px;
+  background: rgba(6, 182, 212, 0.07);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.link-import-godoc-hint > svg {
+  margin-top: 1px;
+  color: #67d8e8;
+}
+
+.link-import-godoc-hint strong {
+  color: #a5f3fc;
+  font-weight: 600;
+}
+
 .java-source-import-path {
   width: 100%;
   min-width: 0;
@@ -722,6 +748,178 @@
   grid-column: 1 / -1;
 }
 
+/* ── 后台执行中（弹窗内的进度视图） ─────────────────────────────────────────
+   导入是服务端后台任务，弹窗只是它的一个视图：这里**不禁用关闭**，
+   关掉窗口导入照跑，全局进度条接着显示。 */
+
+.link-import-running {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 15px 12px;
+}
+
+.link-import-running-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(6, 182, 212, 0.38);
+  border-radius: 6px;
+  background: rgba(6, 182, 212, 0.1);
+  color: #67d8e8;
+}
+
+.link-import-running-copy {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.link-import-running-copy > span {
+  color: #67d8e8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.link-import-running-copy strong {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.link-import-running-copy small {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.link-import-running .link-import-actions {
+  grid-column: 1 / -1;
+}
+
+/* 进度条：弹窗内与全局浮层共用 */
+.link-import-progress-bar {
+  display: block;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.link-import-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #06b6d4, #22d3ee);
+  transition: width 300ms ease;
+}
+
+/* ── 全局后台导入进度（浮在顶栏下方，与通知 Toast 同一套视觉语言） ── */
+
+.link-import-progress {
+  position: fixed;
+  top: 52px;
+  left: 50%;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(520px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.link-import-progress-card {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 268px;
+  padding: 8px 12px;
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  border-left: 3px solid #06b6d4;
+  border-radius: 6px;
+  background: rgba(15, 15, 25, 0.95);
+  color: #e2e8f0;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(6, 182, 212, 0.12);
+  animation: link-import-progress-in 220ms ease-out;
+}
+
+.link-import-progress-card.is-failed {
+  border-color: rgba(239, 68, 68, 0.32);
+  border-left-color: #ef4444;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(239, 68, 68, 0.14);
+}
+
+.link-import-progress-icon {
+  display: grid;
+  height: 18px;
+  place-items: center;
+  color: #67d8e8;
+}
+
+.link-import-progress-card.is-failed .link-import-progress-icon {
+  color: #f87171;
+}
+
+.link-import-progress-card:not(.is-active):not(.is-failed) .link-import-progress-icon {
+  color: #6ee7b7;
+}
+
+.link-import-progress-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.link-import-progress-title {
+  color: #a5f3fc;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.link-import-progress-card.is-failed .link-import-progress-title {
+  color: #fecaca;
+}
+
+.link-import-progress-copy small {
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.link-import-warnings {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 4px;
+  padding: 8px 10px;
+  border-left: 3px solid rgba(245, 158, 11, 0.55);
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.07);
+  color: #fcd34d;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.link-import-background-hint {
+  margin: -2px 0 0;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+@keyframes link-import-progress-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes link-import-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -762,7 +960,8 @@
 
   .link-import-header,
   .link-import-form,
-  .link-import-result {
+  .link-import-result,
+  .link-import-running {
     padding-inline: 16px;
   }
 }
@@ -770,6 +969,7 @@
 @media (prefers-reduced-motion: reduce) {
   .link-import-overlay,
   .link-import-dialog,
+  .link-import-progress-card,
   .link-import-spinner {
     animation: none;
   }

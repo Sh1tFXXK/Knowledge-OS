@@ -1,8 +1,8 @@
+import type { NodeIndexEntry } from '../../types';
 import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { facetLabel, evolutionEventTypeLabel } from '../../knowledge/timelineEvolution';
 import type { KnowledgeEvolutionEvent } from '../../knowledge/timelineEvolution';
-import type { KnowledgeNode } from '../../types';
 
 function formatEventDate(occurredAt: number): string {
   if (!occurredAt) return '';
@@ -68,7 +68,7 @@ export function EventDrawer({
   onOpenNode,
 }: {
   event: KnowledgeEvolutionEvent | null;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   onOpenNode: (nodeId: string) => void;
 }) {
   const [isExpanded, setIsExpanded] = useState(true);

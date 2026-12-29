@@ -1,4 +1,4 @@
-import type { KnowledgeNode } from '../../types';
+import type { NodeIndexEntry } from '../../types';
 import type { MatrixProjection } from '../../knowledge/projection';
 
 export default function ProjectionReferences({
@@ -8,7 +8,7 @@ export default function ProjectionReferences({
   onOpenOwner,
 }: {
   currentNodeId: string;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   projections: MatrixProjection[];
   onOpenOwner: (nodeId: string) => void;
 }) {

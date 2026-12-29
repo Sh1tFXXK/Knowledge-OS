@@ -431,7 +431,10 @@ function MarkdownViewBase({
             return (
               <ul key={key} style={{ paddingLeft: '18px', margin: '8px 0', listStyleType: 'disc' }}>
                 {lines.map((line, lineIdx) => {
-                  const contentOnly = line.replace(/^([\*\-\s]|\d+\.\s)+/, '');
+                  // 只剥掉「列表标记」本身（`- ` / `* ` / `+ ` / `1. `），不要把行首的 `**加粗**`
+                  // 一并吃掉——旧写法 `^([*-\s]|\d+\.\s)+` 会把 `- **Month** …` 的 `**` 当标记消费掉，
+                  // 结果渲染出来的 li 里残留一个裸露的 `**`。
+                  const contentOnly = line.replace(/^\s*(?:[-*+]\s+|\d+\.\s+)/, '');
                   return (
                     <li key={lineIdx} style={{ margin: '3px 0', fontSize: '13px', lineHeight: '1.6' }}>
                       {renderInlineFormatting(contentOnly, references, onOpenReference)}

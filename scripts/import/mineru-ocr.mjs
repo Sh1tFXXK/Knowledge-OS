@@ -219,7 +219,7 @@ export function createMineruOcrService({
     }
     const capability = await capabilities();
     if (!capability.available) {
-      throw new Error('扫描 PDF 需要本地 MinerU。请先运行 npm run setup:mineru');
+      throw new Error('扫描 PDF 需要本地 MinerU。请设置 KNOWLEDGE_OS_MINERU_COMMAND,或在项目 .venv-mineru / PATH 中提供 mineru 可执行文件');
     }
     const temporaryDirectory = await fsp.mkdtemp(path.join(os.tmpdir(), 'knowledge-os-mineru-'));
     const inputPath = path.join(temporaryDirectory, 'source.pdf');

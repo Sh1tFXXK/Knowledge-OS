@@ -38,7 +38,7 @@ function errorMessage(error: unknown): string {
  * - `failed` 是"文件在但不该采信"（非 2xx / 非法 JSON / 形状不合法 / 错误信封），
  *   上层必须保留既有状态，并**禁止**把这份状态回写给该文件。
  */
-export type SliceLoad<T> =
+type SliceLoad<T> =
   | { status: 'loaded'; value: T; warnings: string[] }
   | { status: 'missing' }
   | { status: 'failed'; reason: string };
@@ -100,6 +100,9 @@ export type PersistedSliceKey =
   | 'questions'
   | 'evolutionEvents'
   | 'versionChains';
+
+  /** 只读、不落盘的加载切片：nodeIndex 是 node-pool 的派生索引（scripts/rebuild-node-index.mjs 生成） */
+  export type LoadableSliceKey = PersistedSliceKey | 'nodeIndex';
 
 export type PersistedSlices = Pick<PersistedAppState, PersistedSliceKey>;
 

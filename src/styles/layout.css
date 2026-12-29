@@ -19,8 +19,14 @@
   grid-template-columns: 0 minmax(0, 1fr) 0;
 }
 
+/* 星系视图：保留左侧目录树，仅隐藏右侧详情面板 */
+#app.is-galaxy-full {
+  grid-template-columns: var(--left-panel-width) minmax(0, 1fr) 0;
+}
+
 #app.is-index-focus .left-panel,
-#app.is-index-focus .right-panel {
+#app.is-index-focus .right-panel,
+#app.is-galaxy-full .right-panel {
   visibility: hidden;
   pointer-events: none;
   border: 0;
@@ -306,6 +312,21 @@ body.is-resizing-left-panel {
   padding: var(--space-xs) 0;
 }
 
+/* 键盘光标：与「已选中」并存，用虚线描边区分（选中是实底 + 右边线） */
+.tree-container:focus-visible {
+  outline: 1px solid rgba(139, 92, 246, 0.35);
+  outline-offset: -1px;
+}
+
+.tree-node-row.is-cursor {
+  background: rgba(139, 92, 246, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.45);
+}
+
+.tree-node-row.is-cursor .tree-node-label {
+  color: var(--accent-purple);
+}
+
 /* Tree Node */
 .tree-node {
   user-select: none;
@@ -317,7 +338,7 @@ body.is-resizing-left-panel {
   width: max-content;
   min-width: 100%;
   padding: 3px var(--space-md);
-  padding-left: calc(var(--space-md) + var(--depth) * 16px);
+  padding-left: calc(var(--space-md) + var(--depth) * 13px);
   cursor: pointer;
   transition: background var(--transition-fast);
   gap: 4px;
@@ -335,6 +356,21 @@ body.is-resizing-left-panel {
 
 .tree-node-row.bulk-selected {
   background: rgba(6, 182, 212, 0.10);
+}
+
+/* 搜索命中行：紫=键盘光标 / 紫底=已选中 / 青=批量勾选 都已被占用，
+   命中改用 **琥珀色** 区分。命中行可能同时是选中行，所以不靠单一底色，
+   用「左缘竖条 + 淡底 + 标签加粗变色」三重标记。
+   ⚠️ 这个类从 10-03 之前就一直挂在 DOM 上却没有样式（等于命中不高亮），
+   本次补上；改这里时连带看 UniverseTree 的 searchAncestorIds（祖先要展开才可见）。 */
+.tree-node-row.search-match {
+  background: rgba(245, 158, 11, 0.14);
+  box-shadow: inset 3px 0 0 rgba(245, 158, 11, 0.85);
+}
+
+.tree-node-row.search-match .tree-node-label {
+  font-weight: 600;
+  color: #b45309;
 }
 
 .tree-node-row[draggable="true"] {
@@ -410,6 +446,32 @@ body.is-resizing-left-panel {
   background: rgba(223, 231, 245, 0.08);
 }
 
+/* 类节点（参与继承的类）：画成 UML 类框 —— 蓝色描边 + 两条成员线，
+   和「文件夹 = 分组」区分开：一个是 is-a 层级，一个是 part-of 分组。 */
+.tree-node-icon--class::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(96, 165, 250, 0.85);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(96, 165, 250, 0.3), rgba(37, 99, 235, 0.12));
+  box-shadow: 0 0 7px rgba(96, 165, 250, 0.4);
+}
+
+.tree-node-icon--class::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+  background: rgba(191, 219, 254, 0.9);
+  box-shadow: 0 3px 0 rgba(191, 219, 254, 0.55);
+}
+
 .tree-node-icon--file::after {
   content: '';
   position: absolute;
@@ -420,6 +482,109 @@ body.is-resizing-left-panel {
   border-left: 1px solid rgba(138, 152, 186, 0.78);
   border-bottom: 1px solid rgba(138, 152, 186, 0.78);
   background: var(--bg-secondary);
+}
+
+/* 交叉概念：同一个知识点挂在多个领域（与星系 ◆×N 一致）。
+   视觉三层：菱形渐变图标（琥珀→青蓝，带光圈）+ 行内琥珀底带 + 标签色 + ◆×N 角标 + 宿主领域名。
+   和普通文件/文件夹区分开，一眼能认出「这个是跨领域的」。 */
+.tree-node-icon--cross::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.86);
+  background: linear-gradient(135deg, #fbbf24 0%, #f97316 45%, #38bdf8 100%);
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.55),
+    0 0 8px rgba(251, 191, 36, 0.55),
+    0 0 14px rgba(56, 189, 248, 0.35);
+  animation: tree-cross-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes tree-cross-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.55),
+      0 0 8px rgba(251, 191, 36, 0.5),
+      0 0 14px rgba(56, 189, 248, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.9),
+      0 0 12px rgba(251, 191, 36, 0.85),
+      0 0 22px rgba(56, 189, 248, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-node-icon--cross::before {
+    animation: none;
+  }
+}
+
+/* 交叉 + 可展开：菱形外面再套一圈呼吸光圈，提示「这个还有下级」 */
+.tree-node-icon--cross.is-cross::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: inset 0 0 6px rgba(56, 189, 248, 0.25);
+}
+
+.tree-node-row.is-cross {
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.16) 0%,
+    rgba(251, 191, 36, 0.06) 42%,
+    rgba(56, 189, 248, 0.05) 100%
+  );
+  box-shadow: inset 3px 0 0 rgba(251, 191, 36, 0.9);
+}
+
+.tree-node-row.is-cross:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.26) 0%,
+    rgba(251, 191, 36, 0.1) 42%,
+    rgba(56, 189, 248, 0.09) 100%
+  );
+}
+
+.tree-node-row.is-cross .tree-node-label {
+  color: #fcd34d;
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+}
+
+.tree-node-cross-tag {
+  flex-shrink: 0;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  color: #1a1206;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #fcd34d, #38bdf8);
+  box-shadow: 0 0 7px rgba(251, 191, 36, 0.45);
+}
+
+/* 子类的紧凑继承标记：紧跟图标，面板再窄也不会被截掉（完整父类名在 tooltip 里） */
+.tree-node-extends-mark {
+  flex-shrink: 0;
+  margin-left: 1px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  color: #60a5fa;
+  text-shadow: 0 0 6px rgba(96, 165, 250, 0.7);
 }
 
 .tree-node-label {
@@ -443,82 +608,173 @@ body.is-resizing-left-panel {
   flex-shrink: 0;
 }
 
+/* 继承标记（is-a）：knowledge-edges.json 的 extends 边。
+   子类行标「↳ 父类」，父类行标「▾N 个直接子类」——层级关系从树结构之外
+   再标一遍，和「归属」区分开。蓝色 = 继承（与索引视图里的继承箭头同色）。 */
+.tree-node-extends-tag,
+.tree-node-subclass-tag {
+  flex-shrink: 0;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 9px;
+  line-height: 15px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.tree-node-extends-tag {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+}
+
+.tree-node-subclass-tag {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  font-family: var(--font-mono);
+}
+
+/* 继承了父类的行：左侧再加一条蓝色细条，扫视时能看出「这一段是继承链」。
+   cross 行本身已有琥珀底带 + 左侧竖条，这里排除掉，避免两种标记互相覆盖。 */
+.tree-node-row:has(> .tree-node-extends-tag):not(.is-cross) {
+  box-shadow: inset 1px 0 0 rgba(96, 165, 250, 0.42);
+}
+
 .tree-node-children {
   overflow: hidden;
 }
 
-.tree-node-children.collapsed {
-  display: none;
+/* 普通子级（没有领域寄放 / 分组块时）画一条细导轨，从父行图标往下贯穿，
+   让「这棵子树到哪儿为止」在视觉上有边界 —— 层次靠竖线读，不靠缩进读。
+   导轨用绝对定位，不参与布局：子行的缩进规则保持原样，不会被二次缩进。 */
+.tree-node-children--railed {
+  position: relative;
+}
+
+.tree-node-children--railed::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-md) + var(--depth) * 13px + 9px);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(138, 152, 186, 0.4) 0%,
+    rgba(138, 152, 186, 0.26) 78%,
+    rgba(138, 152, 186, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+/* 继承轨：直接子级全是本节点的子类时，导轨换成加粗蓝色，
+   和「普通包含」的灰色细轨区分开 —— 这一段就是一条 is-a 继承链。 */
+.tree-node-children--inherit::before {
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(96, 165, 250, 0.9) 0%,
+    rgba(96, 165, 250, 0.5) 70%,
+    rgba(96, 165, 250, 0.12) 100%
+  );
+  box-shadow: 0 0 6px rgba(96, 165, 250, 0.35);
+}
+
+/* 树的分组块：包节点的子节点分属多条分类（如 std 包的「API 组成 / 子包」）时，
+   连续同组的孩子沿一条竖线向下排成一个分组块，全部嵌套在包行下方
+   （紫=API 组成 / 灰=子包）。行与分组块共用一层 head，竖线要对齐行的图标中心。
+   纯展示结构，不进光标导航，折叠态不挂载子树的逻辑不变。 */
+.tree-node-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.tree-axis-v-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  user-select: none;
+  cursor: default;
+  white-space: nowrap;
+}
+
+/* 分组块：竖线对齐父行图标中心（margin 承担 depth-1 级缩进 + 图标半宽 8px），
+   行内只剩 16-8=8px 补差；块末端用箭头收口 */
+.tree-axis-v {
+  margin-left: calc(var(--space-md) + (var(--depth) - 1) * 13px + 8px);
+  border-left: 1px solid var(--border-secondary);
+  transition: border-color var(--transition-fast);
+}
+
+.tree-axis-v .tree-node-row {
+  padding-left: 8px;
+}
+
+.tree-axis-v-label {
+  padding: 5px 8px 1px 10px;
+}
+
+.tree-axis-v-tip {
+  position: relative;
+  height: 12px;
+  color: var(--text-tertiary);
+}
+
+.tree-axis-v-tip::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 6px;
+  border-top: 6px solid currentColor;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+.tree-axis-v--api > .tree-axis-v-label,
+.tree-axis-v--api > .tree-axis-v-tip {
+  color: rgba(167, 139, 250, 0.9);
+}
+
+/* 领域寄放：独立领域摆在某个目录下，不是它的下级。
+   虚线轨 +「领域」+ 菱形，和实线文件夹区分开。 */
+.tree-domain-shelf {
+  margin-left: calc(var(--space-md) + (var(--depth) - 1) * 13px + 8px);
+  border-left: 1px dashed rgba(251, 146, 60, 0.85);
+}
+
+.tree-domain-shelf-label {
+  padding: 5px 8px 1px 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #fb923c;
+  user-select: none;
+  cursor: default;
+}
+
+.tree-domain-shelf > .tree-node > .tree-node-head > .tree-node-row {
+  padding-left: 8px;
+}
+
+.tree-node-icon--domain::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #fb923c;
+  background: rgba(251, 146, 60, 0.16);
+  transform: rotate(45deg);
 }
 
 /* Perspectives Section - Enhanced */
-.perspectives-section {
-  border-top: 1px solid var(--border-secondary);
-  flex-shrink: 0;
-}
-
-.perspectives-section--enhanced {
-  padding: var(--space-md);
-  background: linear-gradient(180deg, rgba(15,15,25,0.3) 0%, rgba(15,15,25,0.6) 100%);
-}
-
-.perspectives-header {
-  margin-bottom: var(--space-sm);
-  padding-bottom: var(--space-xs);
-  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
-}
-
-.perspectives-label {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
 
 /* Perspective Bars - Clean Minimal Design */
-.perspectives-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: var(--space-md);
-}
-
-.perspective-orb {
-  width: 100%;
-  min-height: 36px;
-  padding: 10px 14px 10px 20px;
-  border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-  border-radius: 6px;
-}
 
 /* Left accent line - only visible on hover/active */
-.perspective-orb::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 0;
-  background: var(--orb-color, var(--accent-purple));
-  border-radius: 2px;
-  transition: height 0.2s ease;
-}
 
 /* Hover state - subtle */
-.perspective-orb:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.perspective-orb:hover::before {
-  height: 20px;
-}
 
 /* Active state - clear indicator */
 .perspective-orb.active {
@@ -531,17 +787,6 @@ body.is-resizing-left-panel {
 }
 
 /* Label - clean typography */
-.orb-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  transition: color 0.2s ease;
-  letter-spacing: 0.01em;
-}
-
-.perspective-orb:hover .orb-label {
-  color: var(--text-secondary);
-}
 
 .perspective-orb.active .orb-label {
   color: var(--text-primary);
@@ -549,9 +794,6 @@ body.is-resizing-left-panel {
 }
 
 /* Remove the dot indicator for cleaner look */
-.orb-label::before {
-  display: none;
-}
 
 .perspective-orb.active .orb-label {
   color: #fff;
@@ -559,66 +801,6 @@ body.is-resizing-left-panel {
 }
 
 /* Coordinate System */
-.coordinate-system {
-  padding: 4px 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-.coordinate-header {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  margin-bottom: var(--space-xs);
-  opacity: 0.8;
-}
-
-.coordinate-display {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: space-around;
-}
-
-.coordinate-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.coord-label {
-  font-size: 9px;
-  color: var(--text-tertiary);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.coord-value {
-  font-size: 13px;
-  color: var(--accent-purple);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  text-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
-}
-
-.perspectives-section--compact .perspectives-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px var(--space-md);
-  font-size: 11px;
-  color: var(--text-tertiary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-
-.perspectives-section--compact #perspectives-container {
-  max-height: 120px;
-  overflow-y: auto;
-}
 
 .tree-tools-bar {
   display: flex;
@@ -659,17 +841,6 @@ body.is-resizing-left-panel {
   padding: 6px 10px;
 }
 
-.card-meta-details {
-  margin-top: var(--space-sm);
-  font-size: 10px;
-  color: var(--text-tertiary);
-}
-
-.card-meta-details summary {
-  cursor: pointer;
-  padding: 4px 0;
-}
-
 .explanation-panel {
   flex: 4 1 0;
   min-height: 360px;
@@ -688,46 +859,12 @@ body.is-resizing-left-panel {
   overflow-y: auto;
 }
 
-.perspective-item {
-  display: flex;
-  align-items: center;
-  padding: 5px var(--space-md);
-  cursor: pointer;
-  transition: background var(--transition-fast);
-  gap: 8px;
-}
-
-.perspective-item:hover {
-  background: rgba(139, 92, 246, 0.06);
-}
-
 .perspective-item.active {
   background: rgba(139, 92, 246, 0.1);
 }
 
-.perspective-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.perspective-name {
-  flex: 1;
-  font-size: 12px;
-  color: var(--text-primary);
-}
-
-.perspective-count {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  font-family: var(--font-mono);
-}
-
 /* ═══════════════════════════════════════════
-   Center Area — 上下两段布局
-   上：.center-hero   漏斗图独占
-   下：.center-bottom 规则条 + 子系统卡片
+   Center Area
 ═══════════════════════════════════════════ */
 .center-area {
   grid-area: center;
@@ -735,147 +872,6 @@ body.is-resizing-left-panel {
   flex-direction: column;
   overflow: hidden;
   background: var(--bg-primary);
-}
-
-.center-full {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* 上半：漏斗图主视图，flex:1 撑满剩余高度，不被任何东西遮挡 */
-.center-hero {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
-}
-
-.kernel-caption {
-  position: absolute;
-  top: 6px;
-  left: 10px;
-  z-index: 2;
-  pointer-events: none;
-  font-size: 10px;
-  color: var(--text-tertiary);
-  opacity: 0.65;
-}
-
-/* 漏斗图背景光晕 — 增强视觉效果 */
-.center-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 40% at 50% 25%, rgba(139,92,246,0.15) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 35% at 30% 50%, rgba(236,72,153,0.12) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 35% at 70% 75%, rgba(6,182,212,0.12) 0%, transparent 65%),
-    linear-gradient(180deg, rgba(139,92,246,0.03) 0%, rgba(236,72,153,0.05) 50%, rgba(6,182,212,0.03) 100%);
-  pointer-events: none;
-  z-index: 0;
-  animation: bgPulse 8s ease-in-out infinite;
-}
-
-/* 增强背景层 */
-.kernel-bg-enhanced {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(139,92,246,0.08) 0%, transparent 50%),
-    radial-gradient(circle at 20% 80%, rgba(236,72,153,0.06) 0%, transparent 40%),
-    radial-gradient(circle at 80% 20%, rgba(6,182,212,0.06) 0%, transparent 40%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* 上下文标题 */
-.kernel-context-header {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 10;
-  pointer-events: none;
-  padding: 4px 12px;
-  background: rgba(15, 15, 25, 0.55);
-  border: 0;
-  border-radius: 4px;
-  backdrop-filter: blur(12px);
-}
-
-.context-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--accent-purple);
-  letter-spacing: 0.05em;
-  margin-bottom: 4px;
-  text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-}
-
-.context-subtitle {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  opacity: 0.8;
-}
-
-/* 背景脉动动画 */
-@keyframes bgPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.85; }
-}
-
-#graph-canvas {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  z-index: 1;
-}
-
-/* Graph Zone Labels */
-.zone-label {
-  position: absolute;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.7;
-}
-
-.zone-label .zone-subtitle {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--text-tertiary);
-  opacity: 0.6;
-  display: block;
-  margin-top: 2px;
-}
-
-/* Graph Title */
-.graph-title {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.graph-title h2 {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: 0.05em;
-}
-
-.graph-title p {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  margin-top: 2px;
 }
 
 /* 中心：统一视图容器 */
@@ -887,19 +883,6 @@ body.is-resizing-left-panel {
   flex-direction: column;
   overflow: hidden;
 }
-.center-full { display: none; } /* deprecated */
-
-/* 下半：规则（可折叠）+ 邻域条，限制高度给漏斗留空间 */
-.center-bottom {
-  flex-shrink: 0;
-  max-height: 88px;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border-secondary);
-  background: var(--bg-secondary);
-  overflow: hidden;
-}
-
 /* Right Panel — 标签切换，一次只显示一块 */
 .right-panel {
   grid-area: right;
@@ -931,32 +914,6 @@ body.is-resizing-right-panel .right-panel-resize-handle {
 body.is-resizing-right-panel {
   cursor: col-resize;
   user-select: none;
-}
-
-.right-panel-tabs {
-  display: flex;
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--border-secondary);
-  padding: 4px 6px;
-  gap: 4px;
-}
-
-.right-panel-tab {
-  flex: 1;
-  padding: 6px 4px;
-  font-size: 11px;
-  color: var(--text-tertiary);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.right-panel-tab:hover {
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .right-panel-tab.active {
@@ -1012,42 +969,6 @@ body.is-resizing-right-panel {
   font-weight: 400;
 }
 
-.right-section-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Bottom Panel — 已并入 .center-bottom，此规则保留兼容性 */
-.bottom-panel {
-  display: none;
-}
-
-.bottom-left {
-  width: 200px;
-  flex-shrink: 0;
-  padding: var(--space-md);
-  border-right: 1px solid var(--border-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.bottom-center {
-  flex: 1;
-  padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.bottom-right {
-  width: 100px;
-  flex-shrink: 0;
-  padding: var(--space-md);
-  border-left: 1px solid var(--border-secondary);
-}
-
 /* Toolbar */
 .toolbar {
   grid-area: toolbar;
@@ -1058,79 +979,6 @@ body.is-resizing-right-panel {
   border-top: 1px solid var(--border-secondary);
   gap: var(--space-md);
   z-index: 100;
-}
-
-.toolbar-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  letter-spacing: 0.02em;
-}
-
-.toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex: 1;
-  overflow-x: auto;
-}
-
-.toolbar-status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-shrink: 0;
-}
-
-.toolbar-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  border: 1px solid transparent;
-  background: none;
-  font-family: var(--font-sans);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.toolbar-item:hover {
-  background: var(--accent-purple-dim);
-  color: var(--text-primary);
-  border-color: rgba(139, 92, 246, 0.3);
-}
-
-.toolbar-item-primary {
-  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
-  color: #fff;
-  border-color: var(--accent-purple);
-}
-
-.toolbar-item-primary:hover {
-  opacity: 0.9;
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
-}
-
-.toolbar-item .item-icon {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.toolbar-divider {
-  width: 1px;
-  height: 20px;
-  background: var(--border-secondary);
-  flex-shrink: 0;
-  margin: 0 4px;
 }
 
 /* Shared Input */
@@ -1255,49 +1103,40 @@ body.is-resizing-right-panel {
   to   { transform: translateX(0);    opacity: 1; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
 }
 
-@keyframes glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.3); }
-  50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-
 /* Apply animations to specific elements */
+/*
+ * 光晕呼吸改用伪元素的 opacity 动画：opacity 由合成器处理，不再逐帧重绘 box-shadow。
+ * 旧写法 `animation: glow` 每帧重算 28px 元素的阴影并触发整层 paint，
+ * 实测无头浏览器下常驻占用 ~78% CPU（空闲时也不例外）。
+ */
 .header-logo-icon {
-  animation: glow 3s ease-in-out infinite;
+  position: relative;
+  animation: none;
+}
+
+.header-logo-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+  opacity: 0;
+  animation: glow-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
 }
 
 .perspective-orb.active {
   animation: pulse 2s ease-in-out infinite;
-}
-
-.coord-value {
-  animation: pulse 3s ease-in-out infinite;
-}
-
-.tree-node-ref {
-  color: var(--accent-purple);
-  font-size: 9px;
-  opacity: 0.7;
-  margin-left: 3px;
 }
 
 /* 问题卡拖入目录树时的目标行高亮（与目录拖拽的 drop-target 区分色） */

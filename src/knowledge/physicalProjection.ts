@@ -13,7 +13,7 @@ import type { AtomBinding, ViewSection } from '../types';
  * keep rendering before they declare their own keys.
  */
 
-export interface SpanConfig {
+interface SpanConfig {
   positionKey: string;
   extentKey: string;
   total: number | null;
@@ -21,14 +21,6 @@ export interface SpanConfig {
 
 const DEFAULT_POSITION_KEY = 'offset';
 const DEFAULT_EXTENT_KEY = 'size';
-
-/** Human label for a span key, falling back to the key itself. */
-export function spanKeyLabel(key: string | undefined, fallback: string): string {
-  if (!key || key === DEFAULT_POSITION_KEY) return 'Offset';
-  if (key === DEFAULT_EXTENT_KEY) return 'Size';
-  return fallback || key;
-}
-
 /** Resolve a section's span projection contract, or null when none applies. */
 export function readSpanConfig(section: ViewSection): SpanConfig {
   const positionKey = section.config?.positionAttr ?? DEFAULT_POSITION_KEY;

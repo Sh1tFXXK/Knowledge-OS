@@ -1,19 +1,21 @@
-import type { KnowledgeNode, Question, QuestionAnswerStep, ViewDimension, ViewSection } from '../types';
+import { cardOf } from './poolIntegrity';
+import type {
+  NodeIndexEntry, Question, QuestionAnswerStep, ViewDimension, ViewSection } from '../types';
 import { resolveSectionAtoms } from './projection';
 
-function firstTabContent(node: KnowledgeNode): string {
+function firstTabContent(node: NodeIndexEntry): string {
   // `String(tab.content ?? '')` 而不是直接 `tab.content.trim()`：历史数据里存在缺 `content` 键的 tab，
   // 只要它排在第一个有正文的 tab 之前，`find` 就会对它求值并抛 TypeError。
   // 同一防御式写法已是仓库既有约定，见 indexGraphLayout.ts 的 definitionForKnowledge()。
-  return String(node.card.tabs.find((tab) => String(tab.content ?? '').trim())?.content ?? '').trim();
+  return String((cardOf(node)?.tabs ?? []).find((tab) => String(tab.content ?? '').trim())?.content ?? '').trim();
 }
 
 function sectionTitle(section: ViewSection): string {
   return section.title?.trim() || section.layout;
 }
 
-export interface AnswerStepPlacement {
-  node: KnowledgeNode;
+interface AnswerStepPlacement {
+  node: NodeIndexEntry;
   dimension: ViewDimension;
   section: ViewSection;
 }
@@ -28,7 +30,7 @@ export interface AnswerStepPlacement {
  */
 export function resolveAnswerStepPlacement(
   step: QuestionAnswerStep,
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): AnswerStepPlacement | null {
   const node = nodePool[step.nodeId];
   if (!node || !step.dimensionId || !step.sectionId) return null;
@@ -43,7 +45,7 @@ export function resolveAnswerStepPlacement(
 /** 步骤目标的可读标签：整节点 = `节点名`；带结构定位 = `节点名 › 维度名 › section 标题`。 */
 export function formatAnswerStepTarget(
   step: QuestionAnswerStep,
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): string {
   const node = nodePool[step.nodeId];
   if (!node) return step.nodeId;
@@ -61,7 +63,7 @@ export function answerStepKey(step: QuestionAnswerStep): string {
 
 export function normalizeQuestionAnswerSteps(
   steps: QuestionAnswerStep[] | undefined,
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): QuestionAnswerStep[] {
   if (!steps?.length) return [];
 
@@ -88,7 +90,7 @@ export function normalizeQuestionAnswerSteps(
 
 export function composeQuestionAnswerDraft(
   question: Question,
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): string {
   const steps = normalizeQuestionAnswerSteps(question.answerSteps, nodePool);
   if (steps.length === 0) return '';

@@ -1,4 +1,4 @@
-import type { ExplanationPage, ExplanationTab, NodeExplanation } from '../types';
+import type { ExplanationPage, ExplanationTab } from '../types';
 
 /**
  * 解释卡 Tab / Page 的递归树遍历工具。

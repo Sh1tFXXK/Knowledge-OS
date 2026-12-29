@@ -2,7 +2,7 @@ import type { PersistedAppState } from './state';
 import {
   APP_STATE_VERSION,
 } from './state';
-import type { TreeNode, KnowledgeNode, KnowledgeEdge, Question } from '../types';
+import type { TreeNode, KnowledgeNode, KnowledgeEdge, NodeIndexEntry, Question } from '../types';
 import { migrateNodePool } from './migrateViewDimensions';
 import { normalizeTreeNode } from './treeUtils';
 import { normalizeEvolutionEvents } from './timelineEvolution';
@@ -16,12 +16,13 @@ import {
   inspectVersionChains,
   type SliceDiagnostic,
 } from './dataValidation';
-import type { PersistedSliceKey } from './filePersistence';
+import type { LoadableSliceKey, PersistedSliceKey } from './filePersistence';
 import type { VersionChain } from './versionChains';
 import { READ_ONLY_DEPLOYMENT } from './deploymentMode';
 
 /** 数据文件名 → store 持久化切片 key（versions-v1.2 起 version-chains.json 入切片，仍为只读语义）。 */
-const FILE_TO_SLICE: Record<string, PersistedSliceKey> = {
+const FILE_TO_SLICE: Record<string, LoadableSliceKey> = {
+  'node-index.json': 'nodeIndex',
   'tree-data.json': 'treeData',
   'node-pool.json': 'nodePool',
   'knowledge-edges.json': 'knowledgeEdges',
@@ -30,7 +31,24 @@ const FILE_TO_SLICE: Record<string, PersistedSliceKey> = {
   'version-chains.json': 'versionChains',
 };
 
-export function sliceKeyOfFile(filename: string): PersistedSliceKey | null {
+/** 索引切片的形状校验：必须是「id → 条目」的字典（与池同构，区别只是没有 card） */
+const isIndexPayload = (value: unknown): SliceDiagnostic => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { fatal: 'node-index.json 必须是 { id: 条目 } 字典。', warnings: [] };
+  }
+  const warnings: string[] = [];
+  for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!entry || typeof entry !== 'object') {
+      warnings.push("条目 " + id + " 不是对象");
+      continue;
+    }
+    const record = entry as Record<string, unknown>;
+    if (typeof record.label !== 'string') warnings.push("条目 " + id + " 缺 label");
+  }
+  return { fatal: null, warnings: warnings.slice(0, 50) };
+};
+
+export function sliceKeyOfFile(filename: string): LoadableSliceKey | null {
   return FILE_TO_SLICE[filename] ?? null;
 }
 
@@ -65,15 +83,16 @@ async function fetchSlice<T>(
 }
 
 /** 外部修改过的切片重载结果：失败列表用于上报冲突（禁止用旧内存态回写该切片）。 */
-export interface ReloadedSlices {
+interface ReloadedSlices {
   patches: Partial<PersistedAppState>;
   loadedKeys: PersistedSliceKey[];
+  /** 失败只收「会落盘」的切片：派生索引失败不构成「禁止回写」（见下方收集处） */
   failures: Array<{ key: PersistedSliceKey; reason: string }>;
   warnings: string[];
 }
 
 /** 拉取并校验指定切片对应的文件；返回可直接 merge 进 store 的局部状态。 */
-export async function reloadSlicesFromFiles(keys: readonly PersistedSliceKey[]): Promise<ReloadedSlices> {
+export async function reloadSlicesFromFiles(keys: readonly LoadableSliceKey[]): Promise<ReloadedSlices> {
   const patches: Partial<PersistedAppState> = { version: APP_STATE_VERSION };
   const loadedKeys: PersistedSliceKey[] = [];
   const failures: ReloadedSlices['failures'] = [];
@@ -81,7 +100,7 @@ export async function reloadSlicesFromFiles(keys: readonly PersistedSliceKey[]):
 
   await Promise.all(
     keys.map(async (key) => {
-      const entry = (Object.entries(FILE_TO_SLICE) as Array<[string, PersistedSliceKey]>).find(
+      const entry = (Object.entries(FILE_TO_SLICE) as Array<[string, LoadableSliceKey]>).find(
         ([, slice]) => slice === key,
       );
       if (!entry) return;
@@ -92,15 +111,16 @@ export async function reloadSlicesFromFiles(keys: readonly PersistedSliceKey[]):
         assign: (value: T) => void,
       ) =>
         load.then((result) => {
+          // nodeIndex 是派生只读切片：不进 loadedKeys（不落盘）也不进 failures（不禁止回写）
+          if (key !== 'nodeIndex') {
+            if (result.ok) loadedKeys.push(key as PersistedSliceKey);
+            else failures.push({ key: key as PersistedSliceKey, reason: result.reason });
+          }
           if (result.ok) {
             assign(result.value);
-            loadedKeys.push(key);
             for (const warning of result.warnings) warnings.push(`${filename}：${warning}`);
-          } else {
-            failures.push({ key, reason: result.reason });
           }
         });
-
       switch (key) {
         case 'treeData':
           await apply(
@@ -112,6 +132,13 @@ export async function reloadSlicesFromFiles(keys: readonly PersistedSliceKey[]):
           await apply(
             fetchSlice<Record<string, KnowledgeNode>>(filename, inspectNodePool),
             (v) => { patches.nodePool = migrateNodePool(v); },
+          );
+          break;
+        case 'nodeIndex':
+          // 派生索引：无 card 的元数据条目，直接进 nodePool（正文按需补）
+          await apply(
+            fetchSlice<Record<string, NodeIndexEntry>>(filename, isIndexPayload),
+            (v) => { patches.nodePool = v; },
           );
           break;
         case 'knowledgeEdges':
@@ -145,7 +172,7 @@ export async function reloadSlicesFromFiles(keys: readonly PersistedSliceKey[]):
   return { patches, loadedKeys, failures, warnings };
 }
 
-export interface ExternalChangeMessage {
+interface ExternalChangeMessage {
   type: 'changed';
   file: string;
   mtimeMs: number;

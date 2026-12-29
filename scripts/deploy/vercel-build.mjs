@@ -36,5 +36,17 @@ if (build.status !== 0) {
   process.exit(build.status ?? 1);
 }
 
-// 6 个真源随产物发布：vercel.json 的 rewrites 指向 dist/api-data/*
+// 派生索引必须在导出真源之前生成：node-index.json 是 node-pool 的派生物，
+// 不入库（.gitignore），每次构建现算 —— 否则部署产物会缺这个切片。
+const index = spawnSync(process.execPath, [path.join(root, 'scripts', 'rebuild-node-index.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+  env,
+});
+if (index.status !== 0) {
+  console.error('✖ 派生索引生成失败（node-index.json）');
+  process.exit(index.status ?? 1);
+}
+
+// 6 个真源 + 派生索引随产物发布：vercel.json 的 rewrites 指向 dist/api-data/*
 await import('../copy-deploy-data.mjs');

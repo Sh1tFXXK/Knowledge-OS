@@ -33,7 +33,7 @@ export function isPlainRecord(value: unknown): value is Record<string, unknown> 
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function describeType(value: unknown): string {
+function describeType(value: unknown): string {
   if (value === null) return 'null';
   if (Array.isArray(value)) return `数组(${value.length})`;
   return typeof value;
@@ -140,7 +140,6 @@ export function inspectNodePool(value: unknown): SliceDiagnostic {
   const noLabel: string[] = [];
   const noCard: string[] = [];
 
-  let emptyTabs = 0;
   let tabWithoutContent = 0;
   let nonArrayTabs = 0;
 
@@ -163,10 +162,7 @@ export function inspectNodePool(value: unknown): SliceDiagnostic {
       nonArrayTabs += 1;
       continue;
     }
-    if (tabs.length === 0) {
-      emptyTabs += 1;
-      continue;
-    }
+    if (tabs.length === 0) continue;   // 空卡片是合法状态（卸树留池 / 显式豁免的搜索入口），不告警
     for (const tab of tabs) {
       if (!isPlainRecord(tab)) {
         tabWithoutContent += 1;
@@ -199,9 +195,6 @@ export function inspectNodePool(value: unknown): SliceDiagnostic {
 
   // 可容忍：上报但不丢弃
   const warnings: string[] = [];
-  if (emptyTabs > 0) {
-    warnings.push(`${emptyTabs} 个节点的 card.tabs 为空数组（合法：仅入池、尚未填正文）`);
-  }
   if (tabWithoutContent > 0) {
     warnings.push(`${tabWithoutContent} 个 tab 缺少 content 字段（渲染层已容错；数据本身建议单独修复）`);
   }

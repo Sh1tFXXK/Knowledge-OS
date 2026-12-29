@@ -1,3 +1,4 @@
+import { cardOrEmpty } from '../../knowledge/poolIntegrity';
 import { useMemo, useState } from 'react';
 import type { AtomBinding } from '../../types';
 import type { SectionProps } from './SectionRenderer';
@@ -56,7 +57,7 @@ export function MatrixSection({
                 atom={atom}
                 columns={columns}
                 label={nodePool[atom.nodeId]?.label ?? atom.nodeId}
-                fallback={atom.desc ?? nodePool[atom.nodeId]?.card.tabs[0]?.content ?? ''}
+                fallback={atom.desc ?? cardOrEmpty(nodePool[atom.nodeId]).tabs[0]?.content ?? ''}
                 selected={selectedNodeId === atom.nodeId}
                 compared={compareSet.has(atom.nodeId)}
                 groupSelected={groupSelectedIds.has(atom.nodeId)}

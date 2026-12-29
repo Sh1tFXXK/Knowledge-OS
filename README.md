@@ -33,13 +33,15 @@ Knowledge-OS 是一个本地优先的多维知识图谱工作台。它把目录�
 - 目录树与知识节点分离：目录只保存引用，正文由节点池唯一持有。
 - 解释索引：支持根内容、标题层级、页面、标签和可编辑的统一索引图。
 - 类型与结构关系：支持 `extends`、`implements`、`belongs-to`、依赖、关联和投影。
-- 多视图工作区：知识宇宙、解释索引、时间线、节点库、问题库、SuperTag、机制视图和系统连接图。
+- 多视图工作区：知识宇宙、解释索引、时间线、节点库、问题库、SuperTag、机制视图、星系视图和系统连接图。
+- 星系视图（3D 星图）：把 Python 本体渲染为可旋转、缩放的 3D 星系模型，领域即星系、跨界概念即桥梁晶体，支持搜索、领域聚焦和全屏。
 - 知识演化时间线：在内容 / 结构 / 元数据 / 投影四个语义面上记录知识节点的演化事件，通过标注驱动索引视图中的累积揭示。
 - 文档导入：支持 Markdown、PDF、HTML、DOCX、TXT 和其他可解析文本文件；扫描 PDF 可通过本地 MinerU OCR 导入。
 - 网页导入：支持普通网页、GitHub Markdown 与 Wikipedia，能够清理正文、规范 Markdown 并提取标签。
 - Java 源码导入：通过 JDK Compiler Tree API 提取包、类型、成员、Javadoc 和直接类型关系。
 - 数据加载防护：切片形状校验、失败切片隔离、错误边界与常驻告警横幅，坏数据不再白屏或污染回写。
 - 问题卡答案骨架：`answerSteps` 可引用整节点或定位到维度的具体 section，结构增删不会让步骤指错地方。
+- 环形快捷菜单：按 `Space` 即可呼出固定的两级扇形菜单（目录 / 解释卡 / 问题卡 / 视图切换 / 导航切换）；「目录」第一项是聚焦，随后 `↑↓` 选层、`←→` 展开，兼顾只读门禁与单键直达。
 - 本地持久化：通过 Vite 中间件读取和原子写入 `data/*.json`，浏览器状态由 Zustand 单向管理。
 
 ## 2. 快速开始
@@ -55,13 +57,7 @@ npm run dev
 npm run build
 ```
 
-首次导入扫描 PDF 前安装本地 MinerU：
-
-```bash
-npm run setup:mineru
-```
-
-安装使用独立的 `.venv-mineru`，默认以 `pipeline` 后端和中文 OCR 运行。数字原生 PDF 不会启动 MinerU。
+扫描 PDF 需要本地 MinerU 可执行文件，按以下顺序解析：`KNOWLEDGE_OS_MINERU_COMMAND` 环境变量 → 项目内 `.venv-mineru`（Windows 取 `Scripts/mineru.exe`，其余平台取 `bin/mineru`）→ `PATH` 上的 `mineru`。历史上的 `npm run setup:mineru` 安装脚本已随 `scripts/ocr/` 一并移除（提交 `91a5da3`），需要自建 `.venv-mineru` 或用环境变量指向已有安装。默认以 `pipeline` 后端和中文 OCR 运行。数字原生 PDF 不会启动 MinerU。
 
 导入 JDK 集合类型：
 
@@ -86,7 +82,7 @@ KNOWLEDGE_OS_LLM_MODEL=gpt-4.1-mini
 ## 4. 部署（Vercel，只读）
 
 线上是静态托管：`/api/data` 只提供 GET —— `vercel.json` 把 `/api/data?file=X` 重写到
-构建期导出的静态文件 `dist/api-data/X`（`scripts/copy-deploy-data.mjs` 在构建末尾导出 6 个真源）。
+构建期导出的静态文件 `dist/api-data/X`（`scripts/copy-deploy-data.mjs` 在构建末尾导出 7 个真源）。
 没有 PUT 处理器，也没有 `/api/data-events`，所以**线上不写盘**：改数据只能改仓库里的
 `data/*.json` 再提交，由 Vercel 重新构建上线（本地文件系统语义只存在于 `npm run dev` / `vite preview`，
 那里的 `/api/data` 读写中间件由 `vite.config.js` 的 `dataFileApi` 提供）。
@@ -117,9 +113,12 @@ CDN 侧最多可能滞后 5 分钟；提交后若发现线上数据陈旧，等�
 | 语言 | TypeScript |
 | 状态管理 | Zustand 5（单一 store，单向数据流） |
 | 构建工具 | Vite 8 |
+| 后端 | Rust（axum + tokio，`server/`；数据读写、节点正文、pool-batch、SSE、静态托管） |
 | 图形 | mermaid（机制图、关系图渲染） |
 | 文档解析 | mammoth、pdf-parse、turndown、jsdom、@mozilla/readability |
 | 图标 | lucide-react |
+
+后端有两套等价实现：`npm run dev` 仍用 Vite 中间件（Node）；`server/` 提供 Rust 版本，`npm run rust:build && npm run rust:start` 后由单一进程同时伺服 `dist/` 与 `/api/*`。开发时可用 `KNOWLEDGE_OS_BACKEND=http://127.0.0.1:8787 npm run dev` 把 `/api` 代理到 Rust 服务器并保留 Vite HMR。端点契约、配置项与迁移状态见 `server/README.md`。
 
 ## 6. 目录结构
 
@@ -214,6 +213,10 @@ flowchart LR
 3. `src/store/useGraph.ts` 维护 `blockedSlices` 与 `dataLoadReport`，失败切片禁止回写（进不了持久化 baseline）；提供 `reloadFromFiles` 重新拉取。
 4. 渲染层由 `src/components/ErrorBoundary.tsx`（中间视图与右栏各一）和常驻的 `DataLoadBanner.tsx` 兜底，单点异常不再白屏整页。
 
+### 数据层演进（方案稿，未实施）
+
+首屏耗时与并发冲突的治理路线见 **`docs/architecture/data-layer-migration-plan.md`**：现状实测（15.5 MiB / 冷启动 5.83 s / 本地传输未压缩）、为什么否决「SQLite 真源」与「本地 DB + 规范化 dump 双轨」（逐字节判据与 267 个备份快照依赖当前字节格式），以及分 5 个阶段的迁移方案（传输压缩 → 索引/正文分离 → 写路径内容哈希合并 → 按域分片 → 治理脚本只读 SQL 决策门）。**方案稿状态，未动代码。**
+
 ### 模块边界
 
 | 模块 | 职责 |
@@ -246,6 +249,20 @@ flowchart LR
 #### 知识演化时间线（时态索引）
 `knowledge/timelineEvolution.ts`（核心引擎，定义 `TimelineFacet` 语义面与 `KnowledgeTimelineEvent`，`buildKnowledgeTimeline` 聚合快照与标注）、`knowledge/indexEvolution.ts`（索引视图投影，累积揭示新增节点）、`core/TemporalIndexWorkspace.tsx`（时态索引工作区：同一张统一索引图叠加时间轴、事件抽屉与节点态切片，读历史时进入只读门禁）。精选时态标注（如 Spring 4/5 演化）落在真源数据里（`data/node-pool.json` 标注字段与 `data/evolution-events.json` 事件），无独立模块。
 
+#### 星系视图（3D 星图）
+入口是 `panels/GalaxyView.tsx`，由 `App.tsx` 懒加载；星系视图独占中央区，不与其他视图共享内部状态。
+
+- **数据**：底册为 `panels/pythonOntologyData.ts` 的快照；若 `loadConceptBlocks` 读到持久化版本，则以持久化版本为准。
+- **概念过滤**：`knowledge/galaxy.ts` 在渲染前摘掉「执行顺序 / 优化流程 / 弃用流程」这类机制说明节点及指向它们的连线。它们仍保留在积木画布和节点池，但不再作为星系概念出现。
+- **目录树落位**：星系概念按 `knowledge/galaxyTreeImport.ts` 的 facet→领域映射导入，不整体塞进 Python。通用 OOP 落「编程范式/面向对象」；Python 专属数据模型（dunder、property、dataclass 等）落「python/数据模型」；`list`、`with` 这类真实跨领域概念在每个领域各留一条引用。未登记的 facet 不导入，避免制造错误归属。
+- **归属逻辑（纯函数，`knowledge/galaxy.ts`）**：以 `cat_*` / `domain_*` 块为管辖者（即领域）。管辖者的直连成员即隶属；一个概念属于 ≥2 个领域时成为**跨界桥梁**。没有任何线索的孤立概念保持未归属，不凭空造关系。
+- **布局（`knowledge/galaxy3d.ts`）**：真实连线驱动的 3D 语义力导向布局（Fibonacci 球面初值 + 多轮力迭代与碰撞松弛），没有固定圆环。领域壳严格包裹各自成员并被硬约束为互不重叠；领域直连概念形成支柱，带子概念的支柱生成局部嵌套壳；同域真实概念边参与力场，跨界桥梁落在关联领域的重心交界处，并向各宿主领域发射归属丝。
+- **渲染**：Canvas 2D 绘制深空星云、由三组前后半球分层大圆环构成的领域引力壳、按语义 bundling 的二次曲线航道与桥梁八面体；概念标签是 DOM 按钮，每帧按 3D 投影定位并做屏幕空间避让，因此标签文字可点击、可被键盘聚焦。
+- **交互**：左键拖拽旋转，右键 / Shift+拖拽平移，滚轮缩放；点击领域聚焦放大，点击概念选中并打开解释卡；左侧「星域导航」一键滑翔到任一领域；可占领全屏（Esc 退出）。
+- **标签模式**：「简洁全景」只显示领域与桥梁、跨界节点；「全量概念」显示全部概念标签。搜索命中与当前聚焦节点的邻域始终参与显示。
+
+星系视图的验收以浏览器实测为主（见上文「测试策略」），`galaxy.ts` 的归属逻辑可直接作为纯函数单测覆盖。
+
 #### `src/panels/` 与 `src/layout/`
 `panels/` 承载各功能面板（解释卡片、题库、关系网络、系统连接图）；`layout/` 承载 `TopBar`、`UniverseTree`（知识宇宙树）、`RightSidePanel`。
 
@@ -268,10 +285,81 @@ flowchart LR
 应用外壳保持三栏布局：
 
 - 左侧：目录树和目录操作。
-- 中央：知识宇宙、解释索引、时间线、节点库、问题库、SuperTag 或机制视图。
+- 中央：知识宇宙、解释索引、时间线、节点库、问题库、SuperTag、机制视图或星系视图。
 - 右侧：解释正文、问题和系统连接图。
 
 视图之间只通过 store action 和类型化选择进行通信。新增视图不应要求修改其他视图的内部状态。
+
+### 环形快捷菜单（Space 长按 / 轻点）
+
+键盘快捷键与操作面板共用同一张动作目录，读写仍走 store，界面状态仍归各面板所有。
+
+**触发方式**（`src/hooks/useHotkeys.ts:33`）：
+
+- `Space` 长按超过 220ms → 在指针处弹出**临时**菜单，执行或点覆盖层空白后收起。
+- `Space` 轻点 → 切换**固定**菜单（中心枢纽显示 📌），再轻点收起。
+- 输入框 / 文本域 / `contentEditable` 聚焦、以及 IME 组字期间一律不接管 `Space`（`isEditableElement`，`useHotkeys.ts:21`），否则打字会被菜单吃掉。
+- 菜单未开时，单键直达按**焦点区域**换键位（`getShortcutActions`，`src/knowledge/hotkeys.ts:332`）：焦点在目录树是 `N/Q/F2/Delete`，在解释卡是 `E/T/I/M`，在问题卡区是 `N/K/A/F2/Delete`，另外任何地方都有 `1`–`5` 切视图与 `B` 收侧栏。焦点区域由 `pointerdown` / `focusin` 命中面板判定（`src/App.tsx:135`）——同一批字母在三个面板里都想要，做成全局一张表必然有一边够不着。菜单开着时单键让位，避免和扇形导航打架。
+- 长按途中主线程被大视图首屏渲染卡住时，定时器可能在 `keyup` 之前还没触发就被清掉；此时 `keyup` 负责补开菜单（`useHotkeys.ts:148`），按键不会被静默吞掉。
+
+**第一级固定五扇区**（`getRadialRootActions`，`src/knowledge/hotkeys.ts:279`）：**目录 / 解释卡 / 问题卡 / 视图切换 / 导航切换**，不随指针位置变化 —— 肌肉记忆比「自动贴合上下文」重要，任何面板下同一组键位都指向同一件事。前四个点进去是第二级（「导航切换」直接执行）。「问题卡」指**右栏的问题卡区**（解释卡下方那排卡），不是中间视图里的「问题库」；中间的问题库只是五个视图之一。
+
+扇区是 SVG 路径（`describeArc` 极坐标 → 弧线路径，`src/components/RadialMenu.tsx:19`），点中心枢纽回上一级，关闭时自动复位到第一级。
+
+**菜单开着时按什么键**（`src/components/RadialMenu.tsx:132`）：菜单**每一级、每一个扇区都带键位**，扇区角上直接标出来；打开菜单后不必用鼠标，键盘就能走完全程。此时按键由菜单自己接管（捕获阶段 + `stopPropagation`，`RadialMenu.tsx:138`），菜单外的单键直达让位，避免同一次按键既切视图又选扇区：
+
+| 按键 | 作用 |
+| --- | --- |
+| `1`–`5` | 第一级按位置进分组（目录 / 解释卡 / 问题卡 / 视图切换 / 导航切换） |
+| `1`–`9` | 任意一级按位置命中扇区（第二级起即「第 N 个动作」） |
+| 动作自己的字母键 | 语义直达，如二级里的 `G/N/Q/F2/Delete`、`E/T/I/M`、`N/K/A/F2/Delete` |
+| `↑` `↓` `←` `→` | 移动键盘高亮（高亮与鼠标悬停共用一套样式） |
+| `Enter` | 执行当前高亮：分组=进二级，叶子=执行动作并收起菜单 |
+| `Escape` | 回上一级；在第一级才关闭菜单 |
+
+键位来源是动作自己声明的 `shortcut`；没声明的扇区回落到「按位置」的序号键，所以界面上不会出现没有键位的选项。扇区被门禁禁用时，键也按不动（`handleSectorClick` 先查 `isActionDisabled`），键盘与鼠标不会分叉。
+
+**目录树：先聚焦，再选层 / 展开**（`src/layout/UniverseTree.tsx:947`）
+
+「目录」分组的第一项是 **聚焦目录树**（`G` 键直达，`tree:focus`），不是某个直接改数据的入口 —— 它把键盘焦点交给树，并按「光标行 → 选中行 → 首行」的优先级落光标；若这三者都不在屏幕上，就用 `treeData` 里的祖先链逐帧把它们重新展开出来（折叠态的子树没挂载，DOM 里查不到，见下文性能一节）。之后的键位分工：
+
+- `↑` / `↓` 移动**光标**（只高亮，不改选中、不切视图）
+- `→` 展开当前行；已展开则进入第一个子节点
+- `←` 收起当前行；已收起或叶子则回父节点
+- `Enter` 才真正**选中该层**并打开解释卡（复用点击该行的同一条路径）
+
+之所以把「光标」和「选中」分开：点一行会连带把中间视图切到解释索引，若 `↑↓` 也跟着切，每按一下都在换视图，手感很差。代价是选一层要按一次 `Enter`，换来的是浏览层级时视图稳定。
+
+展开态留在每个 TreeItem 内部，所以「可见行 / 父子关系」从 DOM 反推（`offsetParent !== null` 过滤 + `.tree-node` 嵌套层级），展开/收起与「聚焦时展开祖先」都走每行通过 `onRegisterToggle` 登记给父级的能力（`UniverseTree.tsx:213`、`UniverseTree.tsx:845`）——不伪造 DOM 点击，也不把 3000+ 行的展开态提升到父级。`cursorId` 只往「光标所在子树」下发，memo 不会整树重渲染。
+
+### 首屏性能：折叠的子树不挂载
+
+目录树有 3000+ 行，但首屏可见的只有根和它的几个子节点。原来 `TreeItem` 把**整棵树都渲染出来**，再用 CSS `display:none` 藏起折叠部分 —— 实测首屏 **3267 行 / 17288 个 DOM 元素，可见的只有 5 行**，渲染成本花在永远看不见的行上。改成 `hasChildren && isOpen` 才挂载子树（`UniverseTree.tsx:426`）后：
+
+| 指标（无头 Chromium，冷/热各一次） | 全量挂载 | 按需挂载 |
+| --- | --- | --- |
+| 首屏 DOM 元素 | 17288 | 145 |
+| 树稳定可见耗时（冷，无缓存） | 7.07s | 5.83s |
+| 树稳定可见耗时（热，同缓存 reload） | 2.49s | 1.84s |
+| 主线程长任务合计（热） | 828ms | 508ms |
+
+按需挂载带来两个必须跟着改的地方：
+
+- **「有没有子节点」不能再看 DOM**。折叠态的子树根本没有子容器，查不到既可能是折叠也可能是叶子，所以可展开/已展开改看 toggle 登记表（`isTreeNodeExpandable` / `isTreeNodeExpanded`，`UniverseTree.tsx:830`）。
+- **「展开祖先」不能再沿 DOM 上溯**。没挂载的行在 DOM 里不存在，祖先链改为从 `treeData` 现算，逐帧展开一层（展开一层下一层才挂载，登记表里才拿得到它的 toggle，`revealTreeNode`，`UniverseTree.tsx:866`）。
+
+剩下的加载时间主要是**数据量本身**：`/api/data` 六个切片共约 16MB，其中 `node-pool.json` 11.5MB / 1.5s（`JSON.parse` 在主线程，热缓存下也是最长的那个长任务）。切片已经是并行拉取的（`reloadSlicesFromFiles` 里的 `Promise.all`），要再往下压只有两条路：把解析结果做客户端缓存，或让 `node-pool` 延后到「解释索引/解释卡真的要用时」再装载 —— 两者都会改到 `initialize()` 的装载时序，本次没动。
+
+
+**动作目录与门禁**（`src/knowledge/hotkeys.ts`）：动作只声明「是什么」，落地方式由 `behavior` 描述（`hotkeys.ts:36`）——面板命令、切视图、收侧栏。门禁**只作用在叶子动作上**，分组扇区（带 `children`）永远可进入：
+
+1. **分组永远点得进去**。它自己不执行任何东西，锁死分组等于把「里面有哪些动作、为什么现在按不了」一起藏起来 —— 空选中时用户只会看到三个灰扇区却点不进去，无从知道要先选点什么。
+2. **只读部署**（构建期 `__KNOWLEDGE_OS_READ_ONLY__`）锁死所有 `readOnlyBlocked` 叶子动作；读类动作（切视图、展开/收起）照常可用，分组也进得去，进去后写类叶子各自灰掉并给出「只读模式」原因，菜单上沿另有只读徽标。
+3. **各面板的选中前提**：目录树要选中目录项、解释卡要选中知识点、「新建问题」只要焦点知识点、问题卡要选中问题卡（`missingSelectionReason`，`hotkeys.ts:383`）。禁用原因在扇区悬停时以 tooltip 呈现。
+
+**面板内状态不复制**（`src/knowledge/hotkeyCommands.ts`）：新建子节点、切换编辑态、问题卡展开/答案/重命名/删除这类只有面板自己知道怎么做的动作，经一次性命令事件派发，由面板复用**既有交互路径**（同一个模态框、同一套通知文案）执行：`src/layout/UniverseTree.tsx:911`、`src/panels/ExplanationCard.tsx:245`、`src/layout/RightSidePanel.tsx:128`。快捷键与点击因此不会分叉出两条行为。「当前问题卡」记在 store 的 `selectedQuestionId` 上（点开卡片时写入，`RightSidePanel.tsx:74`），是问题卡动作与单键直达的共同锚点。`buildHotkeyCommand`（`hotkeys.ts:351`）是门禁之外的第二道防线：缺必要选中项时直接返回 `null`，键盘直达路径同样按不下。
+
+动作目录与门禁是纯逻辑，单测在 `scripts/hotkeys.test.mjs`；菜单本体与方向键导航按约定不写 UI 单测，改动后用无头浏览器实测固定第一级、四个分组的二级导航、只读门禁、问题卡命令与输入框守卫。
 
 ### 导入边界
 
@@ -301,6 +389,7 @@ Markdown 是无损传输格式，不是知识模型。标题、段落、列表�
 - 图布局、边路由、切割手势和系统连接图。
 - 文件持久化边界与生产包数据隔离。
 - 数据切片形状校验（`dataValidation`，含错误信封与时间戳类型）。
+- 环形菜单的动作目录与权限门禁（`hotkeys`：作用域分组、只读锁、空选中拦截、命令载荷补全）。
 
 不再保留只匹配 CSS 类名、旧组件名称或大段源码字符串的历史快照测试。界面重构应通过行为测试或浏览器回归验证，而不是绑定具体实现文本。
 
@@ -341,6 +430,8 @@ Java 类加载使用同一契约表达：请求事件触发状态链，加载器
 - **分类有边界**：分类是有来源、有语境的视角，不是未经论证的本体。多个视角可以并存，不必强行归并为唯一树形。
 - **文字退为证据**：原文用于追溯与核验，知识逐步落为节点、属性和关系；无法可靠结构化的部分，才保留为解释文本。
 - **目录只导航**：名称指向单一、可识别的知识，不捆绑多个概念；目录帮助找到知识，不替知识立法。
+- **节点名不拼接**：节点 `label`、`card.title`、首标签不得用「与」「或」「和」（含「及」「以及」）连接多个概念；一个节点只表达一个概念，复合概念必须拆成独立节点，用关系边表达关联。
+- **顶层领域冻结**：计算机科学下的 12 个顶级领域（硬件、网络、软件工程、信息系统、以人为中心的计算、计算方法、应用计算、计算理论、安全、系统组织、社会职业议题、通用参考）固定不可变；新知识只能挂到现有领域之下。
 
 **一句话：先让知识以自己的身份站稳，再让结构把它们连接起来。**
 
@@ -354,7 +445,7 @@ Java 类加载使用同一契约表达：请求事件触发状态链，加载器
 |---|---|---|---|
 | 1 | 「节点永不物理删除，占位符与空壳原样保留」（旧 CONTEXT 不变量 #6） | 单向棘轮：库内沉积 628 个既不在树又无边的节点，主体为 `k_dict_*` 尸骸层 | 原则一：新陈代谢与受控删除 |
 | 2 | 「去重 = 融合，退休节点标 archived-redirect 后永久留存」（旧 CONTEXT 不变量 #7） | 融合做完后空壳永无出口，规则 #1 的病灶 | 原则一 §1.3：融合仍是默认路径，空壳经三重门禁后可退出 |
-| 3 | 「88 个重复 nodeRef 是合法用法（一节点多路径）」（〈治理状态剖面〉 2026-09-11 判断） | 目录被跨分支重复挂载污染（如统计学/信息论/数值分析同时挂在 计算机科学>计算数学 与 数学） | 原则二：单一家园，跨语境可见性由投影承载 |
+| 3 | 「88 个重复 nodeRef 是合法用法（一节点多路径）」（〈治理状态剖面〉 2026-09-11 判断） | 目录被跨分支重复挂载污染（如统计学/信息论/数值分析同时挂在 计算机科学>计算数学 与 数学） | 原则二：单一归属家园 + 跨域引用，跨语境可见性优先由投影承载 |
 | 4 | 「节点名也写成 tag / 结构散落在标签与自由文本边里」（多轮导入器的隐含实践） | Tag 库拍平出 5522 个标签、29638 段材料，对比模式只能发现逐字复制 | 原则四：结构化内展 |
 | 5 | 「答案写完即闭环」（问答功能的事实状态） | 758 问题中 answerSteps 仅 1 份，答案正文是一次性快照，本体改动后无再生路径 | 原则五：问答闭环 |
 
@@ -408,14 +499,16 @@ Java 类加载使用同一契约表达：请求事件触发状态链，加载器
 
 #### 规则
 
-**2.1 单一家园。** 一个知识节点在目录树上只有一个挂载位置。88 个重复 `nodeRef`（涉及 182 个树节点）是待净化的债务，不是合法用法。【本条修正序章 #3】
+**2.1 单一归属家园 + 跨域引用。** 一个知识节点只有一个归属家园（正文与领域归属）；真实跨领域概念可以在其他领域保留一条导航引用行，但引用行必须指向同一 `nodeRef`，不得复制正文，也不得在同一领域内重复。历史上 88 组无差别重复 `nodeRef`（涉及 182 个树节点）仍是待净化的债务；星系导入产生的跨域引用必须逐条可解释。【本条修正序章 #3】
 
-**2.2 跨语境可见性由投影承载，不由重复挂载承载。** 一个概念需要在多处被看见时，用以下既有机制，不复制挂载：
+**2.2 跨语境可见性优先由投影承载。** 一个概念需要在多处被看见时，优先用以下既有机制，不复制挂载：
 
 - 路径特化 tab（`treeNode.supplement`，`TreeRefSupplement`）——同节点在不同路径下展示语境化的补充页；
 - 类型边（`instance-of` / `belongs-to`）——让「数学 > 统计学」的读者经由边找到同一节点；
 - SuperTag / Tag 库的 `domainPathsByNode`——已存在的多路径查询面；
 - 时态与机制视图的既有投影。
+
+例外仅限真实跨领域概念：同一个 `nodeRef` 可以在不同领域的锚点下各保留一条引用行（如 `list` 同时属于 Python 数据类型与数据结构），由星系导入按 facet 落位；同一领域内仍只允许一条。
 
 **2.3 不在树上的节点只有三种合法状态。** ① 待挂载（新建/导入暂存，有明确去处）；② 已退休（`archived-redirect`，等待原则一的处置）；③ 显式豁免（机制内部节点、纯账本字段等，需登记豁免理由）。不在此三态内的无树节点一律补挂或处置——现存 647 个无树节点按此清点归位。
 
@@ -669,11 +762,11 @@ Java 类加载使用同一契约表达：请求事件触发状态链，加载器
 
 ### 四、目录与树
 
-#### R-10 · 单一家园：跨语境可见性由投影承载
+#### R-10 · 单一归属家园：跨语境可见性优先由投影承载
 
-- **裁决**：一个知识节点在目录树上**只有一个挂载位置**；需要在多处被看见时用投影机制，不复制挂载：路径特化 tab（`treeNode.supplement`）、类型边（`instance-of` / `belongs-to`）、SuperTag / Tag 库的 `domainPathsByNode`、时态与机制视图投影。
-- **判据**：重复 `nodeRef` 是债务不是用法；跨一级分支的同指挂载一律改为投影承载；验收指标 = 重复 `nodeRef` 归零。
-- **反例**：88 组重复 `nodeRef`（涉及 182 个树节点）曾被判为「合法的一节点多路径」，实测污染目录——统计学 / 信息论 / 数值分析同时挂在「计算机科学 > 计算数学」与「数学」之下。
+- **裁决**：一个知识节点在目录树上**只有一个归属家园**；跨语境可见性优先用投影机制，不复制挂载：路径特化 tab（`treeNode.supplement`）、类型边（`instance-of` / `belongs-to`）、SuperTag / Tag 库的 `domainPathsByNode`、时态与机制视图投影。例外：真实跨领域概念允许在其他领域保留一条指向同一 `nodeRef` 的导航引用，每个领域最多一条。
+- **判据**：同一领域内重复 `nodeRef` 是债务不是用法；跨领域引用必须能说明两个领域都真实成立，且不得复制正文；验收指标 = 同一领域内重复 `nodeRef` 归零。
+- **反例**：88 组无差别重复 `nodeRef`（涉及 182 个树节点）曾被判为「合法的一节点多路径」，实测污染目录——统计学 / 信息论 / 数值分析同时挂在「计算机科学 > 计算数学」与「数学」之下。
 - **出处**：宪法 2.1/2.2（修正序章 #3）
 
 #### R-11 · 树只长名词
@@ -1728,6 +1821,18 @@ Work in progress, recovery snapshots, generated artifacts, and failing changes m
 
 > 本节为仓库根 `AGENTS.md` 的内容镜像；**真身保留在 `AGENTS.md`**（IDE 注入源），两处内容需同步维护。
 
+### 铁律：节点名不得用关联词拼接
+
+- 节点的 `label`、`card.title`、首标签不得用「与」「或」「和」（含「及」「以及」等并列关联词）连接多个概念，例如「A 与 B」「A 或 B」「A 和 B」。
+- 一个节点只表达一个概念；复合概念必须拆成独立节点，用 `knowledge-edges` 的关系边表达关联，不得用复合名或跨领域连线糊在一起。
+- 导入、拆分、融合、重命名节点前先扫描这些字段，命中并列关联词先拆再落库。
+
+### 铁律：计算机科学顶级领域不可变
+
+- 「计算机科学」下的顶级领域固定为 12 个，不得新增、删除、重命名或调整顺序：硬件、网络、软件工程、信息系统、以人为中心的计算、计算方法、应用计算、计算理论、安全、系统组织、社会职业议题、通用参考。
+- 以后添加任何知识（语言、运行时、框架、机制、概念、问题等）只能挂到现有顶级领域之下；看似无处可放时归入最接近的领域，不得改动最上层建筑。
+- 校验：`scripts/cs-top-level-domains.test.mjs` 锁定该列表，改动顶层会直接测试失败。
+
 ### UI 不写单元测试，改完自己测
 
 - **UI（组件 / 视图 / 交互层）不新增单元测试**。不为 `.tsx` 视图、交互行为、画布渲染写 `*.test.*`；`npm test` 只留给纯逻辑（`src/knowledge/*`、store 纯函数、数据校验）。
@@ -1816,7 +1921,7 @@ The working directory and this file alone do not activate AgentGit.
 - 问题卡：relatedNodeId 736 有指向、22 空；answerSteps **1/758**（只有 q_lock_1）——通道刚打通。
 - `canonicalKey` 641 / `aliases` 89：**src/ 里零消费方**（纯账本字段；宪法门一扫描把 aliases 列入活引用检查）。
 - `TreeRefSupplement`（路径特化 tab）14 个树节点在用——宪法原则二 §2.2 跨语境投影的落点之一。
-- 树里 **88 个重复 nodeRef**（182 个树节点，跨一级分支 8 个）——曾判「合法用法」，**宪法序章 #3 已修正为待净化债务**（单一家园，跨语境改投影承载）。
+- 树里 **88 个重复 nodeRef**（182 个树节点，跨一级分支 8 个）——曾判「合法用法」，**宪法序章 #3 已修正为待净化债务**（单一归属家园 + 跨域引用，跨语境优先改投影承载）。
 
 **结构性事实（会咬人的）**
 
@@ -1858,7 +1963,7 @@ The working directory and this file alone do not activate AgentGit.
 ### 6. 现在认为稳定的不变量
 
 1. **身份不唯一**：同一现实概念允许多 id；只有 java/wiki/web/vault 等派生方案幂等。
-2. **tree 是投影主索引**：活知识 ≈ 有 `nodeRef`；重复 nodeRef 是待净化债务（宪法原则二 §2.1，单一家园）。
+2. **tree 是投影主索引**：活知识 ≈ 有 `nodeRef`；同一领域内的重复 nodeRef 是待净化债务（宪法原则二 §2.1，单一归属家园 + 跨域引用）。
 3. **card.tabs 恒为数组**（可空）；`definitionPages`/`provenance` 已物理删除，不再是字段。
 4. **持久化切片**只有五个：`node-pool` / `knowledge-edges` / `tree-data` / `questions` / `evolution-events`（时态索引只读无 mutator）。
 5. **失败切片双禁**：不进 state、不回写盘（09-11 起是机制保证，不是约定）。
@@ -1872,7 +1977,7 @@ The working directory and this file alone do not activate AgentGit.
 
 **① 原则一 · k_dict 尸骸处置（首个受控删除试点）**：`k_dict_*` 中「不在 tree 且无边」约 430+ 节点。先跑门一零活引用扫描（questions / evolution-events / viewDimensions / tree / edges / 别名六处）→ 零命中者出处置清单（格式沿用 `outputs/merge-trial-batch1-review.md`，融合试验材料已备好 144 组候选与 6 组样例）→ 按三重门禁分批走融合或受控删除，每批独立备份 + 独立提交。
 
-**② 原则二 · 目录净化**：88 组重复 nodeRef 改为单一家园 + 投影承载（supplement / 类型边 / Tag 库路径查询）；647 个无树节点清点归入「待挂载 / 已退休 / 显式豁免」三态。
+**② 原则二 · 目录净化**：88 组无差别重复 nodeRef 改为单一归属家园 + 投影承载（supplement / 类型边 / Tag 库路径查询）；真实跨领域概念保留一条导航引用行，逐条可解释；647 个无树节点清点归入「待挂载 / 已退休 / 显式豁免」三态。
 
 **③ 原则五 · 问答闭环扩面**：q_lock_1 是唯一 answerSteps 消费者。给 3~5 个已有结构的高频问题（demo_btree 5 section、demo_optimistic）补 steps，验证「结构定位 + 草稿生成」在非 lock 样本上成立；顺手清 22 个空 relatedNodeId 与题库入口卫生问题（`#` 残留、一行并三题、近似重复）。
 
@@ -2013,13 +2118,26 @@ B 类附带产物：问题库 +4 卡（762）；answerSteps 1→7；补建 4 个
 - 工作树残态：并发会话在飞的「代码高亮」特性（README.md · `src/panels/explanation/{MarkdownView.tsx,CodeBlock.tsx,codeHighlight.ts}` · `src/styles/main.css`）+ go-tools-to-subtree 批快照 + 本批 excludedSet 产物（`readiness-go-keywords-split.json`）。**本批完成。**
 - 登记债：① 25 个关键字节点为**空壳**（无逐词解释可迁，R-26 零造数据），若需逐词解释须引入外部语料另立批次 ② 裸词命名后坐力：`go` 与 Go 域根节点同名，`interface`/`select`/`map`/`type`/`for`/`if`/`return` 等全库广泛同名 ⇒ 任何「按文本定位节点」的探针在本域均脆弱，全库同类探针待统一加固 ③ `concurrent-writer-unresolved` **本批实测复发且更重**（回退三文件中的两个、漏掉第三个 ⇒ 不自洽）④ go-tools-to-subtree 批仍无 manifest ⑤ 1644 张读态空白债（另案，不阻塞）。
 
+### 13. go-stdlib-official-structure（2026-10-01 收口）
+
+**▲ 用户指令与真源口径修正**：以 pkg.go.dev/std 官方目录为准，删除 `tree_go_标准库` 下原扁平结构、整体重建。关键口径：真源取 **pkg.go.dev/std@go1.27.1 页面清单**而非本机 `go list std`（本机 Go 1.25.1 缺 12 个 1.26/1.27 新增包：`encoding/json/v2`、`encoding/json/jsontext`、`simd`、`simd/archsimd`、`uuid`、`builtin`、`crypto/hpke`、`crypto/mldsa`、`crypto/mlkem`、`crypto/mlkem/mlkemtest`、`runtime/cgo`、`runtime/secret`、`testing/cryptotest`）；185 包 synopsis 全部取自官方页面、零缺失；internal/vendor 不属受支持 API 面未收录。
+
+**▲ 结构 Δ**：标准库子树 29 → **195** 条目（容器 1 + 8 纯分组 archive/compress/container/database/debug/go/index/text + 185 包 + Mutex 机制条目原样挂回 sync）· 池 4149 → **4315**（+166 = 8 分组卡 + 158 包卡）· 树 3327 → 3493 · 边/questions/evo/version-chains 逐字节不变。27 张既有包卡按官方全路径复用（旧树短名卡 http/json/xml/atomic/filepath 映射 net/http、encoding/json、encoding/xml、sync/atomic、path/filepath），上批 v3 methods tabs 逐字节原样；**零删除实体**，唯一既有卡改动 = 容器卡 `k_go_标准库` 补 rootContent（原空串）。
+
+**证据链**：`go list std` 盘点发现与官方页面差集 12 包 → curl pkg.go.dev/std 全页解析（清单 + 逐行 synopsis，tr 分块防串行）→ dry-run 多轮修门 → `--apply`（预批备份 + 原子写 + 回读 + 四文件字节级零改动断言）→ 独立验证 **45/45**（`scripts/verify-go-stdlib-official-structure.mjs`，**不 import apply**，由快照反推）→ 派生索引重建 `--check` 一致（4315 节点）→ 回归 tsc ✓ / build ✓ / test **115/115** → UI 无头探针 **20/20**（含刷新复测）。
+
+**▲ 提交口径说明**：content 提交 `4bb2d6c` 的 node-pool.json 相对 HEAD `b65d1cf` **同时携带上批 go-stdlib-method-extension（v3，27 张包卡 methods tabs）的未提交内容**（本 manifest `baseRefNote` 已声明：工作树基线 = HEAD + v3，与 `declaredExternalSet` 一致）；v3 批自身 writeSet（apply/verify 脚本 + 其 manifest）按 `declaredExternalSet` 留工作树、未随本批入库，**v3 本体收口待另批**。
+
+- 工作树残态：optimize/performance 分支的未提交改动（src 面 40+ 文件、部署管线、`rebuild-node-index` 脚本对、README/.gitignore 等，用户自改）+ v3 批三文件 + outputs/tmp-* 四个真源暂存文件。**本批完成。**
+- 登记债：① v3（go-stdlib-method-extension）内容已随本批入库，但其 manifest/脚本未收口 ② 158 张新包卡**无 methods tab**（完整方法面仅 27 张既有卡有；新卡 synopsis 为句界截断 ~320 字符）③ 官方清单锚定 @go1.27.1 快照，Go 后续版本新增包需另批增补 ④ 批前旧债悬空 nodeRef 1 条（`key_constraint`）本批零新增。
+
 ## 19. 实践洞察
 
 > 本节记录从治理实践中提炼的深层认知，不是规则，是理解规则为什么存在的背景知识。
 
 ### 19.1 知识的形状是图，树是导航的妥协
 
-双挂载、跨区重叠、平行库树——全部源于把图压成树。Cookie 既属于 HTTP 协议又属于 Web 状态管理。树逼你选一个家，图允许它同时存在于多个语境。单一家园 + 投影机制是在树的约束下模拟图。如果底层数据结构直接是图，80% 的归位批次根本不需要。
+双挂载、跨区重叠、平行库树——全部源于把图压成树。Cookie 既属于 HTTP 协议又属于 Web 状态管理。树逼你选一个归属家园，图允许它同时存在于多个语境。单一归属家园 + 跨域引用行 + 投影机制，是在树的约束下模拟图：归属只认一个，导航可以有多条。如果底层数据结构直接是图，80% 的归位批次根本不需要。
 
 ### 19.2 重复比缺失更有害
 

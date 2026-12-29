@@ -1,6 +1,8 @@
-import type { AtomBinding, KnowledgeNode, ViewDimension, ViewSection } from '../types';
+import type {
+  NodeIndexEntry, AtomBinding, ViewDimension, ViewSection } from '../types';
 import { createKnowledgeNode } from './defaults';
-import type { PersistedAppState } from './state';
+import type {
+  PersistedAppState } from './state';
 import { normalizeSupertags } from './supertags';
 
 const LEGACY_EXPLANATION_TAB_IDS = new Set(['mech', 'bound', 'source']);
@@ -30,7 +32,7 @@ function stableId(input: string): string {
   return `k_auto_${hash.toString(36)}`;
 }
 
-function findNodeIdByLabel(pool: Record<string, KnowledgeNode>, label: string): string | null {
+function findNodeIdByLabel(pool: Record<string, NodeIndexEntry>, label: string): string | null {
   const normalized = label.trim();
   if (!normalized) return null;
   for (const node of Object.values(pool)) {
@@ -40,7 +42,7 @@ function findNodeIdByLabel(pool: Record<string, KnowledgeNode>, label: string): 
 }
 
 function ensureAtomNode(
-  pool: Record<string, KnowledgeNode>,
+  pool: Record<string, NodeIndexEntry>,
   ownerId: string,
   dimId: string,
   child: LegacyDimChild,
@@ -70,7 +72,7 @@ function isMigratedDimension(dim: LegacyViewDimension): dim is ViewDimension {
   return Array.isArray(dim.sections);
 }
 
-function stripLegacyExplanationTabs(node: KnowledgeNode): KnowledgeNode {
+function stripLegacyExplanationTabs(node: NodeIndexEntry): NodeIndexEntry {
   if (!node.card?.tabs) return node;
   const tabs = node.card.tabs.filter((tab) =>
     !LEGACY_EXPLANATION_TAB_IDS.has(tab.id));
@@ -84,9 +86,9 @@ function stripLegacyExplanationTabs(node: KnowledgeNode): KnowledgeNode {
   };
 }
 export function migrateNodePool(
-  inputPool: Record<string, KnowledgeNode>,
-): Record<string, KnowledgeNode> {
-  const pool: Record<string, KnowledgeNode> = Object.fromEntries(
+  inputPool: Record<string, NodeIndexEntry>,
+): Record<string, NodeIndexEntry> {
+  const pool: Record<string, NodeIndexEntry> = Object.fromEntries(
     Object.entries(inputPool).map(([id, node]) => [id,
      stripLegacyExplanationTabs(node)]),
   );

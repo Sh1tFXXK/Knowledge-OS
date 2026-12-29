@@ -1,8 +1,8 @@
+import type { NodeIndexEntry } from '../types';
 import {
   KnowledgeNodeKind,
   KnowledgeRelationKind,
   type KnowledgeEdge,
-  type KnowledgeNode,
   type MechanismSpec,
 } from '../types.ts';
 
@@ -28,7 +28,7 @@ export function createEmptyMechanismSpec(mechanismNodeId: string): MechanismSpec
 export function validateMechanismSpec(
   mechanismNodeId: string,
   spec: MechanismSpec | undefined,
-  nodePool: Readonly<Record<string, KnowledgeNode>>,
+  nodePool: Readonly<Record<string, NodeIndexEntry>>,
   knowledgeEdges: readonly KnowledgeEdge[],
 ): MechanismValidationResult {
   const errors: string[] = [];

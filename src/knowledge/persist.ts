@@ -24,9 +24,10 @@ function hasStorage(): boolean {
 
 function normalizeAppState(raw: Record<string, unknown>): PersistedAppState {
   const empty = createEmptyAppState();
+  const { graph: _legacyGraph, ...rest } = raw;
   const migrated = migrateAppState({
     ...empty,
-    ...raw,
+    ...rest,
     version: APP_STATE_VERSION,
     treeData: (raw.treeData as TreeNode) || empty.treeData,
     nodePool: (raw.nodePool as Record<string, KnowledgeNode>) || empty.nodePool,
@@ -45,6 +46,7 @@ function isPersistedAppState(value: unknown): value is PersistedAppState {
   const s = value as PersistedAppState;
   return (
     s.version === APP_STATE_VERSION ||
+    s.version === 7 ||
     s.version === 5 ||
     s.version === 4 ||
     s.version === 3 ||

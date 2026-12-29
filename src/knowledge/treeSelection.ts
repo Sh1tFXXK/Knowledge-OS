@@ -2,7 +2,7 @@ import type { TreeNode } from '../types';
 import { findTreeNodeById } from './treeUtils';
 
 /** 从目录项解析节点池 ID */
-export function resolvePoolIdFromTreeNode(node: TreeNode): string | null {
+function resolvePoolIdFromTreeNode(node: TreeNode): string | null {
   return node.nodeRef ?? null;
 }
 

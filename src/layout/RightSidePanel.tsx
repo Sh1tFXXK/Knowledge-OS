@@ -10,7 +10,8 @@ import ExplanationCard from '../panels/ExplanationCard';
 import MarkdownView from '../panels/explanation/MarkdownView';
 import SystemConnectionMap from '../panels/SystemConnectionMap';
 import ErrorBoundary from '../components/ErrorBoundary';
-import { collectKnowledgeReferences } from '../knowledge/nodeReferences';
+import { collectKnowledgeReferencesCached } from '../knowledge/nodeReferences';
+import { subscribeHotkeyCommands } from '../knowledge/hotkeyCommands';
 
 /** 右侧面板：解释卡 → 问题 → 系统连接图 */
 export default function RightSidePanel({
@@ -21,19 +22,32 @@ export default function RightSidePanel({
   const focusNodeId = useGraphStore((s) => s.focusNodeId);
   const questions = useGraphStore((s) => s.questions);
   const nodePool = useGraphStore((s) => s.nodePool);
+  const ensureNodeContent = useGraphStore((s) => s.ensureNodeContent);
+  const nodeContentVersion = useGraphStore((s) => s.nodeContentVersion);
+  // 正文按需：只拉当前焦点节点的 card。
+  // 问题列表渲染用的是问题自身的数据（q.text / q.answer）与池里的 label（索引里有），
+  // 点开单条问题时才需要节点正文 —— 之前在这里广播 questions.map(q => q.relatedNodeId)
+  // 会在首屏瞬间打出两百多个 GET /api/node，把连接池和主线程一起打满，
+  // 反而让「索引优先」省下来的首屏时间又还回去。
+  useEffect(() => {
+    if (focusNodeId) void ensureNodeContent(focusNodeId);
+  }, [ensureNodeContent, focusNodeId, nodeContentVersion]);
   const openCard = useGraphStore((s) => s.openCard);
   const answerQuestion = useGraphStore((s) => s.answerQuestion);
   const removeQuestion = useGraphStore((s) => s.removeQuestion);
   const updateQuestion = useGraphStore((s) => s.updateQuestion);
   const addNotification = useGraphStore((s) => s.addNotification);
   const moveQuestionToNode = useGraphStore((s) => s.moveQuestionToNode);
+  const addQuestion = useGraphStore((s) => s.addQuestion);
+  const setSelectedQuestion = useGraphStore((s) => s.setSelectedQuestion);
 
   const siblingQuestions = useMemo(
     () => (focusNodeId ? questionsForNode(questions, focusNodeId) : []),
     [questions, focusNodeId],
   );
   const knowledgeReferences = useMemo(
-    () => collectKnowledgeReferences(
+    // 带元数据签名缓存：按需取正文换掉 nodePool 引用时不会重算（只依赖 id/label）
+    () => collectKnowledgeReferencesCached(
       nodePool,
       focusNodeId ? new Set([focusNodeId]) : new Set<string>(),
     ),
@@ -68,6 +82,8 @@ export default function RightSidePanel({
   const toggleQuestion = (questionId: string) => {
     if (editingQuestionId) cancelAnswerEdit();
     setOpenQuestionId((currentId) => (currentId === questionId ? null : questionId));
+    // 「当前问题卡」记进 store：环形菜单的问题卡动作与单键直达都以它为锚点
+    setSelectedQuestion(questionId);
   };
 
   const saveAnswer = (questionId: string) => {
@@ -105,6 +121,48 @@ export default function RightSidePanel({
     setRenamingQuestionId(null);
     setTitleDraft('');
   };
+
+  /** 为当前焦点知识点新建问题（与目录树「添加问题」同一套写法：prompt 取题干） */
+  const createQuestionForFocusNode = () => {
+    if (!focusNodeId) return;
+    const text = window.prompt('为当前知识点添加问题：');
+    if (!text?.trim()) return;
+    addQuestion(text.trim(), focusNodeId);
+    addNotification('问题已关联到当前知识点', 'success');
+  };
+
+  /**
+   * 环形快捷菜单「问题卡」分组的命令入口：全部复用本组件既有点击路径
+   * （展开/收起、答案编辑、题干重命名、删除），与点击不产生第二套行为。
+   * 命令里的 questionId 若不是当前节点的问题卡（焦点已切走），直接忽略。
+   */
+  useEffect(() => subscribeHotkeyCommands((command) => {
+    if (command.id === 'qcard:new-question') {
+      createQuestionForFocusNode();
+      return;
+    }
+    // 其余问题卡命令都带 questionId；目录树 / 解释卡的命令与本面板无关
+    if (!('questionId' in command)) return;
+    const question = siblingQuestions.find((item) => item.id === command.questionId);
+    if (!question) return;
+
+    switch (command.id) {
+      case 'qcard:toggle-card':
+        toggleQuestion(question.id);
+        break;
+      case 'qcard:edit-answer':
+        startAnswerEdit(question.id, question.answer);
+        break;
+      case 'qcard:edit-title':
+        startTitleEdit(question.id, question.text);
+        break;
+      case 'qcard:delete-question':
+        deleteQuestion(question.id, question.text);
+        break;
+      default:
+        break;
+    }
+  }), [siblingQuestions]);
 
   return (
     <aside

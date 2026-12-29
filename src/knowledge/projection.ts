@@ -1,9 +1,10 @@
-import type { AtomBinding, KnowledgeNode, ViewDimension, ViewSection } from '../types';
+import type {
+  NodeIndexEntry, AtomBinding, ViewDimension, ViewSection } from '../types';
 import { hasSupertag } from './supertags';
 
 export interface MatrixProjection {
   ownerId: string;
-  owner: KnowledgeNode;
+  owner: NodeIndexEntry;
   dimension: ViewDimension;
   section: ViewSection;
   binding: AtomBinding;
@@ -11,7 +12,7 @@ export interface MatrixProjection {
 
 export function resolveSectionAtoms(
   section: ViewSection,
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): AtomBinding[] {
   const atoms = [...section.atoms];
   const seen = new Set(atoms.map((atom) => atom.nodeId));
@@ -26,22 +27,6 @@ export function resolveSectionAtoms(
 
   return atoms.filter((atom) => !!nodePool[atom.nodeId]);
 }
-
-export function collectProjectedNodeIds(
-  viewDimensions: ViewDimension[] | undefined,
-  nodePool: Record<string, KnowledgeNode>,
-): Set<string> {
-  const ids = new Set<string>();
-  for (const dim of viewDimensions ?? []) {
-    for (const section of dim.sections) {
-      for (const atom of resolveSectionAtoms(section, nodePool)) {
-        ids.add(atom.nodeId);
-      }
-    }
-  }
-  return ids;
-}
-
 export function removeNodeRefsFromViewDimensions(
   viewDimensions: ViewDimension[] | undefined,
   removedIds: Set<string>,
@@ -65,7 +50,7 @@ export function removeNodeRefsFromViewDimensions(
 }
 
 export function findMatrixProjections(
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
   nodeId: string,
 ): MatrixProjection[] {
   const projections: MatrixProjection[] = [];

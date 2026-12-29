@@ -20,10 +20,16 @@ export default function DataLoadBanner() {
   const loadExternalChange = useGraphStore((s) => s.loadExternalChange);
 
   const hasConflicts = externalConflicts.length > 0;
-  if (!report && !hasConflicts && !READ_ONLY_DEPLOYMENT) return null;
-
   const { failures, warnings, missing } = report ?? { failures: [], warnings: [], missing: [] };
   const hasFailure = failures.length > 0;
+
+  // ⚠️ 横幅是"常驻告警"，只在**真有内容**时出现。
+  // 首屏 applyLoadReport 会无条件写一个 dataLoadReport 对象（哪怕 failures/warnings/missing
+  // 全为空），而这里原先只判 `!report` —— 于是数据完全健康时也常驻一个只有
+  // 「数据加载提示 / 重新装载」标题的空横幅，纯噪音，还会盖住首屏内容。
+  // 判据：没有任何一条可展示的诊断就不渲染。
+  const hasReportContent = hasFailure || warnings.length > 0 || missing.length > 0;
+  if (!hasReportContent && !hasConflicts && !READ_ONLY_DEPLOYMENT) return null;
 
   return (
     <div
@@ -63,7 +69,7 @@ export default function DataLoadBanner() {
         </div>
       )}
 
-      {report && (
+      {hasReportContent && (
         <>
           <div className="data-load-banner-head">
             <strong>

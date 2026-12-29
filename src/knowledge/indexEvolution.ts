@@ -1,6 +1,6 @@
 import type { KnowledgeEvolutionEvent, KnowledgeEvolutionIntroducedNode } from './timelineEvolution.ts';
 
-export interface TemporalIndexProjection {
+interface TemporalIndexProjection {
   events: KnowledgeEvolutionEvent[];
   activeEvent: KnowledgeEvolutionEvent | null;
   excludedNodeIds: ReadonlySet<string>;

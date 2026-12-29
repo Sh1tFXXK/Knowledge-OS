@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import type { NodeIndexEntry } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import { useGraphStore } from '../store/useGraph';
 import {
   answerStepKey,
   composeQuestionAnswerDraft,
@@ -7,11 +9,11 @@ import {
   resolveAnswerStepPlacement,
 } from '../knowledge/answerComposer';
 import { resolveSectionAtoms } from '../knowledge/projection';
-import type { KnowledgeNode, Question, QuestionAnswerStep } from '../types';
+import type { Question, QuestionAnswerStep } from '../types';
 
 interface Props {
   question: Question;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   onSave: (answer: string, steps: QuestionAnswerStep[]) => void;
   onCancel: () => void;
 }
@@ -31,6 +33,14 @@ export default function QuestionAnswerEditor({
     [nodePool, question.answerSteps],
   );
   const [steps, setSteps] = useState<QuestionAnswerStep[]>(initialSteps);
+  // 正文按需：答案步骤引用的节点缺 card 时拉回来（已就绪时 ensureNodeContent 直接返回）
+  const ensureNodeContent = useGraphStore((s) => s.ensureNodeContent);
+  const nodeContentVersion = useGraphStore((s) => s.nodeContentVersion);
+  useEffect(() => {
+    for (const step of steps) {
+      if (step.nodeId) void ensureNodeContent(step.nodeId);
+    }
+  }, [ensureNodeContent, nodeContentVersion, steps]);
   const [selectedNodeId, setSelectedNodeId] = useState(
     question.relatedNodeId && nodePool[question.relatedNodeId]
       ? question.relatedNodeId

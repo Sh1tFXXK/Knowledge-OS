@@ -3,9 +3,10 @@ import {
   type ExplanationIndexSelection,
   ExplanationPage,
   ExplanationTab,
-  KnowledgeNode,
+  NodeIndexEntry,
 } from '../types';
 import { normalizeSupertag, supertagKey } from './supertags';
+import { cardOrEmpty } from './poolIntegrity';
 
 export enum SupertagMaterialKind {
   Node = 'node',
@@ -25,7 +26,7 @@ export interface SupertagMaterial {
   selection: ExplanationIndexSelection;
 }
 
-export interface SupertagMaterialGroup {
+interface SupertagMaterialGroup {
   tag: string;
   materials: SupertagMaterial[];
   nodeCount: number;
@@ -36,8 +37,8 @@ interface SupertagMaterialAccumulator {
   materials: SupertagMaterial[];
 }
 
-function firstNodeContent(node: KnowledgeNode): string {
-  for (const tab of node.card.tabs) {
+function firstNodeContent(node: NodeIndexEntry): string {
+  for (const tab of cardOrEmpty(node).tabs) {
     if (tab.content.trim()) return tab.content;
     const pageContent = firstPageContent(tab.pages ?? []);
     if (pageContent) return pageContent;
@@ -77,7 +78,7 @@ function appendMaterial(
 
 function collectPages(
   groups: Map<string, SupertagMaterialAccumulator>,
-  node: KnowledgeNode,
+  node: NodeIndexEntry,
   tabId: string,
   tabPath: readonly string[],
   pages: readonly ExplanationPage[],
@@ -111,7 +112,7 @@ function collectPages(
 
 function collectTabs(
   groups: Map<string, SupertagMaterialAccumulator>,
-  node: KnowledgeNode,
+  node: NodeIndexEntry,
   tabs: readonly ExplanationTab[],
   labelPath: readonly string[] = [],
   idPath: readonly string[] = [],
@@ -144,7 +145,7 @@ function collectTabs(
 }
 
 export function collectSupertagMaterialGroups(
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
 ): SupertagMaterialGroup[] {
   const groups = new Map<string, SupertagMaterialAccumulator>();
 
@@ -156,9 +157,9 @@ export function collectSupertagMaterialGroups(
         kind: SupertagMaterialKind.Node,
         nodeId: node.id,
         nodeLabel: node.label,
-        label: node.card.title,
+        label: cardOrEmpty(node).title,
         path: [],
-        content: node.card.rootContent?.trim() || firstNodeContent(node),
+        content: cardOrEmpty(node).rootContent?.trim() || firstNodeContent(node),
         selection: {
           kind: ExplanationSelectionKind.Root,
           nodeId: node.id,
@@ -166,7 +167,7 @@ export function collectSupertagMaterialGroups(
       },
       node.tags,
     );
-    collectTabs(groups, node, node.card.tabs);
+    collectTabs(groups, node, cardOrEmpty(node).tabs);
   }
 
   return [...groups.values()]

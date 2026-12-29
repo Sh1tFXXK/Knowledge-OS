@@ -10,7 +10,7 @@ function hasStorage(): boolean {
   }
 }
 
-export type LastSelectedEventByScope = Record<string, string | null>;
+type LastSelectedEventByScope = Record<string, string | null>;
 
 export function loadLastSelectedEventByScope(): LastSelectedEventByScope {
   if (!hasStorage()) return {};

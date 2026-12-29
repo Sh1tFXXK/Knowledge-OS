@@ -1,20 +1,34 @@
 import { useState } from 'react';
-import { FileUp, Link2, Settings } from 'lucide-react';
+import { FileUp, Link2, Maximize2, Minimize2, Settings } from 'lucide-react';
 import { useGraphStore } from '../store/useGraph';
 import { getTreePathNames } from '../knowledge/treeUtils';
 import LinkImportDialog from '../components/LinkImportDialog';
 import DocumentImportDialog from '../components/DocumentImportDialog';
 
 const VIEWS = [
-  { icon: '🌐', label: '视图', labelEn: 'Universe View', id: 'universe' },
   { icon: 'IX', label: '时态索引', labelEn: 'Temporal Index', id: 'index' },
   { icon: 'M', label: '机制', labelEn: 'Mechanism Lens', id: 'mechanism' },
+  { icon: '✨', label: '星系', labelEn: 'Force Galaxy', id: 'galaxy' },
   { icon: 'DB', label: '节点库', labelEn: 'Node Database', id: 'database' },
   { icon: '?', label: '问题库', labelEn: 'Question Database', id: 'questions' },
   { icon: 'ST', label: 'Tag库', labelEn: 'Tag Library', id: 'supertags' },
 ] as const;
 
-export default function TopBar() {
+/**
+ * @param isIndexFocusMode 索引视图「占满屏」当前状态
+ * @param onToggleIndexFocus 切换索引视图占满屏
+ *
+ * ⛶ 原本挂在时态索引视图内部的头部工具栏。那一行（知识点图表 / 宿主名 / 编辑 /
+ * 删除 / 节点计数）按产品决定整行删除，只留 ⛶ 会占掉一整行空白；挪到这里后
+ * 它是常驻的顶栏动作，且不占视图内的垂直空间。
+ */
+export default function TopBar({
+  isIndexFocusMode = false,
+  onToggleIndexFocus,
+}: {
+  isIndexFocusMode?: boolean;
+  onToggleIndexFocus?: () => void;
+} = {}) {
   const [isLinkImportOpen, setIsLinkImportOpen] = useState(false);
   const [isDocumentImportOpen, setIsDocumentImportOpen] = useState(false);
   const activeView = useGraphStore((s) => s.activeView);
@@ -65,6 +79,21 @@ export default function TopBar() {
       </div>
 
       <div className="header-actions">
+        {/* 索引视图「占满屏」：只在时态索引视图下出现，避免在别的视图里给一个无效动作 */}
+        {activeView === 'index' && onToggleIndexFocus && (
+          <button
+            type="button"
+            className="btn btn-sm explanation-index-focus-toggle"
+            title={isIndexFocusMode ? '恢复目录和详情栏' : '索引视图占满屏幕'}
+            aria-label={isIndexFocusMode ? '恢复目录和详情栏' : '索引视图占满屏幕'}
+            aria-pressed={isIndexFocusMode}
+            onClick={onToggleIndexFocus}
+          >
+            {isIndexFocusMode
+              ? <Minimize2 size={14} aria-hidden="true" />
+              : <Maximize2 size={14} aria-hidden="true" />}
+          </button>
+        )}
         <button
           type="button"
           className="header-import-action"

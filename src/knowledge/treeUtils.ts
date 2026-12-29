@@ -65,14 +65,14 @@ export function findTreeParent(root: TreeNode, childId: string): TreeNode | null
   return null;
 }
 
-export interface MoveTreeNodeResult {
+interface MoveTreeNodeResult {
   tree: TreeNode;
   movedNode: TreeNode;
   previousParentId: string;
   nextParentId: string;
 }
 
-export interface MoveTreeNodesResult {
+interface MoveTreeNodesResult {
   tree: TreeNode;
   movedNodeIds: string[];
 }
@@ -191,17 +191,7 @@ export function moveTreeNode(
     previousParentId: currentParent.id,
     nextParentId,
   };
-}
-
-function setTreeSupplement(
-  root: TreeNode,
-  treeNodeId: string,
-  supplement: TreeRefSupplement | undefined,
-): TreeNode {
-  return updateTreeNode(root, treeNodeId, { supplement });
-}
-
-/** 从根到目标节点的名称路径（用于面包屑） */
+}/** 从根到目标节点的名称路径（用于面包屑） */
 export function getTreePathNames(root: TreeNode, targetId: string): string[] {
   const walk = (node: TreeNode, trail: string[]): string[] | null => {
     const next = [...trail, node.name];

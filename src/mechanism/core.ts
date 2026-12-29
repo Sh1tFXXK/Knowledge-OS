@@ -2,7 +2,7 @@ type Brand<T, Name extends string> = T & { readonly __brand: Name };
 
 export type EntityId = Brand<string, 'EntityId'>;
 export type RelationId = Brand<string, 'RelationId'>;
-export type ProcessId = Brand<string, 'ProcessId'>;
+type ProcessId = Brand<string, 'ProcessId'>;
 export type ProcessStepId = Brand<string, 'ProcessStepId'>;
 
 export enum RelationKind {
@@ -85,7 +85,7 @@ export interface ProcessFrame {
   relationVisuals: readonly RelationVisual[];
 }
 
-export interface TraversalDepth {
+interface TraversalDepth {
   entityId: EntityId;
   depth: number;
 }

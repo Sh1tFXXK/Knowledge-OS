@@ -1,3 +1,6 @@
+// 带 .ts 后缀：node --test 以 type-stripping 直接加载本模块时 ESM 解析要求显式扩展名（同 typeRelations.ts 约定）
+import { cardOf } from '../knowledge/poolIntegrity.ts';
+import type { NodeIndexEntry } from '../types';
 // 带 .ts 后缀的运行时导入：node --test 以 type-stripping 直接加载本模块时，ESM 解析要求显式扩展名
 // （与 src/knowledge/typeRelations.ts 同一约定）。
 import {
@@ -5,7 +8,6 @@ import {
   KnowledgeRelationKind,
   type ExplanationTab,
   type KnowledgeEdge,
-  type KnowledgeNode,
   type MechanismSpec,
   type TreeNode,
 } from '../types.ts';
@@ -55,7 +57,7 @@ const PROJECTED_RELATION_KINDS: Record<
   [KnowledgeRelationKind.Constraint]: RelationKind.Locks,
 };
 
-export interface KnowledgeMechanismProjection {
+interface KnowledgeMechanismProjection {
   focusNodeId: string;
   mechanismNodeId: string;
   label: string;
@@ -66,14 +68,14 @@ export interface KnowledgeMechanismProjection {
   validation: MechanismValidationResult;
 }
 
-export interface KnowledgeMechanismInput {
+interface KnowledgeMechanismInput {
   focusNodeId: string | null;
-  nodePool: Readonly<Record<string, KnowledgeNode>>;
+  nodePool: Readonly<Record<string, NodeIndexEntry>>;
   knowledgeEdges: readonly KnowledgeEdge[];
   treeData: TreeNode;
 }
 
-export interface KnowledgeMechanismInspection {
+interface KnowledgeMechanismInspection {
   mechanismNodeId: string | null;
   validation: MechanismValidationResult | null;
 }
@@ -218,7 +220,7 @@ export function projectKnowledgeMechanism({
 
 function resolveOwningMechanismNodeId(
   focusNodeId: string,
-  nodePool: Readonly<Record<string, KnowledgeNode>>,
+  nodePool: Readonly<Record<string, NodeIndexEntry>>,
   knowledgeEdges: readonly KnowledgeEdge[],
   treeData: TreeNode,
 ): string | null {
@@ -251,7 +253,7 @@ function resolveOwningMechanismNodeId(
 
 function collectMechanismCandidateNodeIds(
   mechanismNodeId: string,
-  nodePool: Readonly<Record<string, KnowledgeNode>>,
+  nodePool: Readonly<Record<string, NodeIndexEntry>>,
   knowledgeEdges: readonly KnowledgeEdge[],
   treeData: TreeNode,
 ): string[] {
@@ -299,7 +301,7 @@ function collectDeclaredMechanismNodeIds(spec: MechanismSpec | undefined): strin
 
 function collectTreeDescendantNodeIds(
   rootNodeId: string,
-  nodePool: Readonly<Record<string, KnowledgeNode>>,
+  nodePool: Readonly<Record<string, NodeIndexEntry>>,
   treeData: TreeNode,
 ): string[] {
   const orderedIds: string[] = [];
@@ -444,8 +446,8 @@ function compareNodeOrder(
     - (nodeOrder.get(rightId) ?? Number.MAX_SAFE_INTEGER);
 }
 
-function nodeSummary(node: KnowledgeNode): string | undefined {
-  const content = node.card.rootContent ?? findFirstContent(node.card.tabs) ?? node.card.notes;
+function nodeSummary(node: NodeIndexEntry): string | undefined {
+  const content = cardOf(node)?.rootContent ?? findFirstContent(cardOf(node)?.tabs ?? []) ?? cardOf(node)?.notes;
   if (!content) return undefined;
   const normalized = content.replace(/[`*_#>\[\]]/g, '').replace(/\s+/g, ' ').trim();
   return normalized.length > 140 ? `${normalized.slice(0, 137)}...` : normalized;

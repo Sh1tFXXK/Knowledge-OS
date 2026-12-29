@@ -1,0 +1,230 @@
+/* Radial Hotkey Menu Styles */
+.radial-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  user-select: none;
+  pointer-events: auto;
+  background: rgba(5, 8, 15, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: radialFadeIn 140ms ease-out forwards;
+}
+
+@keyframes radialFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.radial-menu-container {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 320px;
+  height: 320px;
+  pointer-events: auto;
+  filter: drop-shadow(0 12px 36px rgba(0, 0, 0, 0.75));
+  animation: radialPopIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes radialPopIn {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.radial-menu-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* 标签层：绝对铺满容器且不吃指针事件（命中测试交给底下的扇区 path） */
+.radial-menu-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.radial-menu-sector {
+  fill: rgba(22, 22, 42, 0.92);
+  stroke: rgba(139, 92, 246, 0.25);
+  stroke-width: 1.5;
+  transition: fill 120ms ease, stroke 120ms ease, filter 120ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.radial-menu-sector:hover,
+.radial-menu-sector.is-hovered {
+  fill: rgba(45, 30, 85, 0.96);
+  stroke: var(--accent-purple, #8b5cf6);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5));
+}
+
+.radial-menu-sector.is-disabled {
+  fill: rgba(18, 18, 28, 0.85);
+  stroke: rgba(255, 255, 255, 0.08);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.radial-menu-item-overlay {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  width: 80px;
+}
+
+.radial-menu-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dfe7f5;
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.radial-menu-sector:hover ~ .radial-menu-labels .radial-menu-item-icon,
+.radial-menu-item-overlay.is-hovered .radial-menu-item-icon {
+  color: #ffffff;
+  transform: scale(1.15);
+}
+
+.radial-menu-item-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #dfe7f5;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.radial-menu-item-shortcut {
+  font-size: 9px;
+  font-family: var(--font-mono, monospace);
+  color: var(--accent-purple, #8b5cf6);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 3px;
+  padding: 1px 4px;
+  line-height: 1;
+}
+
+/* 有第二级的分组扇区：右上角挂一个「二级」提示 */
+.radial-menu-item-overlay.has-children .radial-menu-item-more {
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  font-size: 8px;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+
+.radial-menu-item-overlay.is-disabled .radial-menu-item-icon,
+.radial-menu-item-overlay.is-disabled .radial-menu-item-title {
+  color: #6b7691;
+}
+
+/* 只读部署提示：贴在环形菜单上沿，说明为何有灰色扇区 */
+.radial-menu-readonly-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  color: #fcd34d;
+  background: rgba(24, 20, 12, 0.92);
+  border: 1px solid rgba(252, 211, 77, 0.45);
+  border-radius: 999px;
+  padding: 3px 10px;
+  pointer-events: none;
+}
+
+.radial-menu-center-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a1532 0%, #0d0b1a 100%);
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.25), inset 0 0 10px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 140ms ease;
+}
+
+.radial-menu-center-hub:hover {
+  border-color: var(--accent-purple, #8b5cf6);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.5), inset 0 0 8px rgba(139, 92, 246, 0.3);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.radial-menu-center-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.radial-menu-center-sub {
+  font-size: 9px;
+  color: var(--text-dim, #8a98ba);
+  margin-top: 1px;
+}
+
+.radial-menu-pin-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--accent-blue, #06b6d4);
+  color: #05080f;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.radial-menu-tooltip {
+  position: absolute;
+  bottom: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 26, 0.95);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #dfe7f5;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}

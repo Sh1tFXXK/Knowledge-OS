@@ -64,9 +64,35 @@ test('节点池：空 tabs 与缺 content 可容忍，但必须上报（不静�
     c: node('c', [tab('def', '定义', '正文'), tab('def', '定义')]),
   });
   assert.equal(result.fatal, null, '不应判为不可用');
-  assert.equal(result.warnings.length, 2);
-  assert.match(result.warnings.join('\n'), /card\.tabs 为空数组/);
+  assert.equal(result.warnings.length, 1);
   assert.match(result.warnings.join('\n'), /缺少 content 字段/);
+});
+
+/**
+ * 回归：判据曾是「tabs 数组空就报空壳」，于是 1400+ 张**正文写在 rootContent、
+ * tabs 本就为空数组**的正常卡全被误报，把真正的警告淹没在常驻横幅噪音里。
+ *
+ * 修到「只有 rootContent 也空才算空壳」之后，剩余空壳全是**有意为之**的：
+ * 机制内部节点按 CONSTITUTION §2.5 卸树留池、关键字是清单里显式豁免的搜索入口。
+ * 它们既不是加载失败、也不阻止回写（横幅存在的理由），继续常驻报警只剩噪音。
+ * 因此最终决定：空卡片一律不告警。仍想盘点空壳，用 scripts/data-hygiene-check.mjs。
+ */
+test('节点池：空卡片（无 rootContent 无 tab）不告警', () => {
+    const shell = {
+      id: 'x', label: 'x', tags: ['x'],
+      card: { nodeId: 'x', title: 'x', rootContent: '', tabs: [] },
+    };
+    const result = inspectNodePool({ x: shell });
+    assert.equal(result.fatal, null);
+    assert.deepEqual(result.warnings, [], '空壳是合法状态，不该常驻报警');
+  });
+
+test('节点池：rootContent 只有空白字符同样不告警', () => {
+  const blank = {
+    id: 'y', label: 'y', tags: ['y'],
+    card: { nodeId: 'y', title: 'y', rootContent: '   ' + String.fromCharCode(10) + '  ', tabs: [] },
+  };
+  assert.deepEqual(inspectNodePool({ y: blank }).warnings, []);
 });
 
 test('节点池：完全合法的池不产生任何诊断', () => {

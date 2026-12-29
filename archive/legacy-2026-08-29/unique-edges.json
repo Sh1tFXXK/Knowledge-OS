@@ -1,0 +1,5797 @@
+[
+  {
+    "id": "innodb_mvcc_e4",
+    "source": "innodb_mvcc_undo_log_types",
+    "target": "demo_undo",
+    "type": "belongs-to",
+    "label": "细化",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "innodb_mvcc_e5",
+    "source": "innodb_mvcc_purge",
+    "target": "innodb_mvcc_undo_log_types",
+    "type": "depends-on",
+    "label": "等待丢弃",
+    "dimensions": [
+      "storage",
+      "performance"
+    ]
+  },
+  {
+    "id": "mvcc_undo_types_edge",
+    "source": "demo_mvcc",
+    "target": "innodb_mvcc_undo_log_types",
+    "type": "needs-for",
+    "label": "依赖",
+    "dimensions": [
+      "transaction",
+      "storage"
+    ]
+  },
+  {
+    "id": "mysql_file_ibdata1_undo_edge",
+    "source": "mysql_file_ibdata1",
+    "target": "k_1781955169559_qqibnd",
+    "type": "relates-to",
+    "label": "可承载 Undo 信息",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "rel:concept_surrogate_key:instance-of:k_dict_xb5t6pmm",
+    "source": "k_dict_xb5t6pmm",
+    "target": "concept_surrogate_key",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_unique_key:instance-of:k_dict_rdm2280v",
+    "source": "k_dict_rdm2280v",
+    "target": "concept_unique_key",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_foreign_key:instance-of:mysql_glossary_foreign_key_constraint_p6gdbr",
+    "source": "mysql_glossary_foreign_key_constraint_p6gdbr",
+    "target": "concept_foreign_key",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_dirty_page:instance-of:k_1781974756575_ldbdtp",
+    "source": "k_1781974756575_ldbdtp",
+    "target": "concept_dirty_page",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:k_dict_jw1sc90t",
+    "source": "k_dict_jw1sc90t",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:k_1781957394111_3pyff0",
+    "source": "k_1781957394111_3pyff0",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:innodb_mvcc_undo_log_types",
+    "source": "innodb_mvcc_undo_log_types",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:mysql_tx_mvcc_undo",
+    "source": "mysql_tx_mvcc_undo",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:k_1781955169559_qqibnd",
+    "source": "k_1781955169559_qqibnd",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_undo_log:instance-of:k_1781003299034_og1pqa",
+    "source": "k_1781003299034_og1pqa",
+    "target": "concept_undo_log",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_physical_backup:instance-of:mysql_glossary_raw_backup_1s82jm",
+    "source": "mysql_glossary_raw_backup_1s82jm",
+    "target": "concept_physical_backup",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_change_buffer:instance-of:mysql_glossary_insert_buffer_1xx0p8",
+    "source": "mysql_glossary_insert_buffer_1xx0p8",
+    "target": "concept_change_buffer",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_change_buffer:instance-of:mysql_glossary_insert_buffering_m9lmge",
+    "source": "mysql_glossary_insert_buffering_m9lmge",
+    "target": "concept_change_buffer",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_io_bound:instance-of:mysql_glossary_i_o_bound_9k72or",
+    "source": "mysql_glossary_i_o_bound_9k72or",
+    "target": "concept_io_bound",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_counter:instance-of:mysql_glossary_metrics_counter_1tynuw",
+    "source": "mysql_glossary_metrics_counter_1tynuw",
+    "target": "concept_counter",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_data_dictionary:instance-of:mysql_glossary_sdi_8vlmf5",
+    "source": "mysql_glossary_sdi_8vlmf5",
+    "target": "concept_data_dictionary",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_range_insert_lock:instance-of:mysql_lock_range_insert",
+    "source": "mysql_lock_range_insert",
+    "target": "concept_range_insert_lock",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_composite_index:instance-of:mysql_glossary_concatenated_index_zs31t2",
+    "source": "mysql_glossary_concatenated_index_zs31t2",
+    "target": "concept_composite_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_composite_index:instance-of:mysql_glossary_composite_index_duhrko",
+    "source": "mysql_glossary_composite_index_duhrko",
+    "target": "concept_composite_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_prefix_index:instance-of:mysql_glossary_column_prefix_15o687",
+    "source": "mysql_glossary_column_prefix_15o687",
+    "target": "concept_prefix_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_fulltext_index:instance-of:mysql_glossary_full_text_search_16dcha",
+    "source": "mysql_glossary_full_text_search_16dcha",
+    "target": "concept_fulltext_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_fulltext_index:instance-of:mysql_glossary_fts_1x0dll",
+    "source": "mysql_glossary_fts_1x0dll",
+    "target": "concept_fulltext_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_fulltext_index:instance-of:mysql_glossary_search_index_18jlmz",
+    "source": "mysql_glossary_search_index_18jlmz",
+    "target": "concept_fulltext_index",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_primary_key:instance-of:k_auto_va5371",
+    "source": "k_auto_va5371",
+    "target": "concept_primary_key",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_dynamic_sql:instance-of:k_dict_p7los2aq",
+    "source": "k_dict_p7los2aq",
+    "target": "concept_dynamic_sql",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "rel:concept_data_access_interface:instance-of:mysql_glossary_application_programming_interface_api_73cc6c",
+    "source": "mysql_glossary_application_programming_interface_api_73cc6c",
+    "target": "concept_data_access_interface",
+    "type": "instance-of",
+    "label": "MySQL 实例"
+  },
+  {
+    "id": "treebind:tree_1786898710541_l4hgm2:tree_1786898830078_iopwk0",
+    "source": "k_1786898710067_dpzp8r",
+    "target": "k_1786898829740_rz93sq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786898830078_iopwk0:tree_1786898852112_uph5k3",
+    "source": "k_1786898829740_rz93sq",
+    "target": "k_1786898851657_b3uj1z",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786898830078_iopwk0:tree_1786898862413_xhmyno",
+    "source": "k_1786898829740_rz93sq",
+    "target": "k_1786898862091_zxw3qo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782834119007_8gxoi9:tree_1783184803336_zgc1z2",
+    "source": "k_1782834118965_n5r1fr",
+    "target": "k_1783184803301_75p0j1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783184803336_zgc1z2:tree_1783167884489_ez9t07",
+    "source": "k_1783184803301_75p0j1",
+    "target": "k_1783167884457_fbgsdd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783184803336_zgc1z2:tree_1783167897046_phaeih",
+    "source": "k_1783184803301_75p0j1",
+    "target": "k_1783167897008_j9oxtc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783184803336_zgc1z2:tree_1783238652456_r0xift",
+    "source": "k_1783184803301_75p0j1",
+    "target": "k_1783238652426_mxnh6v",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_class_programming_classification:tree_class_programming_abstract_concrete",
+    "source": "k_class_programming_classification",
+    "target": "k_class_programming_abstract_concrete",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_class_programming_classification:tree_class_programming_inner_local_class",
+    "source": "k_class_programming_classification",
+    "target": "k_class_programming_inner_local_class",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783184803336_zgc1z2:tree_1783238676338_un175q",
+    "source": "k_1783184803301_75p0j1",
+    "target": "k_1783238676302_ggr3kg",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782834119007_8gxoi9:tree_1783253570052_bch36k",
+    "source": "k_1782834118965_n5r1fr",
+    "target": "k_1783253570024_91h099",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782834119007_8gxoi9:tree_1784222526110_9qu5ne",
+    "source": "k_1782834118965_n5r1fr",
+    "target": "k_1784222526071_nwu5h9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782834119007_8gxoi9:tree_1784222473084_0qpr3k",
+    "source": "k_1782834118965_n5r1fr",
+    "target": "k_1784222473047_i8okyb",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782846767208_uw6zxc:tree_1784367220424_14rpaj",
+    "source": "k_1782846767165_l599je",
+    "target": "k_1784367220387_2v9vdv",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1784367244677_p159a6",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1784367244619_s01xtn",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1785843194648_eukkr2",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1785843194451_b6cvb2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785843194648_eukkr2:tree_1785935891433_trlnke",
+    "source": "k_1785843194451_b6cvb2",
+    "target": "k_1785935891217_x3mmg0",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785843194648_eukkr2:tree_1786006035005_87qlbs",
+    "source": "k_1785843194451_b6cvb2",
+    "target": "k_1786006034803_zh191w",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785843194648_eukkr2:tree_1786006089126_zdz2pe",
+    "source": "k_1785843194451_b6cvb2",
+    "target": "k_1786006088920_imdsjx",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785843194648_eukkr2:tree_1786007130862_28kj02",
+    "source": "k_1785843194451_b6cvb2",
+    "target": "k_1786007130617_bg40je",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1785933871037_4quzee",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1785933870843_mvj4ix",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1785934396723_afsojh",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1785934396536_as412a",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "concurrency"
+    ]
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1785943693938_dy2lu1",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1785943693747_clmf9f",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1785946331018_mmdk1t",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1785946330787_qxi6nd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946331018_mmdk1t:tree_1785948695696_5us7c8",
+    "source": "k_1785946330787_qxi6nd",
+    "target": "k_1785948695500_4z2bcl",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946331018_mmdk1t:tree_1785948737115_sgb6vg",
+    "source": "k_1785946330787_qxi6nd",
+    "target": "k_1785948736907_qcq4lw",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946331018_mmdk1t:tree_1785948855118_r5ik45",
+    "source": "k_1785946330787_qxi6nd",
+    "target": "k_1785948854913_isyp7m",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946331018_mmdk1t:tree_1785948961387_lq0dos",
+    "source": "k_1785946330787_qxi6nd",
+    "target": "k_1785948961195_1xnaph",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946331018_mmdk1t:tree_1785949022722_ol5su5",
+    "source": "k_1785946330787_qxi6nd",
+    "target": "k_1785949022316_vctezb",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1786008060989_8kmqnp",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1786008060766_5bnwua",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1786353277269_msn0ma9jy",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1786353277269_msn0ma9ix",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367220424_14rpaj:tree_1786353277269_msn0ma9l10",
+    "source": "k_1784367220387_2v9vdv",
+    "target": "k_1786353277269_msn0ma9kz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367508734_hrswml:tree_1784367544335_zorevp",
+    "source": "k_1784367508652_7bajap",
+    "target": "k_1784367544296_w5eotg",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367544335_zorevp:tree_1784367586118_ycyyi1",
+    "source": "k_1784367544296_w5eotg",
+    "target": "k_1784367586077_d1lo68",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367544335_zorevp:tree_1784367662898_k0rxcz",
+    "source": "k_1784367544296_w5eotg",
+    "target": "k_1784367662855_y91xdh",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367544335_zorevp:tree_1784367699494_y1g26s",
+    "source": "k_1784367544296_w5eotg",
+    "target": "k_1784367699421_6t8yh9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367544335_zorevp:tree_1785820543100_i1zgfg",
+    "source": "k_1784367544296_w5eotg",
+    "target": "k_java_type_c1ecc4e34ff2913c",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367508734_hrswml:tree_1785862113590_a5v1ya",
+    "source": "k_1784367508652_7bajap",
+    "target": "k_1785862113423_05qu2c",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785862113590_a5v1ya:tree_1785862255688_t5ctcs",
+    "source": "k_1785862113423_05qu2c",
+    "target": "k_1785862255504_n868d4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785862113590_a5v1ya:tree_1785862311838_8gjb2e",
+    "source": "k_1785862113423_05qu2c",
+    "target": "k_1785862311642_1jk0yl",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785862113590_a5v1ya:tree_1785923242922_h6fqry",
+    "source": "k_1785862113423_05qu2c",
+    "target": "k_1785923242738_b6vc0d",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785862113590_a5v1ya:tree_1785923313251_n1jobu",
+    "source": "k_1785862113423_05qu2c",
+    "target": "k_1785923313057_e6vhp7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785931334737_g48472:tree_1785931432315_8qaiym",
+    "source": "k_1785931334554_fxsjnl",
+    "target": "k_1785931432129_axjwn9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782846767208_uw6zxc:tree_1784367853517_ql6yr7",
+    "source": "k_1782846767165_l599je",
+    "target": "k_1784367853474_o8r7o6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784367853517_ql6yr7:tree_1786353277269_msn0ma9p14",
+    "source": "k_1784367853474_o8r7o6",
+    "target": "k_1786353277269_msn0ma9o13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785898835979_ape0ks:tree_1785906968977_wyftg6",
+    "source": "k_1785898835766_erx4pw",
+    "target": "k_1785906968783_0dyspy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785906968977_wyftg6:tree_1785906997939_izihn3",
+    "source": "k_1785906968783_0dyspy",
+    "target": "k_1785906997755_571bbl",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785906997939_izihn3:tree_1785918560147_r0lv4e",
+    "source": "k_1785906997755_571bbl",
+    "target": "k_java_type_3f228f7655fb94df",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785906997939_izihn3:tree_1785918765751_aguaej",
+    "source": "k_1785906997755_571bbl",
+    "target": "k_1785417434549_gyz4q5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785906968977_wyftg6:tree_1786093035888_037b78",
+    "source": "k_1785906968783_0dyspy",
+    "target": "k_1786093035635_3g0tyz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785898835979_ape0ks:tree_1786093144146_ajv4cr",
+    "source": "k_1785898835766_erx4pw",
+    "target": "k_1786093143886_qda5cu",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786093144146_ajv4cr:tree_1786093175065_78z1xl",
+    "source": "k_1786093143886_qda5cu",
+    "target": "k_1786093174816_8f6sp8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786093144146_ajv4cr:tree_1786093231555_o69fau",
+    "source": "k_1786093143886_qda5cu",
+    "target": "k_1786093231291_1p3kk2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786093144146_ajv4cr:tree_1786093265279_n5f4vh",
+    "source": "k_1786093143886_qda5cu",
+    "target": "k_1786093265033_rqvw3n",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785898835979_ape0ks:tree_1786093347020_15dntb",
+    "source": "k_1785898835766_erx4pw",
+    "target": "k_1786093346748_5mapqp",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786093347020_15dntb:tree_1786093374872_ktlz2y",
+    "source": "k_1786093346748_5mapqp",
+    "target": "k_1786093374519_hpf2za",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786093347020_15dntb:tree_1786093418632_rvs8hr",
+    "source": "k_1786093346748_5mapqp",
+    "target": "k_1786093418355_sfztn1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785898835979_ape0ks:tree_1786095193397_uyjgsm",
+    "source": "k_1785898835766_erx4pw",
+    "target": "k_1786095193093_odfdcm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786095193397_uyjgsm:tree_1786095306776_zhx2uf",
+    "source": "k_1786095193093_odfdcm",
+    "target": "k_1786095306516_p6jjye",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786095193397_uyjgsm:tree_1786095970717_6zorck",
+    "source": "k_1786095193093_odfdcm",
+    "target": "k_1786095970289_himodp",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782846767208_uw6zxc:tree_1785931080890_o0j134",
+    "source": "k_1782846767165_l599je",
+    "target": "k_1785931080708_ow14lj",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782846767208_uw6zxc:tree_1785946513638_ul3fxq",
+    "source": "k_1782846767165_l599je",
+    "target": "k_1785946513462_w2f2gm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946513638_ul3fxq:tree_1786029977674_z8iq86",
+    "source": "k_1785946513462_w2f2gm",
+    "target": "k_1786029977438_n8rnz9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786029977674_z8iq86:tree_1786031455750_firnt2",
+    "source": "k_1786029977438_n8rnz9",
+    "target": "k_1786031455498_0hhkpd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786029977674_z8iq86:tree_1786031508059_m7hw5h",
+    "source": "k_1786029977438_n8rnz9",
+    "target": "k_1786031507840_gw9c7z",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786031508059_m7hw5h:tree_1786031584832_7o3jcd",
+    "source": "k_1786031507840_gw9c7z",
+    "target": "k_1786031584506_or69x1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786029977674_z8iq86:tree_1786031938484_wvlcu2",
+    "source": "k_1786029977438_n8rnz9",
+    "target": "k_1786031938241_awrh32",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786029977674_z8iq86:tree_1786032008547_6ivxjt",
+    "source": "k_1786029977438_n8rnz9",
+    "target": "k_1786032008292_s044x6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946513638_ul3fxq:tree_1786030856071_2edcr6",
+    "source": "k_1785946513462_w2f2gm",
+    "target": "k_java_type_acdfd0770043ef24",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786030856071_2edcr6:tree_1786030906471_b1v7pf",
+    "source": "k_java_type_acdfd0770043ef24",
+    "target": "k_1786030906252_kngk5k",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946513638_ul3fxq:tree_1786032138166_dlpzt1",
+    "source": "k_1785946513462_w2f2gm",
+    "target": "k_1786032137936_081ni5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785946513638_ul3fxq:tree_1786076058694_stnvzf",
+    "source": "k_1785946513462_w2f2gm",
+    "target": "k_1786076058461_gu0g51",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786089852194_exfl3n:tree_1786089941259_4c03f1",
+    "source": "k_1786089851947_drblzk",
+    "target": "k_1786089941002_b81wxc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786089852194_exfl3n:tree_1786090301124_59hnmh",
+    "source": "k_1786089851947_drblzk",
+    "target": "k_1786090300883_brm9sq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786092212132_mr8yxp:tree_1786092342461_a1uk2e",
+    "source": "k_1786092211800_3qjdgk",
+    "target": "k_1786092342085_3zwh4c",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786096444971_lwc3wc:tree_1786096565907_rxo41q",
+    "source": "k_1786096444701_f6gecl",
+    "target": "k_1786096565572_f8y44t",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786096444971_lwc3wc:tree_1786096587342_j05qf9",
+    "source": "k_1786096444701_f6gecl",
+    "target": "k_1786096587014_vzab8u",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_optimistic_lock:tree_1782928703685_fuj7ev",
+    "source": "concept_optimistic_lock",
+    "target": "demo_optimistic",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_pessimistic_lock:tree_1782928843771_cmjyzt",
+    "source": "concept_pessimistic_lock",
+    "target": "demo_pessimistic",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_web_78137b704e08:tree_web_78137b704e08_s1",
+    "source": "k_web_78137b704e08",
+    "target": "k_web_78137b704e08_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_web_78137b704e08:tree_web_78137b704e08_s2_s3",
+    "source": "k_web_78137b704e08",
+    "target": "k_web_78137b704e08_s3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785930338405_xw4ubo:tree_1785930411319_cle9u2",
+    "source": "k_1785930338224_nsy21i",
+    "target": "k_1785930411087_dpbglm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786016077956_lcoprc:tree_1786017052478_4qbdcw",
+    "source": "k_1786016077742_lg5b5a",
+    "target": "k_1786017052246_ok0jl6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786017052478_4qbdcw:tree_1786019933879_7hsd8b",
+    "source": "k_1786017052246_ok0jl6",
+    "target": "k_1786019933638_mb5sjn",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786017052478_4qbdcw:tree_1786020936802_d0tdxy",
+    "source": "k_1786017052246_ok0jl6",
+    "target": "k_1786020936605_d9dpnj",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786017169779_m2dean:tree_1786026134763_dg7up8",
+    "source": "k_1786017169554_blpxjf",
+    "target": "k_1786026134480_l4zxsc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786017239718_fuvw86:tree_1786026226848_dk9pdh",
+    "source": "k_1784571058917_k7qd83",
+    "target": "k_1786026226542_k0x0er",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786017239718_fuvw86:tree_1786026688588_0mtvxh",
+    "source": "k_1784571058917_k7qd83",
+    "target": "k_1786026688332_564okt",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786026688588_0mtvxh:tree_1786026731195_6h7dn0",
+    "source": "k_1786026688332_564okt",
+    "target": "k_1786026730910_m3rub2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786026688588_0mtvxh:tree_1786027327291_illczq",
+    "source": "k_1786026688332_564okt",
+    "target": "k_1786027326976_qawj4t",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786026688588_0mtvxh:tree_1786027471452_gdk2ij",
+    "source": "k_1786026688332_564okt",
+    "target": "k_1786027471125_64ip4n",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786018757244_9lqzeg:tree_1786029570194_v543za",
+    "source": "k_1786018757024_u757p8",
+    "target": "k_1786029569920_2k0ima",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784337564445_6mnbt8:tree_1784337591334_k206ed",
+    "source": "k_1784337564414_gfzbco",
+    "target": "k_1784337591301_a0pi82",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782749694516_2ntoss:tree_jvm_meta_perm",
+    "source": "k_1782749694486_vyrfzy",
+    "target": "k_jvm_meta_perm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "jvm",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_jvm_meta_perm:tree_atomic_k_atom_permgen",
+    "source": "k_jvm_meta_perm",
+    "target": "k_atom_permgen",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "jvm",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_jvm_meta_perm:tree_atomic_k_atom_metaspace",
+    "source": "k_jvm_meta_perm",
+    "target": "k_atom_metaspace",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "jvm",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_1782749694516_2ntoss:tree_1786353277269_msn0ma9ds",
+    "source": "k_1782749694486_vyrfzy",
+    "target": "k_1786353277269_msn0ma9cr",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782746457614_osttpr:tree_1784343188605_zvliz7",
+    "source": "k_1782746457581_30q8ao",
+    "target": "k_1784343188560_x1gylq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782746457614_osttpr:tree_1784343538488_s9bguc",
+    "source": "k_1782746457581_30q8ao",
+    "target": "k_1784343538435_2potgn",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785923688323_1fg794:tree_1785923886640_ydkgnc",
+    "source": "k_1785923688124_7st7co",
+    "target": "k_1785923886439_k5so6c",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785927625746_7n29xn:tree_web_8c66406b75e1_s4",
+    "source": "k_1785927625536_a1tvc6",
+    "target": "k_web_8c66406b75e1_s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785927625746_7n29xn:tree_web_8c66406b75e1_s5",
+    "source": "k_1785927625536_a1tvc6",
+    "target": "k_web_8c66406b75e1_s5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_java_syntax_zh_1oty7br:tree_1786347416427_yq3ir6",
+    "source": "k_java_syntax_zh_1oty7br",
+    "target": "k_1786347416141_uurfcq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784039594110_lj9fj0:tree_1784039625853_e7acfj",
+    "source": "k_1784039594063_ddeiyo",
+    "target": "k_1784039625817_rqf584",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784043760890_bptgal:tree_1784078753124_t8w4rv",
+    "source": "k_1784043760861_gcvn05",
+    "target": "k_1783184829912_usl41q",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784113900195_ko97ot:tree_1784119683859_b7ah2w",
+    "source": "k_1784113900164_5cwlcb",
+    "target": "k_1784119683798_8hweq4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784113900195_ko97ot:tree_1784119694920_3q1rx5",
+    "source": "k_1784113900164_5cwlcb",
+    "target": "k_1784119694784_0vswm3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784113900195_ko97ot:tree_1784119705110_hk8v3s",
+    "source": "k_1784113900164_5cwlcb",
+    "target": "k_1784119704990_4mf5g7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784043760890_bptgal:tree_1786343608082_382n5k",
+    "source": "k_1784043760861_gcvn05",
+    "target": "k_1786343607773_qq5y28",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786343608082_382n5k:tree_1786343651438_q205rt",
+    "source": "k_1786343607773_qq5y28",
+    "target": "k_1784295376153_uiovkk",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_java_syntax_zh_cbn51n:tree_java_syntax_lambda_java_se_8_1fpadqh",
+    "source": "k_java_syntax_zh_cbn51n",
+    "target": "k_java_syntax_lambda_java_se_8_1fpadqh",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_java_syntax_zh_cbn51n:tree_java_syntax_zh_83eegb",
+    "source": "k_java_syntax_zh_cbn51n",
+    "target": "k_java_syntax_zh_83eegb",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_java_syntax_zh_cbn51n:tree_java_syntax_java_se_8_1nfiybt",
+    "source": "k_java_syntax_zh_cbn51n",
+    "target": "k_java_syntax_java_se_8_1nfiybt",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784042843965_1l907w:tree_1783873515748_edsjp0",
+    "source": "k_1784042843935_picv84",
+    "target": "k_1783873515654_g6ka8f",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783873515748_edsjp0:tree_1783874843110_8teb7e",
+    "source": "k_1783873515654_g6ka8f",
+    "target": "k_1783874843014_ht8zoq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783873515748_edsjp0:tree_1784302612237_ju3bdw",
+    "source": "k_1783873515654_g6ka8f",
+    "target": "k_1784302612170_gqyj2l",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783873515748_edsjp0:tree_1784302644439_1wds0d",
+    "source": "k_1783873515654_g6ka8f",
+    "target": "k_1784302644368_65lsxn",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785339432677_doac9n:tree_1785340521267_j7je9h",
+    "source": "k_1785339432462_ff5zs4",
+    "target": "k_1785340521063_6f448a",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785339432677_doac9n:tree_1785378444842_wglz53",
+    "source": "k_1785339432462_ff5zs4",
+    "target": "k_1785378444664_8sv2s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785339432677_doac9n:tree_1785378491125_qwcncm",
+    "source": "k_1785339432462_ff5zs4",
+    "target": "k_1785378490951_r5lay5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785339432677_doac9n:tree_1785378638150_sai7z9",
+    "source": "k_1785339432462_ff5zs4",
+    "target": "k_1785378637961_iecl2a",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785339432677_doac9n:tree_1785379879357_2xsrxd",
+    "source": "k_1785339432462_ff5zs4",
+    "target": "k_1785379879184_eaxpdi",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786347549204_kwgjwj:tree_1786348437523_e9neyj",
+    "source": "k_1784281148267_2scm9i",
+    "target": "k_1786348437198_hkf3yz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782746457614_osttpr:tree_1786353277269_msn0ma8n2",
+    "source": "k_1782746457581_30q8ao",
+    "target": "k_1786353277269_msn0ma8m1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786353277269_msn0ma8n2:tree_1786353277269_msn0ma8p4",
+    "source": "k_1786353277269_msn0ma8m1",
+    "target": "k_1786353277269_msn0ma8o3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786353277269_msn0ma8n2:tree_1786353277269_msn0ma8r6",
+    "source": "k_1786353277269_msn0ma8m1",
+    "target": "k_1786353277269_msn0ma8q5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786353277269_msn0ma8n2:tree_1786353277269_msn0ma8t8",
+    "source": "k_1786353277269_msn0ma8m1",
+    "target": "k_1786353277269_msn0ma8s7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784820871692_uel7rq:tree_1783186255448_ehdt38",
+    "source": "k_1784820871642_lporyx",
+    "target": "k_1783186255415_ir9mlw",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783186255448_ehdt38:tree_1783186425166_crond2",
+    "source": "k_1783186255415_ir9mlw",
+    "target": "k_1783186425134_v31qjt",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1782793417825_zc42yu:tree_1782819920689_83wx5c",
+    "source": "k_1782793417791_nvare3",
+    "target": "k_1782819920656_qzzmfs",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786618025853_3qn55e:tree_document_d1fefb9d5a26",
+    "source": "k_1786618025492_dmwekx",
+    "target": "k_document_d1fefb9d5a26",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_document_d1fefb9d5a26:tree_document_d1fefb9d5a26_s1",
+    "source": "k_document_d1fefb9d5a26",
+    "target": "k_document_d1fefb9d5a26_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_profiling_computer_programming_s8:tree_wiki_en_profiling_computer_programming_s8_s13",
+    "source": "k_wiki_en_profiling_computer_programming_s8",
+    "target": "k_wiki_en_profiling_computer_programming_s13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s1_s5:tree_wiki_en_java_performance_s1_s5_s8",
+    "source": "k_wiki_en_java_performance_s5",
+    "target": "k_wiki_en_java_performance_s8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance:tree_wiki_en_java_performance_s14",
+    "source": "k_wiki_en_java_performance",
+    "target": "k_wiki_en_java_performance_s14",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s15",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s15",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s16",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s16",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s17",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s17",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s18",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s18",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s19",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s19",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s20",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s20",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s21",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s21",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s22",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s22",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_java_performance_s14:tree_wiki_en_java_performance_s14_s23",
+    "source": "k_wiki_en_java_performance_s14",
+    "target": "k_wiki_en_java_performance_s23",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_virtual_machine:tree_wiki_en_virtual_machine_s1",
+    "source": "k_acm2012_software_organization_virtual_machines",
+    "target": "k_wiki_en_virtual_machine_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_virtual_machine_s1:tree_wiki_en_virtual_machine_s1_s2",
+    "source": "k_wiki_en_virtual_machine_s1",
+    "target": "k_wiki_en_virtual_machine_s2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_virtual_machine_s1:tree_wiki_en_virtual_machine_s1_s3",
+    "source": "k_wiki_en_virtual_machine_s1",
+    "target": "k_wiki_en_virtual_machine_s3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_compiler:tree_wiki_en_compiler_s1",
+    "source": "k_acm2012_software_notations_tools_compilers",
+    "target": "k_wiki_en_compiler_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_compiler_s3:tree_wiki_en_compiler_s3_s4",
+    "source": "k_wiki_en_compiler_s3",
+    "target": "k_wiki_en_compiler_s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_compiler:tree_wiki_en_compiler_s12",
+    "source": "k_acm2012_software_notations_tools_compilers",
+    "target": "k_wiki_en_compiler_s12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_interpreter_computing:tree_wiki_en_interpreter_computing_s2",
+    "source": "k_wiki_en_interpreter_computing",
+    "target": "k_wiki_en_interpreter_computing_s2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_linker_computing:tree_wiki_en_linker_computing_s1",
+    "source": "k_wiki_en_linker_computing",
+    "target": "k_wiki_en_linker_computing_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_stored_program:mysql_term_programming_language_theory_kdzspc_65wo8b",
+    "source": "concept_stored_program",
+    "target": "k_1782930904543_kxi0uk",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库对象",
+      "SQL",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_acm2012_software_notations_tools_software_frameworks:tree_1784445073459_d6drwb",
+    "source": "k_acm2012_software_notations_tools_software_frameworks",
+    "target": "k_1784445073426_4a834z",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445073459_d6drwb:tree_1784445218771_9vr7ru",
+    "source": "k_1784445073426_4a834z",
+    "target": "k_1784445218734_mbutiz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784445272820_4mpvvk",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784445272782_69vrni",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445272820_4mpvvk:tree_1784445382663_j21qah",
+    "source": "k_1784445272782_69vrni",
+    "target": "k_1784445382626_trbqgz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445382663_j21qah:tree_1784445488189_g7k9cd",
+    "source": "k_1784445382626_trbqgz",
+    "target": "k_1784445488146_heiecz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445382663_j21qah:tree_1784453158914_v0wahz",
+    "source": "k_1784445382626_trbqgz",
+    "target": "k_1784453158872_rsqoiy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784453342068_c2h8xs",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784453342028_cfmbey",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784453342068_c2h8xs:tree_1785231174037_w8amw1",
+    "source": "k_1784453342028_cfmbey",
+    "target": "k_1785231173946_ojp5ux",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785231174037_w8amw1:tree_1785231334474_qugo58",
+    "source": "k_1785231173946_ojp5ux",
+    "target": "k_1785231334344_i6k8vr",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785231174037_w8amw1:tree_1785231355436_bpwhus",
+    "source": "k_1785231173946_ojp5ux",
+    "target": "k_1785231355339_1plkmy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784455027922_7cbadf",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784455027875_096te2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784461463664_gj6m4f",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784461463543_at67h0",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784461786595_5iwzig",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784461786546_nuiss7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784461814631_iobj8b",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784461814589_f8eecy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784461814631_iobj8b:tree_1784461837178_m6nxnr",
+    "source": "k_1784461814589_f8eecy",
+    "target": "k_1784510206217_m4qngo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784461947747_rvbghp",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784461947692_rqvebj",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784461992815_7idu10",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784461992773_556orm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784462034288_imreou",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784462034248_ek14yn",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445218771_9vr7ru:tree_1784462055425_8boczn",
+    "source": "k_1784445218734_mbutiz",
+    "target": "k_1784462055382_w4thg2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445073459_d6drwb:tree_1784509153898_bhzt7r",
+    "source": "k_1784445073426_4a834z",
+    "target": "k_1784509153854_vab6c6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784445073459_d6drwb:tree_1784509255949_8p4sic",
+    "source": "k_1784445073426_4a834z",
+    "target": "k_1784509255900_kt5kcs",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_acm2012_software_notations_tools_software_frameworks:tree_1784510206258_h1rwsu",
+    "source": "k_acm2012_software_notations_tools_software_frameworks",
+    "target": "k_1784510206217_m4qngo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784510206258_h1rwsu:tree_1785058836669_eiipl5",
+    "source": "k_1784510206217_m4qngo",
+    "target": "k_1785058836571_znfh93",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785058836669_eiipl5:tree_1785248932582_mv8mni",
+    "source": "k_1785058836571_znfh93",
+    "target": "k_1785248932503_c7c9d2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784510206258_h1rwsu:tree_1785247674167_f8h8ti",
+    "source": "k_1784510206217_m4qngo",
+    "target": "k_1785247674069_capddv",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_1785248000649_g7enn7",
+    "source": "concept_transaction",
+    "target": "n_ag24bbkc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_acm2012_software_notations_tools_software_frameworks:tree_1784540662306_rw30mh",
+    "source": "k_acm2012_software_notations_tools_software_frameworks",
+    "target": "k_1784540662268_6dz4z2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786150226626_jqgdcn",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786150226096_e6mtto",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786150226626_jqgdcn:tree_1786150291271_7bgv1v",
+    "source": "k_1786150226096_e6mtto",
+    "target": "k_1786150290711_8qx1ei",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786150441285_ip1zn4",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786150440839_bez1t5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786154975216_5yv6zv",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786154975000_gv2ch5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786154975216_5yv6zv:tree_1786157109752_8s1k1o",
+    "source": "k_1786154975000_gv2ch5",
+    "target": "k_1786157109435_qdqmvs",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786157092407_ecz3tg",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786157092180_vfz2g9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786157092407_ecz3tg:tree_1786158049869_dhpjhh",
+    "source": "k_1786157092180_vfz2g9",
+    "target": "k_1786158049669_n9wgmi",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786157092407_ecz3tg:tree_1786158127576_5xn7qt",
+    "source": "k_1786157092180_vfz2g9",
+    "target": "k_1786158127369_fuypc2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786157092407_ecz3tg:tree_1786158151387_237j4s",
+    "source": "k_1786157092180_vfz2g9",
+    "target": "k_1786158151129_seziai",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786158209063_v1bmvq",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786158208848_mhzb1x",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786158303130_smem1p",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786158302920_ysn4wx",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786158322566_6xr3gh",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786158322346_frg57j",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159047339_33rahm",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159047159_68qooi",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159351993_9rljxn",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159351256_5vvl02",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159519515_8smzy0",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159519098_i14t11",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159554515_j8dxl4",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159553876_tcfd24",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159575292_vcnky4",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159574844_8u1wfk",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159612022_xvxnmd",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159611563_2fq3dy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159635392_kiweqv",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159634880_fzo12d",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159667235_9069yy",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159666801_7zxi2d",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784540662306_rw30mh:tree_1786159808372_7fwpiz",
+    "source": "k_1784540662268_6dz4z2",
+    "target": "k_1786159807606_rg6rgc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_acm2012_software_notations_tools_software_frameworks:tree_1785059262739_wl3hg0",
+    "source": "k_acm2012_software_notations_tools_software_frameworks",
+    "target": "k_1785059262643_tziuft",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785065384768_xcgj2d",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785065384656_orlcrz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785130151956_kffuta",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785130151868_wov8gf",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785131428656_4r7wb3",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785131428510_m2nz5f",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785131428656_4r7wb3:tree_1785214842845_4n40a4",
+    "source": "k_1785131428510_m2nz5f",
+    "target": "k_1784466531162_zcrhl7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785214842845_4n40a4:tree_1785215209618_afpo59",
+    "source": "k_1784466531162_zcrhl7",
+    "target": "k_1785215209521_iy79dx",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785214842845_4n40a4:tree_1785215244060_2vb0d6",
+    "source": "k_1784466531162_zcrhl7",
+    "target": "k_1785215243961_qjtjbb",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785165721128_kan0tw",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785165721061_hcv0g1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165721128_kan0tw:tree_1785224904489_a6h5d2",
+    "source": "k_1785165721061_hcv0g1",
+    "target": "k_1785224904396_r27gmm",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165721128_kan0tw:tree_1785225243163_ypgo3y",
+    "source": "k_1785165721061_hcv0g1",
+    "target": "k_1785225243066_ds8pn6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165721128_kan0tw:tree_1785227788826_6wm0jq",
+    "source": "k_1785165721061_hcv0g1",
+    "target": "k_1784453158872_rsqoiy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785165990119_n529k7",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785165990050_t7rh0k",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785228764200_3skosd",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785228764111_vy9ilh",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785228834623_tr4dyz",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785228834518_r08hca",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785228925101_oi4sf6",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785228924980_irl0z4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785228955304_t6eewh",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785228955207_9nqbli",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785296399614_v0f9ir",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785296399373_ibj3ms",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785165990119_n529k7:tree_1785296822072_ta3ohf",
+    "source": "k_1785165990050_t7rh0k",
+    "target": "k_1785296821866_imouaf",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1785059262739_wl3hg0:tree_1785251031353_sy67bc",
+    "source": "k_1785059262643_tziuft",
+    "target": "k_1785251031271_kd84f6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_acm2012_software_notations_tools_software_frameworks:tree_1786353277269_msn0ma9bq",
+    "source": "k_acm2012_software_notations_tools_software_frameworks",
+    "target": "k_1786353277269_msn0ma9ap",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_string_type:mysql_term_character_encoding_standards_1r4jnc4_xb0ayd",
+    "source": "concept_string_type",
+    "target": "k_1782749276682_qsjks8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据类型",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_1786232234666_2zcwva:tree_1786235757428_osu8oj",
+    "source": "k_1786232234420_feohxw",
+    "target": "k_1786235757225_82in77",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:demo_tree_redis:tree_1786340438649_tbr6gs",
+    "source": "demo_redis",
+    "target": "k_1786340438417_wmmxde",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "performance"
+    ]
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340457010_5jtoo8",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340456749_kkjwb4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340490406_nh6kcm",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340490182_5owkof",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340543323_fn7slv",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340543087_8xkvg2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340565414_tb59hj",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340565182_pcw4pc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340595359_dmr45o",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340595049_lmf81f",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340628565_mvkk69",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340628339_0gswor",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786340438649_tbr6gs:tree_1786340652071_gudwro",
+    "source": "k_1786340438417_wmmxde",
+    "target": "k_1786340651800_edhmhy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786245246710_rw9q3v:tree_1786245817114_ds2keo",
+    "source": "k_1786245246100_0lh1ld",
+    "target": "k_1786245816863_ntvyz2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1786245817114_ds2keo:tree_1786246332852_q2l10q",
+    "source": "k_1786245816863_ntvyz2",
+    "target": "k_1786246332541_3yq6h7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783250387114_cn55cf:tree_1783250411576_amv1j2",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_1783250411548_9x4h5g",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783250387114_cn55cf:tree_1783250520336_5d17c2",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_1783250520307_j25py7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783250387114_cn55cf:tree_1783250593570_ci875p",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_1783250593540_v2w5hy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s3",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s4",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s5",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s6",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s7",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s8",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s2:tree_wiki_en_database_s2_s9",
+    "source": "k_wiki_en_database_s2",
+    "target": "k_wiki_en_database_s9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s13:tree_wiki_en_database_s13_s14",
+    "source": "k_wiki_en_database_s13",
+    "target": "k_wiki_en_database_s14",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s27:tree_wiki_en_database_s27_s28",
+    "source": "k_wiki_en_database_s27",
+    "target": "k_wiki_en_database_s28",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s27:tree_1786782227854_odxtpr",
+    "source": "k_wiki_en_database_s27",
+    "target": "k_1786782227425_rz3dhk",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s1",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s1:tree_wiki_en_outline_of_databases_s1_b1",
+    "source": "k_wiki_en_outline_of_databases_s1",
+    "target": "k_wiki_en_outline_of_databases_s1_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s1:tree_wiki_en_outline_of_databases_s1_b2",
+    "source": "k_wiki_en_outline_of_databases_s1",
+    "target": "k_wiki_en_outline_of_databases_s1_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s1:tree_wiki_en_outline_of_databases_s1_b3",
+    "source": "k_wiki_en_outline_of_databases_s1",
+    "target": "k_wiki_en_outline_of_databases_s1_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s2",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b1",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b2",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b3",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b4",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b5",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b6",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b7",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b8",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b9",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b10",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b10",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b11",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b11",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b12",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b13",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b14",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b14",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b15",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b15",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b16",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b16",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b17",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b17",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b18",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b18",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b19",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b19",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b20",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b20",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b21",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b21",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b22",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b22",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b23",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b23",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b24",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b24",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b25",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b25",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b26",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b26",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b27",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b27",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b28",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b28",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b29",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b29",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b30",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_1783250122245_2rg7bc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b31",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b31",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b32",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b32",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b33",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b33",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b34",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b34",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b35",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b35",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b36",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b36",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b37",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b37",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s2:tree_wiki_en_outline_of_databases_s2_b38",
+    "source": "k_wiki_en_outline_of_databases_s2",
+    "target": "k_wiki_en_outline_of_databases_s2_b38",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s4",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b1",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b2",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "school_database_theory",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b3",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b4",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b5",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b6",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b7",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b8",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b9",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b10",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b10",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b12",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b13",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b14",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b14",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b17",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b17",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b18",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b18",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_b19",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s4_b19",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_s5",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4_s5:tree_wiki_en_outline_of_databases_s4_s5_b5",
+    "source": "k_wiki_en_outline_of_databases_s5",
+    "target": "k_wiki_en_outline_of_databases_s5_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_s6",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_s7",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_s8",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s4:tree_wiki_en_outline_of_databases_s4_s9",
+    "source": "k_wiki_en_outline_of_databases_s4",
+    "target": "k_wiki_en_outline_of_databases_s9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s10",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s10",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b1",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_1783250387082_pp338r",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b2",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b3",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b4",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b5",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b6",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b7",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "theory_domain_relational_algebra",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b8",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b9",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_1783250122245_2rg7bc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b10",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b10",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b11",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b11",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b12",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_b13",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s10_b13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_s11",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s11",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b1",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "n_u4va719e",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b2",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "demo_acid",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b3",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b4",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b5",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b6",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b7",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b8",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b9",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b10",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "k_wiki_en_outline_of_databases_s11_b10",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s11:tree_wiki_en_outline_of_databases_s10_s11_b11",
+    "source": "k_wiki_en_outline_of_databases_s11",
+    "target": "n_21yoee5g",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "performance"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_s12",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b1",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b2",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b3",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b4",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b5",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b6",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_1783250593540_v2w5hy",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b8",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_stored_program:tree_wiki_en_outline_of_databases_s10_s12_b10",
+    "source": "concept_stored_program",
+    "target": "k_1782930954484_nwtfg7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库对象",
+      "SQL",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b11",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b11",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s12:tree_wiki_en_outline_of_databases_s10_s12_b12",
+    "source": "k_wiki_en_outline_of_databases_s12",
+    "target": "k_wiki_en_outline_of_databases_s12_b12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_s13",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b1",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b2",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b3",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b4",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b6",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s13:tree_wiki_en_outline_of_databases_s10_s13_b7",
+    "source": "k_wiki_en_outline_of_databases_s13",
+    "target": "k_wiki_en_outline_of_databases_s13_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_s14",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s14",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s14:tree_wiki_en_outline_of_databases_s10_s14_b1",
+    "source": "k_wiki_en_outline_of_databases_s14",
+    "target": "k_wiki_en_outline_of_databases_s14_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s14:tree_wiki_en_outline_of_databases_s10_s14_b2",
+    "source": "k_wiki_en_outline_of_databases_s14",
+    "target": "k_wiki_en_outline_of_databases_s14_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "performance"
+    ]
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s14:tree_wiki_en_outline_of_databases_s10_s14_b3",
+    "source": "k_wiki_en_outline_of_databases_s14",
+    "target": "k_wiki_en_outline_of_databases_s14_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10:tree_wiki_en_outline_of_databases_s10_s15",
+    "source": "k_wiki_en_outline_of_databases_s10",
+    "target": "k_wiki_en_outline_of_databases_s15",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b1",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b2",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b3",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b4",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b5",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s10_s15:tree_wiki_en_outline_of_databases_s10_s15_b6",
+    "source": "k_wiki_en_outline_of_databases_s15",
+    "target": "k_wiki_en_outline_of_databases_s15_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s16",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_1783250387082_pp338r",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16:tree_wiki_en_outline_of_databases_s16_s17",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_wiki_en_outline_of_databases_s17",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b1",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b2",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b3",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b4",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b5",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b6",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b7",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b8",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_1784217898017_3bfane",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s17:tree_wiki_en_outline_of_databases_s16_s17_b9",
+    "source": "k_wiki_en_outline_of_databases_s17",
+    "target": "k_wiki_en_outline_of_databases_s17_b9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16:tree_wiki_en_outline_of_databases_s16_s18",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_wiki_en_outline_of_databases_s18",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s18:tree_wiki_en_outline_of_databases_s16_s18_b1",
+    "source": "k_wiki_en_outline_of_databases_s18",
+    "target": "k_wiki_en_outline_of_databases_s18_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s18:tree_wiki_en_outline_of_databases_s16_s18_b2",
+    "source": "k_wiki_en_outline_of_databases_s18",
+    "target": "k_wiki_en_outline_of_databases_s18_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s18:tree_wiki_en_outline_of_databases_s16_s18_b3",
+    "source": "k_wiki_en_outline_of_databases_s18",
+    "target": "k_wiki_en_outline_of_databases_s18_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s18:tree_wiki_en_outline_of_databases_s16_s18_b4",
+    "source": "k_wiki_en_outline_of_databases_s18",
+    "target": "k_wiki_en_outline_of_databases_s18_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16:tree_wiki_en_outline_of_databases_s16_s19",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_wiki_en_outline_of_databases_s19",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b1",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b2",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b3",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b4",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b5",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b6",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s16_s19:tree_wiki_en_outline_of_databases_s16_s19_b7",
+    "source": "k_wiki_en_outline_of_databases_s19",
+    "target": "k_wiki_en_outline_of_databases_s19_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s20",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s20",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20:tree_wiki_en_outline_of_databases_s20_s21",
+    "source": "k_wiki_en_outline_of_databases_s20",
+    "target": "k_wiki_en_outline_of_databases_s21",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s22",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s22",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b1",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b2",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b3",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b4",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b5",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s22:tree_wiki_en_outline_of_databases_s20_s21_s22_b6",
+    "source": "k_wiki_en_outline_of_databases_s22",
+    "target": "k_wiki_en_outline_of_databases_s22_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s23",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s23",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b1",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b2",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b3",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b4",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b5",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b6",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s23:tree_wiki_en_outline_of_databases_s20_s21_s23_b7",
+    "source": "k_wiki_en_outline_of_databases_s23",
+    "target": "k_wiki_en_outline_of_databases_s23_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s24",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s24",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s24:tree_wiki_en_outline_of_databases_s20_s21_s24_b1",
+    "source": "k_wiki_en_outline_of_databases_s24",
+    "target": "k_wiki_en_outline_of_databases_s13_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s24:tree_wiki_en_outline_of_databases_s20_s21_s24_b2",
+    "source": "k_wiki_en_outline_of_databases_s24",
+    "target": "k_wiki_en_outline_of_databases_s24_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s24:tree_wiki_en_outline_of_databases_s20_s21_s24_b3",
+    "source": "k_wiki_en_outline_of_databases_s24",
+    "target": "k_wiki_en_outline_of_databases_s24_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s24:tree_wiki_en_outline_of_databases_s20_s21_s24_b4",
+    "source": "k_wiki_en_outline_of_databases_s24",
+    "target": "k_wiki_en_outline_of_databases_s24_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s25",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s25",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s25:tree_wiki_en_outline_of_databases_s20_s21_s25_b1",
+    "source": "k_wiki_en_outline_of_databases_s25",
+    "target": "k_wiki_en_outline_of_databases_s25_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s25:tree_wiki_en_outline_of_databases_s20_s21_s25_b2",
+    "source": "k_wiki_en_outline_of_databases_s25",
+    "target": "k_wiki_en_outline_of_databases_s25_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s25:tree_wiki_en_outline_of_databases_s20_s21_s25_b3",
+    "source": "k_wiki_en_outline_of_databases_s25",
+    "target": "k_wiki_en_outline_of_databases_s25_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s26",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s26",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s26:tree_wiki_en_outline_of_databases_s20_s21_s26_b1",
+    "source": "k_wiki_en_outline_of_databases_s26",
+    "target": "k_wiki_en_outline_of_databases_s26_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s26:tree_wiki_en_outline_of_databases_s20_s21_s26_b2",
+    "source": "k_wiki_en_outline_of_databases_s26",
+    "target": "k_wiki_en_outline_of_databases_s26_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s26:tree_wiki_en_outline_of_databases_s20_s21_s26_b3",
+    "source": "k_wiki_en_outline_of_databases_s26",
+    "target": "k_wiki_en_outline_of_databases_s26_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21:tree_wiki_en_outline_of_databases_s20_s21_s27",
+    "source": "k_wiki_en_outline_of_databases_s21",
+    "target": "k_wiki_en_outline_of_databases_s27",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s27:tree_wiki_en_outline_of_databases_s20_s21_s27_b1",
+    "source": "k_wiki_en_outline_of_databases_s27",
+    "target": "k_wiki_en_outline_of_databases_s27_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s27:tree_wiki_en_outline_of_databases_s20_s21_s27_b2",
+    "source": "k_wiki_en_outline_of_databases_s27",
+    "target": "k_wiki_en_outline_of_databases_s27_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s27:tree_wiki_en_outline_of_databases_s20_s21_s27_b3",
+    "source": "k_wiki_en_outline_of_databases_s27",
+    "target": "k_wiki_en_outline_of_databases_s27_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s21_s27:tree_wiki_en_outline_of_databases_s20_s21_s27_b4",
+    "source": "k_wiki_en_outline_of_databases_s27",
+    "target": "k_wiki_en_outline_of_databases_s27_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20:tree_wiki_en_outline_of_databases_s20_s28",
+    "source": "k_wiki_en_outline_of_databases_s20",
+    "target": "k_wiki_en_outline_of_databases_s28",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28:tree_wiki_en_outline_of_databases_s20_s28_s29",
+    "source": "k_wiki_en_outline_of_databases_s28",
+    "target": "k_wiki_en_outline_of_databases_s29",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28_s29:tree_wiki_en_outline_of_databases_s20_s28_s29_b1",
+    "source": "k_wiki_en_outline_of_databases_s29",
+    "target": "k_wiki_en_outline_of_databases_s29_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28_s29:tree_wiki_en_outline_of_databases_s20_s28_s29_b2",
+    "source": "k_wiki_en_outline_of_databases_s29",
+    "target": "k_wiki_en_outline_of_databases_s29_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28_s29:tree_wiki_en_outline_of_databases_s20_s28_s29_b3",
+    "source": "k_wiki_en_outline_of_databases_s29",
+    "target": "k_acm2012_information_systems_data_mining",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28_s29:tree_wiki_en_outline_of_databases_s20_s28_s29_b4",
+    "source": "k_wiki_en_outline_of_databases_s29",
+    "target": "k_wiki_en_outline_of_databases_s29_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20_s28_s29:tree_wiki_en_outline_of_databases_s20_s28_s29_b5",
+    "source": "k_wiki_en_outline_of_databases_s29",
+    "target": "k_wiki_en_outline_of_databases_s29_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20:tree_wiki_en_outline_of_databases_s20_s32",
+    "source": "k_wiki_en_outline_of_databases_s20",
+    "target": "k_wiki_en_outline_of_databases_s32",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s20:tree_wiki_en_outline_of_databases_s20_s33",
+    "source": "k_wiki_en_outline_of_databases_s20",
+    "target": "k_wiki_en_outline_of_databases_s33",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s34",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s34",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s34:tree_wiki_en_outline_of_databases_s34_b1",
+    "source": "k_wiki_en_outline_of_databases_s34",
+    "target": "k_wiki_en_outline_of_databases_s34_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s34:tree_wiki_en_outline_of_databases_s34_b2",
+    "source": "k_wiki_en_outline_of_databases_s34",
+    "target": "k_wiki_en_outline_of_databases_s34_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s35",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s35",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b1",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b2",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b3",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b4",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b5",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b6",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b7",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s35:tree_wiki_en_outline_of_databases_s35_b8",
+    "source": "k_wiki_en_outline_of_databases_s35",
+    "target": "k_wiki_en_outline_of_databases_s35_b8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases:tree_wiki_en_outline_of_databases_s36",
+    "source": "k_wiki_en_outline_of_databases",
+    "target": "k_wiki_en_outline_of_databases_s36",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b1",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b2",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b3",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b3",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b4",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b5",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_outline_of_databases_s36:tree_wiki_en_outline_of_databases_s36_b6",
+    "source": "k_wiki_en_outline_of_databases_s36",
+    "target": "k_wiki_en_outline_of_databases_s36_b6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:tree_1781003299044_31k1ba",
+    "source": "concept_undo_log",
+    "target": "k_1781003299034_og1pqa",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_dirty_page:tree_1781974756582_irtlsp",
+    "source": "concept_dirty_page",
+    "target": "k_1781974756575_ldbdtp",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "存储",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lru_list:tree_1782008637404_0asmig",
+    "source": "concept_lru_list",
+    "target": "k_1782008637396_62wc7w",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "数据结构",
+      "算法",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:tree_1781957394119_gf9kqt",
+    "source": "concept_undo_log",
+    "target": "k_1781957394111_3pyff0",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:tree_innodb_mvcc_undo_log_types",
+    "source": "concept_undo_log",
+    "target": "innodb_mvcc_undo_log_types",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "storage",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:demo_tree_mvcc:tree_mvcc_secondary_index_existing",
+    "source": "demo_mvcc",
+    "target": "demo_secondary_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "performance",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:demo_tree_mvcc:tree_1782024439082_66hqde",
+    "source": "demo_mvcc",
+    "target": "k_1782024439070_bvfq6r",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "performance",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:mysql:concept:system-files:composition:tree_1782029643149_9klslf",
+    "source": "k_1782029470422_yfa3u9:composition",
+    "target": "k_1782029643146_aumkky",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:mysql:concept:system-files:composition:tree_1782029505240_be11k0",
+    "source": "k_1782029470422_yfa3u9:composition",
+    "target": "k_1782029505237_7y8fh8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_ssl:mysql_functional_ref_k_dict_dedl7dno",
+    "source": "concept_ssl",
+    "target": "k_dict_dedl7dno",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "安全",
+      "密码学",
+      "传输加密",
+      "security",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:mysql_topic_backup_operations:tree_1782032936994_e5wpwn",
+    "source": "mysql_topic_backup_operations",
+    "target": "k_1782032936985_6uwpnx",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_cardinality:mysql_functional_ref_k_dict_n9s627ij",
+    "source": "concept_cardinality",
+    "target": "k_dict_n9s627ij",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "统计",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_adaptive_hash_index:mysql_functional_ref_k_dict_4yz2io0y",
+    "source": "concept_adaptive_hash_index",
+    "target": "k_dict_4yz2io0y",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "缓冲",
+      "调优",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:mysql_tx_mvcc_undo",
+    "source": "concept_undo_log",
+    "target": "mysql_tx_mvcc_undo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_shared_lock:demo_tree_shared_lock",
+    "source": "concept_shared_lock",
+    "target": "demo_shared_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_exclusive_lock:demo_tree_exclusive_lock",
+    "source": "concept_exclusive_lock",
+    "target": "demo_exclusive_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_table_level_locking:demo_tree_table_lock",
+    "source": "concept_table_level_locking",
+    "target": "demo_table_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_row_level_locking:demo_tree_row_lock",
+    "source": "concept_row_level_locking",
+    "target": "demo_row_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "performance",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_range_insert_lock:mysql_lock_range_insert",
+    "source": "concept_range_insert_lock",
+    "target": "mysql_lock_range_insert",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_intention_lock:mysql_lock_intention",
+    "source": "concept_intention_lock",
+    "target": "mysql_lock_intention",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_auto_increment_lock:mysql_lock_auto_increment",
+    "source": "concept_auto_increment_lock",
+    "target": "mysql_lock_auto_increment",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "MySQL",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_metadata_lock:mysql_lock_metadata",
+    "source": "concept_metadata_lock",
+    "target": "mysql_lock_metadata",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "元数据",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_latch:mysql_lock_latches",
+    "source": "concept_latch",
+    "target": "mysql_lock_latches",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "操作系统",
+      "同步",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mode:mysql_lock_modes",
+    "source": "concept_lock_mode",
+    "target": "mysql_lock_modes",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_shared_lock:mysql_functional_ref_k_dict_yvuxhe74",
+    "source": "concept_shared_lock",
+    "target": "k_dict_yvuxhe74",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:demo_tree_lock:mysql_functional_ref_k_dict_kgntvds7",
+    "source": "demo_lock",
+    "target": "k_dict_kgntvds7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "performance",
+      "mysql",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:demo_web:react_root",
+    "source": "n_web_dev",
+    "target": "react_export_import",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "react",
+      "architecture"
+    ]
+  },
+  {
+    "id": "treebind:react_tree_export:react_tree_default",
+    "source": "react_export_import",
+    "target": "react_default_export",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "react",
+      "architecture"
+    ]
+  },
+  {
+    "id": "treebind:react_tree_export:react_tree_named",
+    "source": "react_export_import",
+    "target": "react_named_export",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "react",
+      "architecture"
+    ]
+  },
+  {
+    "id": "treebind:react_root:react_tree_conditional",
+    "source": "react_export_import",
+    "target": "react_conditional_rendering",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "react",
+      "architecture",
+      "frontend"
+    ]
+  },
+  {
+    "id": "treebind:tree_1784346336080_viaf0e:tree_1784346820159_y2asqz",
+    "source": "k_1784346336047_teogm0",
+    "target": "k_1784346820123_3r1xxg",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784346820159_y2asqz:tree_1784347930717_pgzvpz",
+    "source": "k_1784346820123_3r1xxg",
+    "target": "k_1784347930676_uit7ys",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784346820159_y2asqz:tree_1784347983395_53hxvw",
+    "source": "k_1784346820123_3r1xxg",
+    "target": "k_1784347983357_lq7e9k",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784346336080_viaf0e:tree_1784348517133_zwjqw6",
+    "source": "k_1784346336047_teogm0",
+    "target": "k_1784348517053_72vt2j",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1784348517133_zwjqw6:tree_1784348625758_u7db4f",
+    "source": "k_1784348517053_72vt2j",
+    "target": "k_1784348625706_s595yo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_monitor_synchronization_s2:tree_wiki_en_monitor_synchronization_s2_s4",
+    "source": "k_wiki_en_monitor_synchronization_s7",
+    "target": "k_wiki_en_monitor_synchronization_s4",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_monitor_synchronization_s2_s4:tree_wiki_en_monitor_synchronization_s2_s4_s5",
+    "source": "k_wiki_en_monitor_synchronization_s4",
+    "target": "k_wiki_en_monitor_synchronization_s5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_monitor_synchronization_s2_s4:tree_wiki_en_monitor_synchronization_s2_s4_s6",
+    "source": "k_wiki_en_monitor_synchronization_s4",
+    "target": "k_wiki_en_monitor_synchronization_s6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_monitor_synchronization_s2_s8:tree_wiki_en_monitor_synchronization_s2_s8_s9",
+    "source": "k_wiki_en_monitor_synchronization_s8",
+    "target": "k_wiki_en_monitor_synchronization_s9",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:school_computation_theory:theory_domain_formal_languages_automata",
+    "source": "school_computation_theory",
+    "target": "theory_domain_formal_languages_automata",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_formal_languages_automata:mysql_term_formal_languages_automata_dcl_15jd89",
+    "source": "theory_domain_formal_languages_automata",
+    "target": "k_dict_7w36vehk",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_formal_languages_automata:mysql_term_formal_languages_automata_dml_16qewn",
+    "source": "theory_domain_formal_languages_automata",
+    "target": "k_dict_qv4sloxd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_formal_languages_automata:mysql_term_formal_languages_automata_ddl_1pevm4",
+    "source": "theory_domain_formal_languages_automata",
+    "target": "k_dict_73wtge24",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:mysql_term_formal_languages_automata_ddl_1pevm4:tree_1782931280860_y6q5x3",
+    "source": "k_dict_73wtge24",
+    "target": "k_1782931280830_ktho55",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:mysql_term_formal_languages_automata_ddl_1pevm4:tree_1782931298775_jqv87a",
+    "source": "k_dict_73wtge24",
+    "target": "k_1782931298743_77z8dz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:governance:canonical:n_6dgtsmpj:mysql_functional_ref_k_dict_cx2nh25x",
+    "source": "n_6dgtsmpj",
+    "target": "k_dict_cx2nh25x",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_jvm_gc_reachability:tree_1783264901125_rlyl58",
+    "source": "k_jvm_gc_reachability",
+    "target": "k_1783264901088_1s02ir",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "jvm",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_1783264901125_rlyl58:tree_1783171290335_i1egql",
+    "source": "k_1783264901088_1s02ir",
+    "target": "k_1783171290294_ib0kwi",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783264901125_rlyl58:tree_atomic_k_atom_reachability",
+    "source": "k_1783264901088_1s02ir",
+    "target": "k_atom_reachability",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "jvm",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_delete:mysql_functional_ref_k_dict_qvf5c9q7",
+    "source": "concept_delete",
+    "target": "k_dict_qvf5c9q7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "SQL",
+      "DML",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_insert:mysql_functional_ref_k_dict_pzcms560",
+    "source": "concept_insert",
+    "target": "k_dict_pzcms560",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "SQL",
+      "DML",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_truncate:mysql_functional_ref_k_dict_ntqiff2s",
+    "source": "concept_truncate",
+    "target": "k_dict_ntqiff2s",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "SQL",
+      "DDL",
+      "transaction",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_database:mysql_functional_ref_k_dict_lc7qrne8",
+    "source": "concept_database",
+    "target": "k_dict_lc7qrne8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库对象",
+      "容器",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_online_ddl:mysql_functional_ref_k_dict_4m05mgz6",
+    "source": "concept_online_ddl",
+    "target": "k_dict_4m05mgz6",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "SQL",
+      "DDL",
+      "可用性",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_dynamic_sql:mysql_functional_ref_k_dict_p7los2aq",
+    "source": "concept_dynamic_sql",
+    "target": "k_dict_p7los2aq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "SQL",
+      "编程",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:mysql_functional_ref_k_dict_jw1sc90t",
+    "source": "concept_undo_log",
+    "target": "k_dict_jw1sc90t",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "transaction",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_storage_engine:demo_tree_myisam",
+    "source": "concept_storage_engine",
+    "target": "demo_myisam",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "存储",
+      "体系结构",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_storage_engine:demo_tree_innodb",
+    "source": "concept_storage_engine",
+    "target": "demo_innodb",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "存储",
+      "体系结构",
+      "storage",
+      "transaction",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_page:mysql_functional_ref_k_1781962829528_eqvypd",
+    "source": "concept_page",
+    "target": "k_1781962829528_eqvypd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库",
+      "存储结构",
+      "物理存储",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_dirty_page:mysql_functional_ref_k_dict_rjl6lkaz",
+    "source": "concept_dirty_page",
+    "target": "k_dict_rjl6lkaz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "存储",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_cache:tree_1782033743159_jh8j3j",
+    "source": "concept_cache",
+    "target": "k_1782033743150_vbish8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "内存管理",
+      "操作系统",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_1787315799890_4kxe1m:mysql_functional_ref_k_dict_fbl127ld",
+    "source": "k_1787315799359_ne8gfs",
+    "target": "k_dict_fbl127ld",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "performance"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_cache:mysql_functional_ref_k_1782027235624_gtvo1k",
+    "source": "concept_cache",
+    "target": "k_1782027235624_gtvo1k",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "内存管理",
+      "操作系统",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_cache_warmup:mysql_functional_ref_k_dict_ee6jgxn1",
+    "source": "concept_cache_warmup",
+    "target": "k_dict_ee6jgxn1",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "性能",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_buffer:mysql_functional_ref_k_dict_muxlhpv2",
+    "source": "concept_buffer",
+    "target": "k_dict_muxlhpv2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "内存管理",
+      "操作系统",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_optimizer_statistics:mysql_functional_ref_k_dict_rkijwolw",
+    "source": "concept_optimizer_statistics",
+    "target": "k_dict_rkijwolw",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "查询处理",
+      "可观测性",
+      "transaction",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_workload:mysql_functional_ref_k_dict_vd39b68k",
+    "source": "concept_workload",
+    "target": "k_dict_vd39b68k",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "性能",
+      "容量规划",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:projection:mysql-concept:mysql-server-structure:k_1782032275682_61auc4:tree_1787157552835_zhdxsr",
+    "source": "k_1782032275682_61auc4",
+    "target": "k_1787157552520_1qby52",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:mysql:theme:backup-recovery:mysql_topic_backup_operations",
+    "source": "mysql:theme:backup-recovery",
+    "target": "mysql_topic_backup_operations",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_storage_engine:tree_1787201710792_0856g9",
+    "source": "concept_storage_engine",
+    "target": "k_1787201710517_se61sz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "存储",
+      "体系结构",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_change_buffer:tree_1781901890744_0vz1hw",
+    "source": "concept_change_buffer",
+    "target": "k_1781901890734_vckmz5",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "缓冲",
+      "持久化",
+      "存储",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_undo_log:tree_1781955169566_hm1zn5",
+    "source": "concept_undo_log",
+    "target": "k_1781955169559_qqibnd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "持久化",
+      "恢复",
+      "事务",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_mvcc:demo_tree_mvcc",
+    "source": "concept_mvcc",
+    "target": "demo_mvcc",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "事务",
+      "transaction",
+      "performance",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_table:mysql_functional_ref_k_dict_7dvcv51p",
+    "source": "concept_table",
+    "target": "k_dict_7dvcv51p",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "关系模型",
+      "数据库对象",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_page:tree_1787209372536_w2at2g",
+    "source": "concept_page",
+    "target": "k_1787209372193_jgoudp",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库",
+      "存储结构",
+      "物理存储",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_row:mysql_functional_ref_k_dict_2uq4y41u",
+    "source": "concept_row",
+    "target": "k_dict_2uq4y41u",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "关系模型",
+      "数据库对象",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_stored_object:mysql_functional_ref_k_dict_lm90vzok",
+    "source": "concept_stored_object",
+    "target": "k_dict_lm90vzok",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库对象",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_column:mysql_functional_ref_k_dict_lepgecnd",
+    "source": "concept_column",
+    "target": "k_dict_lepgecnd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "关系模型",
+      "数据库对象",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:projection:mysql-term:k_dict_umbo5ime:tree_1787230800084_ahithg",
+    "source": "k_dict_umbo5ime",
+    "target": "k_1787230799608_magwbh",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_temporary_table:mysql_functional_ref_k_dict_6rxmba95",
+    "source": "concept_temporary_table",
+    "target": "k_dict_6rxmba95",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "关系模型",
+      "数据库对象",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:projection:mysql-term:mysql_glossary_segment_1vmvly:tree_1787233626215_5xpe9q",
+    "source": "mysql_glossary_segment_1vmvly",
+    "target": "k_1787233625869_ypnqp8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_connection_pool:mysql_functional_ref_k_dict_h20fqa9t",
+    "source": "concept_connection_pool",
+    "target": "k_dict_h20fqa9t",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "连接",
+      "性能",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_generated_column:mysql_functional_ref_k_dict_reul960o",
+    "source": "concept_generated_column",
+    "target": "k_dict_reul960o",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "关系模型",
+      "列",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_full_table_scan:mysql_functional_ref_k_dict_jan17ieo",
+    "source": "concept_full_table_scan",
+    "target": "k_dict_jan17ieo",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "查询处理",
+      "访问路径",
+      "storage",
+      "performance",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_data_dictionary:mysql_functional_ref_k_dict_nsqweksd",
+    "source": "concept_data_dictionary",
+    "target": "k_dict_nsqweksd",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据库对象",
+      "元数据",
+      "storage",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_1786782227854_odxtpr:tree_wiki_en_database_s16_s17",
+    "source": "k_1786782227425_rz3dhk",
+    "target": "k_wiki_en_database_s17",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_data_access_interface:tree_1787315799890_4kxe1m",
+    "source": "concept_data_access_interface",
+    "target": "k_1787315799359_ne8gfs",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据访问",
+      "中间件",
+      "生态"
+    ]
+  },
+  {
+    "id": "treebind:mysql:concept:server:structure:tree_1787324631235_nrw34y",
+    "source": "mysql:concept:server:structure",
+    "target": "k_1787324630768_puisn7",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:projection:mysql-concept:mysql-server-structure:k_1782032275682_61auc4:tree_1787326277226_e7ivtt",
+    "source": "k_1782032275682_61auc4",
+    "target": "k_1787326276862_dux9j8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:projection:mysql-concept:mysql-server-structure:k_1782032275682_61auc4:tree_1787326306882_9fv6qu",
+    "source": "k_1782032275682_61auc4",
+    "target": "k_1787326306624_78jch2",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_concept_replication:tree_1787326496505_zi1nw7",
+    "source": "concept_replication",
+    "target": "k_1787326496104_zbtx44",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_partitioning:tree_1787326536361_b2tj2r",
+    "source": "concept_partitioning",
+    "target": "k_1787326536038_77rvww",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "存储",
+      "性能",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_1787157552835_zhdxsr:tree_1787326548799_nuhixr",
+    "source": "k_1787157552520_1qby52",
+    "target": "k_1787326548436_8u5k98",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1787157552835_zhdxsr:tree_1787326562319_8lcb6s",
+    "source": "k_1787157552520_1qby52",
+    "target": "k_1787326561953_xdo0fj",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1783250387114_cn55cf:tree_wiki_zh_数据库_s8_s12",
+    "source": "k_1783250387082_pp338r",
+    "target": "k_wiki_zh_数据库_s12",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_zh_数据库_s8_s12:tree_wiki_zh_数据库_s8_s12_s13",
+    "source": "k_wiki_zh_数据库_s12",
+    "target": "k_wiki_zh_数据库_s13",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_wiki_en_database_s24:tree_concept_replication",
+    "source": "k_wiki_en_database_s24",
+    "target": "concept_replication",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:projection:mysql-term:mysql_glossary_asynchronous_i_o_1c6jsd:tree_1787397363551_7s66v7",
+    "source": "mysql_glossary_asynchronous_i_o_1c6jsd",
+    "target": "k_1787397363333_tfqywq",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "transaction",
+      "storage",
+      "performance"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_integer_type:tree_1782749047525_u9banq",
+    "source": "concept_integer_type",
+    "target": "k_1782749047493_w36knu",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据类型",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_real_type:tree_1782749263847_2ggaio",
+    "source": "concept_real_type",
+    "target": "k_1782749263813_199twh",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据类型",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_enum_type:tree_1782749287389_5385em",
+    "source": "concept_enum_type",
+    "target": "k_1782749287355_2zl67c",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "数据类型",
+      "mysql"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_unique_index",
+    "source": "concept_index",
+    "target": "concept_unique_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理",
+      "约束"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_hash_index",
+    "source": "concept_index",
+    "target": "concept_hash_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_clustered_index",
+    "source": "concept_index",
+    "target": "concept_clustered_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理",
+      "存储"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_covering_index",
+    "source": "concept_index",
+    "target": "concept_covering_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_partial_index",
+    "source": "concept_index",
+    "target": "concept_partial_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_fulltext_index",
+    "source": "concept_index",
+    "target": "concept_fulltext_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理",
+      "信息检索"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_btree_index",
+    "source": "concept_index",
+    "target": "concept_btree_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_composite_index",
+    "source": "concept_index",
+    "target": "concept_composite_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_secondary_index",
+    "source": "concept_index",
+    "target": "concept_secondary_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_prefix_index",
+    "source": "concept_index",
+    "target": "concept_prefix_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_descending_index",
+    "source": "concept_index",
+    "target": "concept_descending_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_column_index",
+    "source": "concept_index",
+    "target": "concept_column_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_virtual_index",
+    "source": "concept_index",
+    "target": "concept_virtual_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理",
+      "调优"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_index:tree_concept_inverted_index",
+    "source": "concept_index",
+    "target": "concept_inverted_index",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "索引",
+      "数据结构",
+      "查询处理",
+      "信息检索"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_gap_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_gap_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "索引"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_next_key_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_next_key_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "索引"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_row_level_locking",
+    "source": "concept_lock_mechanism",
+    "target": "concept_row_level_locking",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_optimistic_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_optimistic_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_pessimistic_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_pessimistic_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_intention_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_intention_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_record_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_record_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_table_level_locking",
+    "source": "concept_lock_mechanism",
+    "target": "concept_table_level_locking",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_auto_increment_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_auto_increment_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "MySQL"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_insert_intention_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_insert_intention_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_implicit_row_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_implicit_row_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_metadata_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_metadata_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁",
+      "元数据"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_locking_read",
+    "source": "concept_lock_mechanism",
+    "target": "concept_locking_read",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_lock_mechanism:tree_concept_range_insert_lock",
+    "source": "concept_lock_mechanism",
+    "target": "concept_range_insert_lock",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "并发",
+      "锁"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:theory_domain_transaction_theory",
+    "source": "concept_transaction",
+    "target": "theory_domain_transaction_theory",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_data_warehouse_1vp7y4",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_o5254svl",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_phantom_iydhac",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_8o426b5j",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_non_repeatable_read_12s3xs",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_c9sxzvqt",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_repeatable_read_1yswtz",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_4zr5j9bz",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_read_uncommitted_1ntfd7",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_3dltrcza",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_read_committed_62od40",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_o0jw5g8p",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:theory_domain_transaction_theory:mysql_term_transaction_theory_serializable_bj5rus",
+    "source": "theory_domain_transaction_theory",
+    "target": "k_dict_i1g9hhj8",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "storage",
+      "transaction"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_throughput_tps",
+    "source": "concept_transaction",
+    "target": "concept_throughput_tps",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "性能",
+      "度量"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_transaction_lifecycle",
+    "source": "concept_transaction",
+    "target": "concept_transaction_lifecycle",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "生命周期"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_transaction_management",
+    "source": "concept_transaction",
+    "target": "concept_transaction_management",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "管理"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_global_transaction",
+    "source": "concept_transaction",
+    "target": "concept_global_transaction",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "分布式"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_transaction_id",
+    "source": "concept_transaction",
+    "target": "concept_transaction_id",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "标识"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_read_only_transaction",
+    "source": "concept_transaction",
+    "target": "concept_read_only_transaction",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_tcl",
+    "source": "concept_transaction",
+    "target": "concept_tcl",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "SQL"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:tree_concept_mini_transaction",
+    "source": "concept_transaction",
+    "target": "concept_mini_transaction",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "存储",
+      "原子性"
+    ]
+  },
+  {
+    "id": "treebind:tree_concept_transaction:mysql_term_distributed_systems_xa_1dfpej",
+    "source": "concept_transaction",
+    "target": "k_dict_n5wdsgcu",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure",
+    "dimensions": [
+      "事务",
+      "并发",
+      "transaction",
+      "storage"
+    ]
+  },
+  {
+    "id": "treebind:tree_1787582632648_if0m7t:tree_wiki_en_outline_of_databases_s4_b20",
+    "source": "k_1787582631928_0i4c4u",
+    "target": "k_wiki_en_outline_of_databases_s4_b20",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1787582632648_if0m7t:tree_1787584693449_9jpebs",
+    "source": "k_1787582631928_0i4c4u",
+    "target": "k_1787584691815_dvrytu",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1787582632648_if0m7t:tree_1787584729923_65b7nk",
+    "source": "k_1787582631928_0i4c4u",
+    "target": "k_1787584728487_j0johg",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  },
+  {
+    "id": "treebind:tree_1787582632648_if0m7t:tree_1787584911431_gg87vl",
+    "source": "k_1787582631928_0i4c4u",
+    "target": "k_1787584910639_oedpma",
+    "type": "belongs-to",
+    "label": "contains",
+    "relationKind": "structure"
+  }
+]

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGraphStore } from '../store/useGraph';
 import {
   collectTreeReferencesByNodeRef,
@@ -20,11 +20,18 @@ import ExplanationTableSection from './explanation/ExplanationTableSection';
 import ProjectionReferences from './explanation/ProjectionReferences';
 import SupertagPanel from './explanation/SupertagPanel';
 import MechanismSpecEditor from './explanation/MechanismSpecEditor';
-import { collectKnowledgeReferences } from '../knowledge/nodeReferences';
-import { normalizeSupertags } from '../knowledge/supertags';
+import { collectKnowledgeReferencesCached } from '../knowledge/nodeReferences';
+import { hasSupertag, normalizeSupertags } from '../knowledge/supertags';
+import { subscribeHotkeyCommands } from '../knowledge/hotkeyCommands';
 
 export default function ExplanationCard() {
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId);
+  // 正文按需：选中节点变了就把它的 card 拉回来（已就绪时 ensureNodeContent 直接返回）
+  const ensureNodeContent = useGraphStore((state) => state.ensureNodeContent);
+  const nodeContentStatus = useGraphStore((state) => state.nodeContentStatus);
+  useEffect(() => {
+    if (selectedNodeId) void ensureNodeContent(selectedNodeId);
+  }, [ensureNodeContent, selectedNodeId]);
   const selectedTreeNodeId = useGraphStore((state) => state.selectedTreeNodeId);
   const getKnowledgeExplanation = useGraphStore((state) => state.getKnowledgeExplanation);
   const updateKnowledgeTab = useGraphStore((state) => state.updateKnowledgeTab);
@@ -53,6 +60,7 @@ export default function ExplanationCard() {
   const knowledgeEdges = useGraphStore((state) => state.knowledgeEdges);
   const openCard = useGraphStore((state) => state.openCard);
   const openSupertag = useGraphStore((state) => state.openSupertag);
+  const setExplanationIndexTags = useGraphStore((state) => state.setExplanationIndexTags);
   const activeExplanationSelection = useGraphStore(
     (state) => state.activeExplanationSelection,
   );
@@ -96,11 +104,6 @@ export default function ExplanationCard() {
     const kind = value ? value as KnowledgeNodeKind : undefined;
     updateKnowledgeNodeMeta(selectedNodeId, {
       kind,
-      role: kind === KnowledgeNodeKind.Mechanism
-        ? 'mechanism'
-        : nodeMeta.role === 'mechanism'
-          ? 'plain'
-          : nodeMeta.role,
       mechanismSpec: kind === KnowledgeNodeKind.Mechanism
         ? nodeMeta.mechanismSpec ?? createEmptyMechanismSpec(selectedNodeId)
         : undefined,
@@ -126,7 +129,7 @@ export default function ExplanationCard() {
   const activeTab = activeTabPath[activeTabPath.length - 1] ?? null;
   const activePagePath = useMemo(() => {
     if (!explanation || !activeTab || !activePageId) return [];
-    return findPagePath(explicitPagesForTab(explanation, activeTab), activePageId) ?? [];
+    return findPagePath(explicitPagesForTab(activeTab), activePageId) ?? [];
   }, [activePageId, activeTab, explanation]);
   const activePage = activePagePath[activePagePath.length - 1] ?? null;
   const activePathTab =
@@ -153,8 +156,36 @@ export default function ExplanationCard() {
         ? activePage?.tags ?? activeTab?.tags ?? []
         : []),
   ]);
+  const handleRemoveSupertag = (tag: string) => {
+    if (!selectedNodeId || !nodeMeta || nodeMeta.locked) return;
+    const rootTags = nodeMeta.tags ?? [];
+    if (hasSupertag(rootTags, tag)) {
+      setExplanationIndexTags(
+        { kind: ExplanationSelectionKind.Root, nodeId: selectedNodeId },
+        rootTags.filter((item) => !hasSupertag([item], tag)),
+      );
+    }
+    if (activeSelection?.kind === ExplanationSelectionKind.Content && activeTab) {
+      const pageOwnsTags = Boolean(activePage && activePage.tags !== undefined);
+      const contentTags = pageOwnsTags ? activePage?.tags ?? [] : activeTab.tags ?? [];
+      if (hasSupertag(contentTags, tag)) {
+        setExplanationIndexTags(
+          pageOwnsTags
+            ? activeSelection
+            : {
+                kind: ExplanationSelectionKind.Content,
+                nodeId: activeSelection.nodeId,
+                tabId: activeTab.id,
+                pageId: null,
+              },
+          contentTags.filter((item) => !hasSupertag([item], tag)),
+        );
+      }
+    }
+  };
   const knowledgeReferences = useMemo(
-    () => collectKnowledgeReferences(
+    // 带元数据签名缓存：正文换掉 nodePool 引用时不重算全池词条
+    () => collectKnowledgeReferencesCached(
       nodePool,
       selectedNodeId ? new Set([selectedNodeId]) : new Set<string>(),
     ),
@@ -240,6 +271,25 @@ export default function ExplanationCard() {
     setNewLabel(suggestedLabel);
   }, [explanation, selectedTreeNodeId, suggestedLabel]);
 
+  // 环形快捷菜单：编辑/预览切换复用同一个 setter（与卡片右上角的「编辑」按钮同路径）
+  useEffect(() => subscribeHotkeyCommands((command) => {
+    if (command.id === 'explanation:toggle-edit') {
+      setIsEditing((value) => !value);
+    }
+  }), []);
+
+  // 正文按需加载中：给轻量占位而不是空白/报错（正文到达后 nodeContentVersion 变化会自动重渲染）
+  if (selectedNodeId && nodeContentStatus[selectedNodeId] === 'loading') {
+    return (
+      <div className="right-section explanation-panel" data-content-loading="1">
+        <div style={{ padding: 16, fontSize: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="skeleton-line" style={{ width: 120, height: 10 }} />
+          <span className="text-muted">正文加载中…</span>
+        </div>
+      </div>
+    );
+  }
+
   if (!explanation) {
     return (
       <div className="right-section explanation-panel">
@@ -284,7 +334,11 @@ export default function ExplanationCard() {
       <div className="explanation-card">
         <div className="explanation-card-header explanation-card-header--compact">
           <div className="explanation-card-supertag-inline" aria-label="当前方格 super tags">
-            <SupertagPanel tags={activeTags} onOpenTag={openSupertag} />
+            <SupertagPanel
+              tags={activeTags}
+              onOpenTag={openSupertag}
+              onRemoveTag={isEditing && !nodeMeta?.locked ? handleRemoveSupertag : undefined}
+            />
           </div>
 
           <div className="explanation-card-header-actions">

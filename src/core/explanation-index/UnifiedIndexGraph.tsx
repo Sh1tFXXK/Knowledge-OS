@@ -1,3 +1,4 @@
+import type { NodeIndexEntry } from '../../types';
 import { Check, ChevronDown, ChevronRight, Package, Pencil, Plus, SquarePlus, Tags, Trash2, X } from 'lucide-react';
 import {
   useEffect,
@@ -13,7 +14,6 @@ import type { TypeRelationGraph } from '../../knowledge/typeRelations';
 import {
   TypeRelationKind,
   type ExplanationIndexSelection,
-  type ExplanationSelection,
   type KnowledgeEdge,
   type KnowledgeNode,
 } from '../../types';
@@ -45,6 +45,8 @@ import {
   UnifiedIndexMemberKind,
   type UnifiedIndexGraphEdge,
 } from './indexGraphLayout';
+import { packageAxisVariantFor } from '../../knowledge/packageAxes';
+import { ClassHierarchyNestedBoxes } from './ClassHierarchyNestedBoxes';
 
 interface Props {
   ownerId: string;
@@ -56,8 +58,9 @@ interface Props {
   knowledgeEdges: readonly KnowledgeEdge[];
   containmentEdges?: readonly KnowledgeEdge[];
   excludedKnowledgeNodeIds?: ReadonlySet<string>;
-  nodePool: Record<string, KnowledgeNode>;
-  activeSelection: ExplanationSelection | null;
+  nodePool: Record<string, NodeIndexEntry>;
+  /** 宇宙树里「知识节点 id → 目录分组标签」，容器框据此走包的双轴形态 */
+  knowledgeGroups?: ReadonlyMap<string, string>;
   editable: boolean;
   /**
    * 删除能力独立开关（默认 true）：只把守"删除"相关能力（单节点删除按钮、成员删除、
@@ -249,7 +252,7 @@ export function UnifiedIndexGraph({
   containmentEdges,
   excludedKnowledgeNodeIds = new Set(),
   nodePool,
-  activeSelection,
+  knowledgeGroups,
   editable,
   deletable = true,
   isEditing,
@@ -278,6 +281,15 @@ export function UnifiedIndexGraph({
   const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<ReadonlySet<string>>(new Set());
   const [nodePositions, setNodePositions] = useState<Record<string, { x: number; y: number }>>({});
+  // 有类型层级时默认走嵌套盒（零连线）；没有层级时自动退回关系图
+  const hasClassHierarchy = useMemo(
+    () => knowledgeEdges.filter((edge) => edge.type === 'extends').length >= 2,
+    [knowledgeEdges],
+  );
+  const [nestedMode, setNestedMode] = useState(hasClassHierarchy);
+  useEffect(() => {
+    if (!hasClassHierarchy) setNestedMode(false);
+  }, [hasClassHierarchy]);
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<ReadonlySet<string>>(new Set());
   const [pendingDeleteNodeIds, setPendingDeleteNodeIds] = useState<ReadonlySet<string>>(new Set());
@@ -308,11 +320,13 @@ export function UnifiedIndexGraph({
     nodePool,
     collapsedNodeIds,
     targetAspectRatio,
+    knowledgeGroups,
   }), [
     collapsedNodeIds,
     index,
     knowledgeEdges,
     nodePool,
+    knowledgeGroups,
     ownerId,
     ownerLabel,
     relationGraph,
@@ -1192,7 +1206,11 @@ export function UnifiedIndexGraph({
             className={`explanation-index-edge-bundle${isMuted ? ' is-muted' : ''}${isActive ? ' is-active' : ''}${isPendingDelete ? ' is-delete-pending' : ''}`}
           >
             <path className="edge-halo edge-bundle-trunk-halo" d={bundle.trunkD} />
-            <path className={`edge-bundle-trunk is-${bundle.kind}`} d={bundle.trunkD} />
+            <path
+              className={`edge-bundle-trunk is-${bundle.kind}`}
+              d={bundle.trunkD}
+              markerEnd={bundle.arrowAtTrunk ? edgeMarker(bundle.kind) : undefined}
+            />
             <text
               className={`explanation-index-edge-label is-${bundle.kind}`}
               x={bundle.labelX}
@@ -1218,7 +1236,7 @@ export function UnifiedIndexGraph({
                   <path
                     className={`is-${bundle.kind}`}
                     d={branch.d}
-                    markerEnd={edgeMarker(bundle.kind)}
+                    markerEnd={bundle.arrowAtTrunk ? undefined : edgeMarker(bundle.kind)}
                   />
                 </g>
               );
@@ -1232,12 +1250,35 @@ export function UnifiedIndexGraph({
   const overlay = (
     <div className="explanation-index-diagram-overlay">
       <div className="explanation-index-unified-legend" aria-label="关系图例">
-        <span className="is-extends">继承</span>
-        <span className="is-implements">实现</span>
-        <span className="is-dependency">依赖</span>
-        <span className="is-association">关联</span>
-        <span className="is-containment">包含（矩阵）</span>
-        {ownerId !== relationRootId && <span className="is-projection">投影</span>}
+        <div className="explanation-index-layout-toggle" role="group" aria-label="呈现方式">
+          <button
+            type="button"
+            className={nestedMode ? '' : 'is-active'}
+            aria-pressed={!nestedMode}
+            onClick={() => setNestedMode(false)}
+          >
+            关系图
+          </button>
+          <button
+            type="button"
+            className={nestedMode ? 'is-active' : ''}
+            aria-pressed={nestedMode}
+            onClick={() => setNestedMode(true)}
+          >
+            嵌套盒
+          </button>
+        </div>
+        <span className="explanation-index-legend-divider" aria-hidden="true" />
+        {!nestedMode && (
+          <>
+            <span className="is-extends">继承</span>
+            <span className="is-implements">实现</span>
+            <span className="is-dependency">依赖</span>
+            <span className="is-association">关联</span>
+            <span className="is-containment">包含（矩阵）</span>
+            {ownerId !== relationRootId && <span className="is-projection">投影</span>}
+          </>
+        )}
       </div>
       <div className="explanation-index-graph-hints" aria-hidden="true">
         左键空白框选 · 双击空白新建 · Ctrl+G 打包分组 · 右键拖拽 / Shift+拖拽切割删除 · 中键/空格拖动平移
@@ -1275,6 +1316,14 @@ export function UnifiedIndexGraph({
         contentSize={{ width: layout.width, height: layout.height }}
         focusTarget={focusTarget}
         overlay={overlay}
+        panel={nestedMode ? (
+          <ClassHierarchyNestedBoxes
+            rootLabel={relationRootLabel}
+            nodes={layout.nodes}
+            edges={knowledgeEdges}
+            onOpenNode={onOpenNode}
+          />
+        ) : undefined}
         overviewLabels={overviewLabels}
         onViewportSizeChange={setCanvasViewportSize}
         onMarqueeSelect={handleMarqueeSelect}
@@ -1302,10 +1351,31 @@ export function UnifiedIndexGraph({
             />
           ))}
 
+          {/* 包节点双轴形态：原点=包本体，横轴=子包，纵轴=其余分组。
+              引导线只表达「成员归属哪条轴」，纯展示、不参与命中测试。 */}
+          {layout.axisGuides.map((guide) => (
+            <div
+              key={guide.id}
+              className={`explanation-index-axis-guide is-${guide.orientation} is-axis-variant-${packageAxisVariantFor(guide.group)}`}
+              data-axis-guide={guide.orientation}
+              aria-hidden="true"
+              style={{
+                left: guide.left,
+                top: guide.top,
+                width: guide.width,
+                height: guide.height,
+              }}
+            >
+              <span className="explanation-index-axis-guide-line" />
+              <span className="explanation-index-axis-guide-label">{guide.label}</span>
+              <span className="explanation-index-axis-guide-tip" />
+            </div>
+          ))}
+
           <svg className="explanation-index-unified-edges" aria-hidden="true">
             <defs>
-              <marker id="index-diagram-extends-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
-                <path d="M 1 1 L 11 6 L 1 11 Z" className="is-extends" />
+              <marker id="index-diagram-extends-arrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="17" markerHeight="17" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M 1 1 L 13 7 L 1 13 Z" className="is-extends" />
               </marker>
               <marker id="index-diagram-implements-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
                 <path d="M 1 1 L 11 6 L 1 11 Z" className="is-implements" />
@@ -1404,7 +1474,7 @@ export function UnifiedIndexGraph({
               <article
                 key={`${graphNode.id}:${isTimelineAppearing || isTimelineChanged ? timelineRevision : 0}`}
                 data-graph-node-id={graphNode.id}
-                className={`explanation-index-class-node${isMatrixHost ? ' is-matrix-host is-container-header' : ''}${isLeaf ? ' is-leaf' : ''}${graphNode.owner ? ' is-owner' : ''}${graphNode.relationRoot ? ' is-relation-root' : ''}${graphNode.containedChild ? ' is-contained-child' : ''}${graphNode.logicalReference ? ' is-logical-reference' : ''}${graphNode.collapsed ? ' is-collapsed' : ''}${isActive ? ' is-active' : ''}${isContext ? ' is-context' : ''}${isMuted ? ' is-muted' : ''}${isDragging ? ' is-dragging' : ''}${isSelected ? ' is-selected' : ''}${isPendingDelete ? ' is-delete-pending' : ''}${isTimelineHidden ? ' is-timeline-hidden' : ''}${isTimelineAppearing ? ' is-timeline-appearing' : ''}${isTimelineChanged ? ' is-timeline-changed' : ''}`}
+                className={`explanation-index-class-node${isMatrixHost ? ' is-matrix-host is-container-header' : ''}${graphNode.axisBand ? ` is-axis-${graphNode.axisBand}` : ''}${isLeaf ? ' is-leaf' : ''}${graphNode.owner ? ' is-owner' : ''}${graphNode.relationRoot ? ' is-relation-root' : ''}${graphNode.containedChild ? ' is-contained-child' : ''}${graphNode.logicalReference ? ' is-logical-reference' : ''}${graphNode.collapsed ? ' is-collapsed' : ''}${isActive ? ' is-active' : ''}${isContext ? ' is-context' : ''}${isMuted ? ' is-muted' : ''}${isDragging ? ' is-dragging' : ''}${isSelected ? ' is-selected' : ''}${isPendingDelete ? ' is-delete-pending' : ''}${isTimelineHidden ? ' is-timeline-hidden' : ''}${isTimelineAppearing ? ' is-timeline-appearing' : ''}${isTimelineChanged ? ' is-timeline-changed' : ''}`}
                 aria-hidden={isTimelineHidden || undefined}
                 style={{
                   left: graphNode.position.x,
@@ -1499,7 +1569,17 @@ export function UnifiedIndexGraph({
                         beginInlineEdit(nodeEditTargetId, graphNode.rootSelection, graphNode.label);
                       }}
                     >
-                      <strong>{graphNode.label}</strong>
+                      <strong
+                        data-label-length={
+                          graphNode.label.length > 16
+                            ? 'long'
+                            : graphNode.label.length > 11
+                              ? 'medium'
+                              : undefined
+                        }
+                      >
+                        {graphNode.label}
+                      </strong>
                       {isTimelineAppearing && (
                         <span className="explanation-index-timeline-badge is-new">新出现</span>
                       )}

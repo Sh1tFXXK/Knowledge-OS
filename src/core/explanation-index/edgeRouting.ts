@@ -43,6 +43,8 @@ interface EdgeBundleRoute {
   labelX: number;
   labelY: number;
   sourceSide: NodeSide;
+  /** 汇聚型主干（继承）箭头落在主干末端（父类），分支不带箭头 */
+  arrowAtTrunk: boolean;
   branches: readonly EdgeBundleBranch[];
 }
 
@@ -67,9 +69,11 @@ interface EdgeGeometry {
 interface BundleDraft {
   id: string;
   kind: UnifiedIndexGraphEdge['kind'];
+  /** 主干挂载的节点：out=源节点，in=汇聚目标（父类） */
   source: UnifiedIndexGraphNode;
   sourceSide: NodeSide;
   orientation: 'vertical' | 'horizontal';
+  direction: 'out' | 'in';
   geometries: readonly EdgeGeometry[];
 }
 
@@ -313,6 +317,9 @@ function collectBundleDrafts(
   const groups = new Map<string, EdgeGeometry[]>();
   for (const geometry of geometries) {
     if (geometry.orientation === 'arc') continue;
+    // 继承边是「多个子类 → 一个父类」的汇聚形态，走 collectFanInBundleDrafts，
+    // 这里按 source 分组只会得到一堆单条边，反而画成一团。
+    if (geometry.edge.kind === 'extends') continue;
     const key = [
       geometry.source.id,
       geometry.edge.kind,
@@ -360,6 +367,7 @@ function collectBundleDrafts(
           source: first.source,
           sourceSide: first.sourceSide,
           orientation: first.orientation,
+          direction: 'out',
           geometries: orderedByTarget,
         });
         return;
@@ -383,6 +391,51 @@ function collectBundleDrafts(
     });
   }
   return bundles;
+}
+
+/**
+ * 汇聚型主干：继承是「多个子类 → 一个父类」。
+ * 同一父类、同一朝向的子类合成一条主干（父类下方一条横总线 + 一根竖直主干），
+ * 箭头只落在父类一侧，子类只连到总线，避免逐条画线在同一走廊里互相压盖。
+ */
+function collectFanInBundleDrafts(
+  geometries: readonly EdgeGeometry[],
+): BundleDraft[] {
+  const groups = new Map<string, EdgeGeometry[]>();
+  for (const geometry of geometries) {
+    if (geometry.edge.kind !== 'extends') continue;
+    // 只处理竖直汇聚（子类在父类上方或下方）；横向留给逐条路由
+    if (geometry.orientation !== 'vertical') continue;
+    const key = [
+      geometry.target.id,
+      geometry.sourceSide,
+      geometry.targetSide,
+    ].join('|');
+    const group = groups.get(key) ?? [];
+    group.push(geometry);
+    groups.set(key, group);
+  }
+
+  const drafts: BundleDraft[] = [];
+  for (const group of groups.values()) {
+    // 继承始终按主干画：两个以上子类就值得合成一条，和缩放档位无关
+    if (group.length < 2) continue;
+    const ordered = [...group].sort(
+      (left, right) => orthogonalPosition(left) - orthogonalPosition(right),
+    );
+    const first = ordered[0];
+    if (!first) continue;
+    drafts.push({
+      id: `bundle:in:${first.target.id}:${first.targetSide}:${ordered.length}`,
+      kind: first.edge.kind,
+      source: first.target,
+      sourceSide: first.targetSide,
+      orientation: 'vertical',
+      direction: 'in',
+      geometries: ordered,
+    });
+  }
+  return drafts;
 }
 
 function allocatePorts(requests: readonly PortRequest[]): Map<string, Port> {
@@ -420,6 +473,29 @@ function buildPortRequests(
   const requests: PortRequest[] = [];
   const bundledEdgeIds = new Set<string>();
   for (const bundle of bundles) {
+    if (bundle.direction === 'in') {
+      // 主干挂在父类一侧，端口朝向子类的平均水平位置
+      const childCenter = bundle.geometries.reduce(
+        (sum, geometry) => sum + sideAxis(bundle.sourceSide, geometry.source.position),
+        0,
+      ) / bundle.geometries.length;
+      requests.push({
+        key: `${bundle.id}|trunk`,
+        node: bundle.source,
+        side: bundle.sourceSide,
+        otherAxis: childCenter,
+      });
+      for (const geometry of bundle.geometries) {
+        bundledEdgeIds.add(geometry.edge.id);
+        requests.push({
+          key: `${geometry.edge.id}|branch`,
+          node: geometry.source,
+          side: geometry.sourceSide,
+          otherAxis: sideAxis(geometry.sourceSide, geometry.target.position),
+        });
+      }
+      continue;
+    }
     const targetCenter = bundle.geometries.reduce(
       (sum, geometry) => sum + sideAxis(bundle.sourceSide, geometry.target.position),
       0,
@@ -459,7 +535,61 @@ function buildPortRequests(
   return { requests, bundledEdgeIds };
 }
 
+function buildFanInBundleRoute(
+  bundle: BundleDraft,
+  ports: ReadonlyMap<string, Port>,
+): EdgeBundleRoute {
+  const trunkPort = ports.get(`${bundle.id}|trunk`) ?? sideCenter(bundle.source, bundle.sourceSide);
+  const branchPorts = bundle.geometries.map((geometry) => (
+    ports.get(`${geometry.edge.id}|branch`) ?? sideCenter(geometry.source, geometry.sourceSide)
+  ));
+  const branchYs = branchPorts.map((port) => port.y);
+  const nearestBranchY = trunkPort.y >= 0
+    ? branchYs.reduce((best, y) => (Math.abs(y - trunkPort.y) < Math.abs(best - trunkPort.y) ? y : best), branchYs[0] ?? trunkPort.y)
+    : branchYs[0] ?? trunkPort.y;
+  const span = nearestBranchY - trunkPort.y;
+  // 总线落在父类端口与最近子类之间，留出 12px 净空；间距过窄时取中点
+  const busY = Math.abs(span) < 24
+    ? (trunkPort.y + nearestBranchY) / 2
+    : trunkPort.y + Math.sign(span) * (Math.abs(span) * 0.42);
+  const minimumX = Math.min(trunkPort.x, ...branchPorts.map((port) => port.x));
+  const maximumX = Math.max(trunkPort.x, ...branchPorts.map((port) => port.x));
+
+  return {
+    id: bundle.id,
+    kind: bundle.kind,
+    edgeIds: bundle.geometries.map((geometry) => geometry.edge.id),
+    // 两段子路径：横总线 + 竖直主干；箭头只落在最后一段（父类端口）
+    trunkD: [
+      `M ${minimumX} ${busY}`,
+      `L ${maximumX} ${busY}`,
+      `M ${trunkPort.x} ${busY}`,
+      `L ${trunkPort.x} ${trunkPort.y}`,
+    ].join(' '),
+    trunkSegments: [
+      { start: { x: minimumX, y: busY }, end: { x: maximumX, y: busY } },
+      { start: { x: trunkPort.x, y: busY }, end: trunkPort },
+    ],
+    labelX: (minimumX + maximumX) / 2,
+    labelY: busY - 6,
+    sourceSide: bundle.sourceSide,
+    arrowAtTrunk: true,
+    branches: bundle.geometries.map((geometry, index) => ({
+      edgeId: geometry.edge.id,
+      d: `M ${branchPorts[index].x} ${branchPorts[index].y} L ${branchPorts[index].x} ${busY}`,
+      segments: [{
+        start: branchPorts[index],
+        end: { x: branchPorts[index].x, y: busY },
+      }],
+      targetSide: geometry.sourceSide,
+    })),
+  };
+}
+
 function buildBundleRoute(bundle: BundleDraft, ports: ReadonlyMap<string, Port>): EdgeBundleRoute | null {
+  if (bundle.direction === 'in') {
+    return buildFanInBundleRoute(bundle, ports);
+  }
   const sourcePort = ports.get(`${bundle.id}|source`) ?? sideCenter(bundle.source, bundle.sourceSide);
   const targetPorts = bundle.geometries.map((geometry) => (
     ports.get(`${geometry.edge.id}|target`) ?? sideCenter(geometry.target, geometry.targetSide)
@@ -489,6 +619,7 @@ function buildBundleRoute(bundle: BundleDraft, ports: ReadonlyMap<string, Port>)
       labelX: (minimumX + maximumX) / 2,
       labelY: branch - 6,
       sourceSide: bundle.sourceSide,
+      arrowAtTrunk: false,
       branches: bundle.geometries.map((geometry, index) => ({
         edgeId: geometry.edge.id,
         d: `M ${targetPorts[index].x} ${branch} L ${targetPorts[index].x} ${targetPorts[index].y}`,
@@ -523,6 +654,7 @@ function buildBundleRoute(bundle: BundleDraft, ports: ReadonlyMap<string, Port>)
     labelX: branch,
     labelY: (minimumY + maximumY) / 2 - 6,
     sourceSide: bundle.sourceSide,
+    arrowAtTrunk: false,
     branches: bundle.geometries.map((geometry, index) => ({
       edgeId: geometry.edge.id,
       d: `M ${branch} ${targetPorts[index].y} L ${targetPorts[index].x} ${targetPorts[index].y}`,
@@ -747,7 +879,10 @@ export function computeEdgeRoutingPlan(
     geometries.push(geometryForEdge(edge, source, target));
   }
 
-  const bundles = collectBundleDrafts(geometries, nodes, mode);
+  const bundles = [
+    ...collectBundleDrafts(geometries, nodes, mode),
+    ...collectFanInBundleDrafts(geometries),
+  ];
   const { requests, bundledEdgeIds } = buildPortRequests(geometries, bundles);
   const ports = allocatePorts(requests);
   const standaloneGeometries = geometries.filter((geometry) => !bundledEdgeIds.has(geometry.edge.id));

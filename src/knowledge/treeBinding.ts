@@ -1,6 +1,6 @@
 import type {
+  NodeIndexEntry,
   KnowledgeEdge,
-  KnowledgeNode,
   KnowledgeRelationKind,
   TreeNode,
 } from '../types';
@@ -20,8 +20,8 @@ function findTreeNodeById(root: TreeNode, id: string): TreeNode | null {
 }
 
 function mergeDimensions(
-  source: KnowledgeNode | undefined,
-  target: KnowledgeNode | undefined,
+  source: NodeIndexEntry | undefined,
+  target: NodeIndexEntry | undefined,
 ): string[] | undefined {
   const dimensions = new Set([
     ...(source?.dimensions ?? []),
@@ -38,7 +38,7 @@ export function createTreeBindingEdge({
   childKnowledgeId,
 }: {
   tree: TreeNode;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   parentTreeId: string;
   childTreeId: string;
   childKnowledgeId: string;
@@ -68,7 +68,7 @@ export function createMovedTreeBindingEdges({
   nextParentTreeId,
 }: {
   tree: TreeNode;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   movedTreeId: string;
   nextParentTreeId: string;
 }): KnowledgeEdge[] {
@@ -104,7 +104,7 @@ export function createTreeBindingEdgesForSubtree({
   parentTreeId,
 }: {
   tree: TreeNode;
-  nodePool: Record<string, KnowledgeNode>;
+  nodePool: Record<string, NodeIndexEntry>;
   rootTreeId: string;
   parentTreeId: string;
 }): KnowledgeEdge[] {

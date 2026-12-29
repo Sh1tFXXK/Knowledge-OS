@@ -4,8 +4,8 @@ import {
   validateMechanismSpec,
 } from '../../mechanism';
 import type {
+  NodeIndexEntry,
   KnowledgeEdge,
-  KnowledgeNode,
   MechanismSpec,
   TreeNode,
 } from '../../types';
@@ -13,8 +13,8 @@ import { KnowledgeNodeKind, KnowledgeRelationKind } from '../../types';
 import { collectTreeNodes, collectTreeReferencesByNodeRef, findTreeNodeById } from '../../knowledge/treeUtils';
 
 interface MechanismSpecEditorProps {
-  node: KnowledgeNode;
-  nodePool: Readonly<Record<string, KnowledgeNode>>;
+  node: NodeIndexEntry;
+  nodePool: Readonly<Record<string, NodeIndexEntry>>;
   knowledgeEdges: readonly KnowledgeEdge[];
   treeData: TreeNode;
   onChange: (spec: MechanismSpec) => void;
@@ -52,7 +52,7 @@ export default function MechanismSpecEditor({
   const scopedNodeIds = useMemo(() => collectScopedNodeIds(node.id, treeData, nodePool), [node.id, nodePool, treeData]);
   const scopedNodes = scopedNodeIds
     .map((id: string) => nodePool[id])
-    .filter((candidate: KnowledgeNode | undefined): candidate is KnowledgeNode => !!candidate && candidate.id !== node.id);
+    .filter((candidate: NodeIndexEntry | undefined): candidate is NodeIndexEntry => !!candidate && candidate.id !== node.id);
   const scopedEdges = knowledgeEdges.filter(
     (edge) => scopedNodeIds.includes(edge.source)
       && scopedNodeIds.includes(edge.target)
@@ -143,7 +143,7 @@ function SpecNodeGroup({
 }: {
   label: string;
   values: readonly string[];
-  nodes: readonly KnowledgeNode[];
+  nodes: readonly NodeIndexEntry[];
   onToggle: (id: string) => void;
 }) {
   return (
@@ -163,7 +163,7 @@ function SpecNodeGroup({
 function collectScopedNodeIds(
   rootNodeId: string,
   treeData: TreeNode,
-  nodePool: Readonly<Record<string, KnowledgeNode>>,
+  nodePool: Readonly<Record<string, NodeIndexEntry>>,
 ): string[] {
   const ids = new Set<string>([rootNodeId]);
   for (const reference of collectTreeReferencesByNodeRef(treeData, rootNodeId)) {

@@ -1,29 +1,6 @@
 // Knowledge OS - Type Definitions
 
-export interface GraphNode {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  color: string;
-  size: number;
-  zone: 'axiom' | 'mechanism' | 'conclusion';
-  px?: number;
-  py?: number;
-  phase: number;
-  glow: boolean;
-  description?: string;
-}
-
-export interface GraphEdge {
-  id: string;
-  source: string;
-  target: string;
-  type: string;
-  label: string;
-}
-
-export type AppView = 'universe' | 'index' | 'mechanism' | 'database' | 'questions' | 'supertags';
+export type AppView = 'index' | 'mechanism' | 'database' | 'questions' | 'supertags' | 'blocks' | 'galaxy';
 
 /** 挂在目录引用上的路径特化补充（如 MySQL / PostgreSQL 方言差异） */
 export interface TreeRefSupplement {
@@ -41,11 +18,18 @@ export interface TreeNode {
   nodeRef?: string;
   /** 该导航路径下的补充解释卡（共性在节点池，差异在此） */
   supplement?: TreeRefSupplement;
+  /** 子节点的分组标签：同一父节点的子节点分属多条分类轴时标注
+      （如 std 包的「API 组成 / 子包」），树视图在组边界渲染非实体分组行；
+      未标注的节点不参与分组，行为与之前完全一致 */
+  group?: string;
+  /**
+   * 寄放，不是从属。`domain` 表示这一行是一个独立领域，只是摆在当前目录下
+   * 方便顺着这里看到它（如 java 下面的「面向对象」）。树视图用虚线轨和菱形
+   * 画它，不把它画成父节点的下级文件夹。
+   */
+  placement?: 'domain';
   children?: TreeNode[];
 }
-
-/** 推理漏斗中的层级角色（B 区局部镜头布局用） */
-export type KnowledgeRole = 'axiom' | 'mechanism' | 'conclusion' | 'subsystem' | 'plain';
 
 export enum KnowledgeNodeKind {
   Concept = 'concept',
@@ -57,7 +41,7 @@ export enum KnowledgeNodeKind {
   Evidence = 'evidence',
 }
 
-export type AtomAttrValue = string | number;
+type AtomAttrValue = string | number;
 
 /** A projection-space binding to a node-pool atom. */
 export interface AtomBinding {
@@ -81,7 +65,7 @@ export interface BPlusTreeNode {
 }
 
 /** 一棵 B+ 树实例。挂在 ViewSection.config.btree 上，由 BPlusTreeSection 渲染。 */
-export interface BPlusTreeData {
+interface BPlusTreeData {
   /** 分支因子（每个内部节点最多多少子指针） */
   fanout: number;
   nodes: BPlusTreeNode[];
@@ -109,14 +93,14 @@ export interface ViewSection {
 }
 
 /** Semantic group overlay across one or more rendered sections. */
-export interface SemanticGroup {
+interface SemanticGroup {
   id: string;
   label: string;
   nodeId?: string;
   members: string[];
 }
 
-export interface ClassificationScopeMeta {
+interface ClassificationScopeMeta {
   id: string;
   name: string;
   target: 'object' | 'parts' | 'children';
@@ -145,7 +129,6 @@ export interface KnowledgeNode {
   shared?: boolean;
   locked?: boolean;
   tags?: string[];
-  role?: KnowledgeRole;
   /** 多维视角标签（左侧切面过滤） */
   dimensions?: string[];
   /** Projection dimensions. Dimensions reference nodePool atoms; they do not own them. */
@@ -157,12 +140,45 @@ export interface KnowledgeNode {
   card: NodeExplanation;
 }
 
+/**
+ * 首屏索引条目：知识节点去掉正文（`card`）之后的样子。
+ *
+ * 为什么需要这个类型：node-pool.json 里 `card`（rootContent + tabs）占 8,777 KB，
+ * 是全池 94% 的体积，而首屏只需要 label/kind/tags 这类元数据。首屏改拉派生的
+ * `node-index.json` 后，store 里的 nodePool 大部分是「只有索引、没有正文」，
+ * 正文由 `ensureNodeContent(id)` 按需补齐。
+ *
+ * `card` 变可选带来两个性质，都是刻意的：
+ *  1. **消费侧被编译器点名**：所有直接读 `.card` 的地方（src 内 46 处 / 10 个文件）
+ *     会变成编译错误，由 tsc 给出「哪里需要先 ensureNodeContent」的清单，
+ *     而不是运行时炸成空白卡。
+ *  2. **生产侧完全兼容**：完整 `KnowledgeNode` 天然可赋给 `NodeIndexEntry`
+ *     （可选字段），所以既有单测 fixture、治理脚本构造的对象一个都不用改。
+ *
+ * 落盘是另一条纪律：写盘前必须用 `assertFullPool`（src/knowledge/poolIntegrity.ts）
+ * 把池收窄回 `Record<string, KnowledgeNode>` —— 否则「只加载了索引 + 少数正文」
+ * 的池会被整池 PUT 回去，抹掉其余节点。
+ */
+export type NodeIndexEntry = Omit<KnowledgeNode, 'card'> & {
+  /** 正文（rootContent / tabs / viewDimensions 引用等）；未按需加载时为 undefined。 */
+  card?: KnowledgeNode['card'];
+  /**
+   * 索引里冗余的正文规模判据：tab 数。UI 用它决定要不要触发 ensureNodeContent。
+   * **刻意是可选的**：完整 KnowledgeNode（治理脚本构造、单测 fixture、旧数据）没有这两个字段，
+   * 若设为必填，KnowledgeNode 就不能赋给 NodeIndexEntry，生产侧（脚本 / 单测 / 落盘）
+   * 会被迫改一遍 —— 那正是这个类型要避免的连带伤害。读取处一律 `?? 0` / `?? false`。
+   */
+  tabCount?: number;
+  /** 索引里冗余的正文存在性判据：是否有非空 rootContent。 */
+  hasRoot?: boolean;
+};
+
 export enum TypeRelationKind {
   Implements = 'implements',
   Extends = 'extends',
 }
 
-/** 边表：关系数据，供关系网 / 漏斗 / 子系统消费；解释卡不读 */
+/** 边表：节点之间的语义关系，供关系网 / 解释索引 / 系统连接消费；解释卡不读 */
 export interface KnowledgeEdge {
   id: string;
   source: string;
@@ -193,62 +209,6 @@ export enum KnowledgeRelationKind {
   Constraint = 'constraint',
   Evidence = 'evidence',
   Reference = 'reference',
-}
-
-export type ViewScope = 'local' | 'neighbor' | 'global';
-
-export type LayoutHint = 'funnel' | 'neighbor' | 'force';
-
-export interface ViewNode {
-  id: string;
-  label: string;
-  role: KnowledgeRole;
-  isFocus: boolean;
-  dimmed: boolean;
-  zone?: 'axiom' | 'mechanism' | 'conclusion';
-  layoutHint?: {
-    x?: number;
-    y?: number;
-    color?: string;
-    size?: number;
-  };
-}
-
-export interface ViewEdge {
-  id: string;
-  source: string;
-  target: string;
-  type: string;
-  label: string;
-  dimmed: boolean;
-}
-
-export interface ViewDataPack {
-  nodes: ViewNode[];
-  edges: ViewEdge[];
-  layoutHint: LayoutHint;
-  meta: {
-    focus: string | null;
-    scope: ViewScope;
-    dimension: string;
-    nodeCount: number;
-    edgeCount: number;
-    activeNodeCount: number;
-    activeEdgeCount: number;
-  };
-}
-
-export interface Perspective {
-  id: string;
-  name: string;
-  nameEn: string;
-  color: string;
-  description?: string;
-}
-
-export interface Rule {
-  premise: string[];
-  result: string;
 }
 
 export interface ExplanationTableColumn {

@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import type {
-  GraphNode,
-  GraphEdge,
   NotificationItem,
   ThemeType,
-  Perspective,
   TreeNode,
   NodeExplanation,
   Question,
@@ -15,12 +12,10 @@ import type {
   ExplanationTab,
   ExplanationTable,
   TreeRefSupplement,
-  Rule,
-  ViewScope,
-  ViewDataPack,
   AppView,
   ExplanationIndexSelection,
   ExplanationSelection,
+  NodeIndexEntry,
 } from '../types';
 import { ExplanationSelectionKind, KnowledgeRelationKind, TypeRelationKind } from '../types';
 import {
@@ -29,7 +24,11 @@ import {
   createTreeEntry,
   genId,
 } from '../knowledge/defaults';
-import { extractSubgraph } from '../knowledge/extractSubgraph';
+import { assertFullPool, cardOrEmpty, nodesMissingCard } from '../knowledge/poolIntegrity';
+import {
+  planIncompletePoolPersist,
+  type IncompletePoolWrite,
+} from '../knowledge/poolPersistPlan';
 import {
   clearPersistedAppState,
   exportAppStateJson,
@@ -47,6 +46,7 @@ import {
   cloneTree,
   cloneTreeWithNewIds,
   collectTreeNodes,
+  collectTreeReferencesByNodeRef,
   detachKnowledgeBinding,
   findTreeParent,
   findTreeNodeById,
@@ -54,7 +54,7 @@ import {
   removeTreeChild,
   updateTreeNode,
 } from '../knowledge/treeUtils';
-import { resolvePoolIdFromTree, resolvePoolIdFromTreeNode } from '../knowledge/treeSelection';
+import { resolvePoolIdFromTree } from '../knowledge/treeSelection';
 import {
   createTreeBindingEdge,
   createTreeBindingEdgesForSubtree,
@@ -86,6 +86,11 @@ import {
 } from '../knowledge/dataFileSync';
 import { removeNodeRefsFromViewDimensions } from '../knowledge/projection';
 import {
+  planGalaxyTreeImport,
+  type GalaxyTreeImportItem,
+} from '../knowledge/galaxyTreeImport';
+import type { LinkImportJob } from '../knowledge/linkImport';
+import {
   hasDirectTypeRelation,
   typeRelationLabel,
   wouldIntroduceTypeRelationCycle,
@@ -111,9 +116,20 @@ import {
 } from '../knowledge/supertags';
 
 const initialApp = createEmptyAppState();
-const DEFINITION_TAB_ID = 'def';
 
-function pagesForTab(card: NodeExplanation, tab: NodeExplanation['tabs'][number]): ExplanationPage[] {
+/** 索引优先首屏的「其余切片」底稿：全空状态，缺什么后面 idle 预取补什么 */
+function emptyStateForIndexFirst(): PersistedAppState {
+  return {
+    version: APP_STATE_VERSION,
+    treeData: initialApp.treeData,
+    nodePool: {},
+    knowledgeEdges: [],
+    questions: [],
+    evolutionEvents: [],
+    versionChains: [],
+  } as unknown as PersistedAppState;
+}
+function pagesForTab(tab: NodeExplanation['tabs'][number]): ExplanationPage[] {
   if (tab.pages?.length) return tab.pages;
   return [];
 }
@@ -145,21 +161,7 @@ function findTabRecursive(tabs: ExplanationTab[], tabId: string): ExplanationTab
     }
   }
   return null;
-}
-
-/** 在 Tab 树中按 ID 查找路径（从根到目标，包含目标本身）。找不到返回 null。 */
-function findTabPath(tabs: ExplanationTab[], tabId: string): ExplanationTab[] | null {
-  for (const tab of tabs) {
-    if (tab.id === tabId) return [tab];
-    if (tab.tabs) {
-      const subPath = findTabPath(tab.tabs, tabId);
-      if (subPath) return [tab, ...subPath];
-    }
-  }
-  return null;
-}
-
-/** 在 Tab 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
+}/** 在 Tab 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
 function mapTabRecursive(
   tabs: ExplanationTab[],
   tabId: string,
@@ -170,40 +172,7 @@ function mapTabRecursive(
     if (tab.tabs) return { ...tab, tabs: mapTabRecursive(tab.tabs, tabId, fn) };
     return tab;
   });
-}
-
-/** 在 Tab 树中删除匹配 ID 的节点（返回新树）。 */
-function removeTabRecursive(tabs: ExplanationTab[], tabId: string): ExplanationTab[] {
-  return tabs
-    .filter((tab) => tab.id !== tabId)
-    .map((tab) => (tab.tabs ? { ...tab, tabs: removeTabRecursive(tab.tabs, tabId) } : tab));
-}
-
-/** 在 Page 树中按 ID 查找 Page 节点。 */
-function findPageRecursive(pages: ExplanationPage[], pageId: string): ExplanationPage | null {
-  for (const page of pages) {
-    if (page.id === pageId) return page;
-    if (page.pages) {
-      const found = findPageRecursive(page.pages, pageId);
-      if (found) return found;
-    }
-  }
-  return null;
-}
-
-/** 在 Page 树中按 ID 查找路径（从根到目标，包含目标本身）。 */
-function findPagePath(pages: ExplanationPage[], pageId: string): ExplanationPage[] | null {
-  for (const page of pages) {
-    if (page.id === pageId) return [page];
-    if (page.pages) {
-      const subPath = findPagePath(page.pages, pageId);
-      if (subPath) return [page, ...subPath];
-    }
-  }
-  return null;
-}
-
-/** 在 Page 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
+}/** 在 Page 树中变换匹配 ID 的节点（返回新树，不修改原树）。 */
 function mapPageRecursive(
   pages: ExplanationPage[],
   pageId: string,
@@ -214,41 +183,8 @@ function mapPageRecursive(
     if (page.pages) return { ...page, pages: mapPageRecursive(page.pages, pageId, fn) };
     return page;
   });
-}
-
-/** 在 Page 树中删除匹配 ID 的节点（返回新树）。 */
-function removePageRecursive(pages: ExplanationPage[], pageId: string): ExplanationPage[] {
-  return pages
-    .filter((page) => page.id !== pageId)
-    .map((page) => (page.pages ? { ...page, pages: removePageRecursive(page.pages, pageId) } : page));
-}
-
-/** 给 Page 树的某个节点追加一个子页面（返回新树）。 */
-function appendChildPage(
-  pages: ExplanationPage[],
-  parentPageId: string,
-  child: ExplanationPage,
-): ExplanationPage[] {
-  return mapPageRecursive(pages, parentPageId, (page) => ({
-    ...page,
-    pages: [...(page.pages ?? []), child],
-  }));
-}
-
-/** 给 Tab 树的某个节点追加一个子 Tab（返回新树）。 */
-function appendChildTab(
-  tabs: ExplanationTab[],
-  parentTabId: string,
-  child: ExplanationTab,
-): ExplanationTab[] {
-  return mapTabRecursive(tabs, parentTabId, (tab) => ({
-    ...tab,
-    tabs: [...(tab.tabs ?? []), child],
-  }));
-}
-
-/** 数据文件加载诊断。 */
-export interface DataLoadReport {
+}/** 数据文件加载诊断。 */
+interface DataLoadReport {
   loadedAt: number;
   /** 加载失败、已禁止回写的切片 */
   failures: SliceFailure[];
@@ -259,7 +195,7 @@ export interface DataLoadReport {
 }
 
 /** 外部修改与本地未保存编辑冲突的切片条目 */
-export interface ExternalConflictItem {
+interface ExternalConflictItem {
   key: PersistedSliceKey;
   file: string;
   label: string;
@@ -267,10 +203,6 @@ export interface ExternalConflictItem {
 }
 
 interface GraphState {
-  axioms: GraphNode[];
-  mechanisms: GraphNode[];
-  conclusions: GraphNode[];
-  edges: GraphEdge[];
   selectedNodeId: string | null;
   selectedTreeNodeId: string | null;
   focusNodeId: string | null;
@@ -280,23 +212,30 @@ interface GraphState {
   hoveredNodeId: string | null;
 
   treeData: TreeNode;
-  nodePool: Record<string, KnowledgeNode>;
+  /**
+   * 节点池。**类型上正文（card）是可选的**：首屏只加载派生索引，正文按需补齐。
+   * 直接读 `.card` 会被 tsc 点名，统一走 `cardOf` / `cardOrEmpty`（src/knowledge/poolIntegrity.ts）。
+   * 落盘前必须先 `assertFullPool` —— 见 snapshotState。
+   */
+  nodePool: Record<string, NodeIndexEntry>;
   knowledgeEdges: KnowledgeEdge[];
 
   questions: Question[];
-  rules: Rule[];
-  perspectives: Perspective[];
   evolutionEvents: KnowledgeEvolutionEvent[];
   versionChains: VersionChain[];
 
   notifications: NotificationItem[];
+  /**
+   * 后台链接导入任务（含已完成的最近若干条）。
+   * 由 `useLinkImportJobs` 轮询 `/api/import-link` 维护 —— 放进 store 是为了让
+   * 弹窗与全局进度条读同一份状态：关掉弹窗导入继续，弹窗重开也能看到同一个任务。
+   */
+  linkImportJobs: LinkImportJob[];
   theme: ThemeType;
-  currentPerspective: Perspective | null;
   activeView: AppView;
   selectedSupertag: string | null;
   activeEventId: string | null;
   followSelection: boolean;
-  history: Array<{ action: string; data: unknown }>;
 
   /**
    * 最近一次数据文件加载的诊断结果。`failures` 里的切片处于"禁止回写"状态：
@@ -307,7 +246,19 @@ interface GraphState {
   /** 外部修改与本地未保存编辑冲突、等待用户裁决的切片 */
   externalConflicts: ExternalConflictItem[];
 
+  // ── 首屏索引化（正文按需）运行时状态 ──
+  /** 正文的按需加载状态：loading / error。已就绪的节点不进表，用 card 是否存在判断。 */
+  nodeContentStatus: Record<string, 'loading' | 'error'>;
+  /** 正文缓存版本号：每次合并正文后自增，强制消费方（memo 选择器）重算。 */
+  nodeContentVersion: number;
+  /** 整池是否已补齐：落盘前必须为 true（snapshotState 里的 assertFullPool 会拦住）。 */
+  nodePoolFullyLoaded: boolean;
+
   initialize: () => Promise<void>;
+  /** 按需取单节点正文（GET /api/node?id=）；已就绪则直接返回，并发请求自动去重。 */
+  ensureNodeContent: (nodeId: string) => Promise<void>;
+  /** 把整池正文补齐（落盘前的硬前置）：少量走并发单节点请求，多了直接拉全量池补缺。 */
+  ensureFullPool: () => Promise<void>;
   /** 重新从正式文件装载（加载失败后使用）；成功后解除禁止回写 */
   reloadFromFiles: () => Promise<void>;
   /** 冲突裁决：保留本地未保存编辑并立即落盘（有意覆盖外部改动） */
@@ -319,6 +270,13 @@ interface GraphState {
   setSelectedNodeOnly: (id: string | null) => void;
   /** @alias setSelectedNodeOnly */
   openCard: (id: string | null) => void;
+  /**
+   * 选中知识节点并同步目录树定位，不切换当前视图。
+   * 星系点击、后续的关系网络等入口共用这一条写入路径。
+   */
+  focusKnowledgeNode: (nodeId: string, source?: 'tree' | 'galaxy' | 'other') => void;
+  /** 将星系知识点按所属领域挂到目录树；共享概念会在多个领域各留一条引用。返回新挂载数量。 */
+  importGalaxyTreeNodes: (items: readonly GalaxyTreeImportItem[]) => number;
   setSelectedQuestion: (id: string | null) => void;
   setActiveExplanationSelection: (selection: ExplanationSelection | null) => void;
   applyExplanationIndexOperation: (
@@ -350,7 +308,7 @@ interface GraphState {
   removeContainmentRelation: (id: string) => boolean;
   updateKnowledgeNodeMeta: (
     id: string,
-    patch: Partial<Pick<KnowledgeNode, 'role' | 'dimensions' | 'tags' | 'kind' | 'mechanismSpec'>>,
+    patch: Partial<Pick<KnowledgeNode, 'dimensions' | 'tags' | 'kind' | 'mechanismSpec'>>,
   ) => void;
   updateKnowledgeEdgeRelationKind: (
     id: string,
@@ -361,18 +319,14 @@ interface GraphState {
     viewDimensions: NonNullable<KnowledgeNode['viewDimensions']>,
   ) => void;
 
-  addNode: (node: GraphNode, zone: 'axiom' | 'mechanism' | 'conclusion') => void;
-  removeNode: (id: string) => void;
-  addEdge: (edge: GraphEdge) => void;
-  removeEdge: (id: string) => void;
 
   addNotification: (message: string, type: NotificationItem['type']) => void;
   removeNotification: (id: string) => void;
+  setLinkImportJobs: (jobs: LinkImportJob[]) => void;
   setActiveView: (view: AppView) => void;
   setActiveEvent: (id: string | null) => void;
   setFollowSelection: (follow: boolean) => void;
   openSupertag: (tag: string) => void;
-  undo: () => void;
 
   toggleQuestion: (id: string) => void;
   addQuestion: (text: string, relatedNodeId?: string) => void;
@@ -382,7 +336,8 @@ interface GraphState {
   /** 把问题移动到指定目录项/知识点下（targetId 可为目录项 ID 或节点池 ID），返回目标名称 */
   moveQuestionToNode: (questionId: string, targetId: string) => string | null;
 
-  exportKnowledgeJson: () => string;
+  /** 导出全量知识 JSON；正文尚未补齐时返回 null（内部会自行补齐并提示）。 */
+  exportKnowledgeJson: () => string | null;
   importKnowledgeJson: (json: string) => boolean;
   resetAllKnowledge: () => void;
   loadDemoData: () => Promise<void>;
@@ -411,7 +366,7 @@ interface GraphState {
   removeKnowledgeNode: (knowledgeId: string) => void;
   /** 删除知识节点并同步移除对应目录项（子目录上移保留） */
   removeKnowledgeNodeKeepTree: (knowledgeId: string) => void;
-  listKnowledgeNodes: () => KnowledgeNode[];
+  listKnowledgeNodes: () => NodeIndexEntry[];
 
   /** 鐩綍锛氫粎瀵艰埅缁撴瀯 */
   addTreeEntry: (
@@ -439,21 +394,170 @@ interface GraphState {
   renameTreeNode: (nodeId: string, newLabel: string) => void;
 }
 
-function snapshotState(state: GraphState): PersistedAppState {
+/** 正在进行的单节点正文请求：同 id 去重，避免一张卡被并发拉多次 */
+const pendingContent = new Map<string, Promise<void>>();
+/**
+ * 从服务端填进内存的正文对象。
+ * 引用还是这一张时，落盘计划把它当成「加载」而不是「用户改了卡」。
+ */
+const hydratedCards = new Map<string, NodeExplanation>();
+
+/**
+ * 首屏：node-index.json + tree-data.json（不拉 node-pool.json）。
+ *
+ * 索引是派生文件（scripts/rebuild-node-index.mjs 生成，1,262 KB vs 真源 11.2 MB），
+ * 里面是每个节点的元数据 + tabCount/hasRoot，没有 card。切不到索引时返回 null，
+ * 由 initialize() 退回全量加载 —— 首屏「一定有内容」优先于「首屏一定轻」。
+ */
+async function loadIndexFirstState(): Promise<LoadedAppState | null> {
+  const [indexResult, treeResult] = await Promise.all([
+    reloadSlicesFromFiles(['nodeIndex']),
+    reloadSlicesFromFiles(['treeData']),
+  ]);
+  const failures = [...indexResult.failures, ...treeResult.failures];
+  if (!indexResult.patches.nodePool || !treeResult.patches.treeData) return null;
+
+  // 索引条目本身带 tabCount/hasRoot（结构元数据，不需要正文就能用），只清掉 card：
+  // 避免索引里万一混进正文时被当成"已加载"，也保证 ensureNodeContent 一定会去取真源。
+  const index: Record<string, NodeIndexEntry> = {};
+  for (const [id, entry] of Object.entries(indexResult.patches.nodePool)) {
+    index[id] = { ...(entry as NodeIndexEntry), card: undefined };
+  }
+
   return {
-    version: APP_STATE_VERSION,
+    state: {
+      ...(emptyStateForIndexFirst() as PersistedAppState),
+      ...indexResult.patches,
+      ...treeResult.patches,
+      nodePool: index,
+    } as PersistedAppState,
+    failures: toSliceFailures(failures),
+    warnings: [...indexResult.warnings, ...treeResult.warnings],
+    missing: [],
+  };
+}
+
+function toSliceFailures(
+  failures: ReadonlyArray<{ key: PersistedSliceKey; reason: string }>,
+): SliceFailure[] {
+  return failures.map((failure) => ({
+    key: failure.key,
+    file: sliceFile(failure.key),
+    label: sliceLabel(failure.key),
+    reason: failure.reason,
+  }));
+}
+
+/** 首屏之后 idle 预取剩余切片（边 / 问题 / 事件 / 版本链），失败不阻塞首屏 */
+async function loadDeferredSlices(
+  set: SetGraphState,
+  get: () => GraphState,
+  lastSaved: Record<string, unknown> | null,
+  applyLoaded: (loaded: LoadedAppState) => void,
+): Promise<void> {
+  const loaded = await reloadSlicesFromFiles(['knowledgeEdges', 'questions', 'evolutionEvents', 'versionChains']);
+  if (lastSaved) {
+    for (const key of loaded.loadedKeys) lastSaved[key] = true;
+  }
+  set(loaded.patches as Partial<GraphState>);
+  // 与首屏的报告合并：延迟切片失败也要进「禁止回写」表，不能只弹个提示
+  const state = get();
+  if (state.dataLoadReport) {
+    applyLoaded({
+      state: emptyStateForIndexFirst(),
+      failures: [...state.dataLoadReport.failures, ...toSliceFailures(loaded.failures)],
+      warnings: [...state.dataLoadReport.warnings, ...loaded.warnings],
+      missing: [],
+    });
+  }
+}
+
+/**
+ * 从服务端拉一次全量池，**只把内存里缺的 card 补进去**。
+ * 已存在的条目（可能已被用户改脏）一个字节都不覆盖 —— 这是"绝不开卡"的关键。
+ */
+async function hydrateFullPoolFromServer(set: SetGraphState, get: () => GraphState): Promise<void> {
+  const res = await fetch('/api/data?file=node-pool.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const full = (await res.json()) as Record<string, KnowledgeNode>;
+  set((state) => {
+    const next = { ...state.nodePool };
+    let filled = 0;
+    for (const [id, node] of Object.entries(full)) {
+      const current = next[id];
+      if (current?.card) continue; // 已有正文（可能已改）→ 绝不覆盖
+      hydratedCards.set(id, node.card);
+      if (!current) {
+        next[id] = { ...node, card: node.card } as NodeIndexEntry;
+        filled += 1;
+        continue;
+      }
+      next[id] = { ...current, card: node.card };
+      filled += 1;
+    }
+    return { nodePool: next, nodeContentVersion: state.nodeContentVersion + 1 };
+  });
+  const stillMissing = nodesMissingCard(get().nodePool);
+  set({ nodePoolFullyLoaded: stillMissing.length === 0 });
+}
+
+/**
+ * 不完整池的写路径：POST /api/pool-batch。
+ *
+ * 服务端用已经预热的节点池做字段合并，一次写盘。浏览器只上传变动的节点，
+ * 不把其余约两万张卡拉进页面。整池 PUT 仍只留给「池已经完整」的导出快照。
+ */
+async function saveNodeBatch(batch: IncompletePoolWrite): Promise<void> {
+  const res = await fetch('/api/pool-batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      creates: batch.creates,
+      deletes: batch.deletes,
+      patches: batch.patches,
+    }),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `HTTP ${res.status}`);
+  }
+}
+
+function persistedView(state: PersistedSlices): PersistedSlices {
+  return {
     treeData: state.treeData,
     nodePool: state.nodePool,
     knowledgeEdges: state.knowledgeEdges,
-    graph: {
-      axioms: state.axioms,
-      mechanisms: state.mechanisms,
-      conclusions: state.conclusions,
-      edges: state.edges,
-    },
     questions: state.questions,
-    rules: state.rules,
-    perspectives: state.perspectives,
+    evolutionEvents: state.evolutionEvents,
+    versionChains: state.versionChains,
+  };
+}
+/**
+ * 落盘用的节点：剥掉索引专属的派生字段（tabCount / hasRoot）。
+ *
+ * 首屏索引化之后，内存里的池条目是从 node-index.json 来的，带着这两个冗余字段。
+ * 整池回写若原样序列化，它们就会被灌进真源 node-pool.json —— 卡没丢，但文件多出
+ * 两个本不属于它的派生字段，此后每次真源比对都会"看起来全都不一样"。写回真源要还原
+ * 成它自己的形状，只有 card 是真源自己的字段。
+ */
+function toPersistedPoolNode(node: NodeIndexEntry): KnowledgeNode {
+  const { tabCount: _tabCount, hasRoot: _hasRoot, ...rest } = node;
+  return rest as KnowledgeNode;
+}
+
+function snapshotState(state: GraphState): PersistedAppState {
+  // 红线：整池 PUT 之前必须证明每个节点都带正文，否则会把「只有索引」的池写回、抹掉其余节点。
+  // 首屏索引化之后这道门禁才真正开始咬人（此前池总是完整的）。
+  assertFullPool(state.nodePool);
+  const persistedPool: Record<string, KnowledgeNode> = {};
+  for (const [id, node] of Object.entries(state.nodePool)) persistedPool[id] = toPersistedPoolNode(node);
+  return {
+    version: APP_STATE_VERSION,
+    treeData: state.treeData,
+    nodePool: persistedPool,
+    knowledgeEdges: state.knowledgeEdges,
+    questions: state.questions,
     evolutionEvents: state.evolutionEvents,
     versionChains: state.versionChains,
   };
@@ -466,17 +570,16 @@ type SetGraphState = (
 ) => void;
 
 function applyPersisted(set: SetGraphState, data: PersistedAppState) {
+  hydratedCards.clear();
   set({
+    // 整池是否"每张卡都在"由数据本身推导，不靠外部标志：
+    // 索引优先装载进来的是无 card 的索引条目，这里必须落到 false，
+    // 否则 flushPersist / snapshotState 会以为池是完整的，按整池回写把其余几千张卡抹掉。
+    nodePoolFullyLoaded: nodesMissingCard(data.nodePool).length === 0,
     treeData: data.treeData,
     nodePool: data.nodePool,
     knowledgeEdges: data.knowledgeEdges,
-    axioms: data.graph.axioms,
-    mechanisms: data.graph.mechanisms,
-    conclusions: data.graph.conclusions,
-    edges: data.graph.edges,
     questions: data.questions,
-    rules: data.rules,
-    perspectives: data.perspectives,
     evolutionEvents: data.evolutionEvents,
     versionChains: data.versionChains,
     selectedNodeId: null,
@@ -497,7 +600,7 @@ function appendUniqueKnowledgeEdge(
 }
 
 function tagsForRenamedKnowledgeNode(
-  node: KnowledgeNode,
+  node: NodeIndexEntry,
   nextLabel: string,
 ): string[] | undefined {
   if (nextLabel === node.label) return node.tags;
@@ -541,6 +644,67 @@ export const useGraphStore = create<GraphState>((set, get) => {
     saveRetryTimer = setTimeout(flushPersist, PERSIST_RETRY_DELAY_MS);
   };
 
+  const adoptNodePoolBaselineIfIdle = () => {
+    if (saveTimer !== null || saveRetryTimer !== null || inflightWrites > 0) return;
+    if (!lastSavedSlices) return;
+    lastSavedSlices.nodePool = get().nodePool;
+  };
+
+  const enqueuePersist = (
+    slices: PersistedSlices,
+    fileKeys: readonly PersistedSliceKey[],
+    nodeBatch: IncompletePoolWrite | null,
+    nodePoolSnapshot: PersistedSlices['nodePool'] | null,
+  ) => {
+    const batch = nodeBatch
+      && (nodeBatch.creates.length > 0 || nodeBatch.deletes.length > 0 || nodeBatch.patches.length > 0)
+      ? nodeBatch
+      : null;
+    if (fileKeys.length === 0 && !batch) {
+      if (nodePoolSnapshot && lastSavedSlices) lastSavedSlices.nodePool = nodePoolSnapshot;
+      return;
+    }
+    if (!lastSavedSlices) lastSavedSlices = {};
+    const baseline = lastSavedSlices as Record<PersistedSliceKey, unknown>;
+    for (const key of fileKeys) baseline[key] = slices[key];
+    const fileCount = fileKeys.length;
+    const batchWeight = batch ? 1 : 0;
+    inflightWrites += fileCount + batchWeight;
+    writeChain = writeChain
+      .then(async () => {
+        const failedKeys = fileCount > 0 ? await savePersistedSlices(slices, fileKeys) : [];
+        let batchFailed = false;
+        if (batch) {
+          try {
+            await saveNodeBatch(batch);
+          } catch (error) {
+            batchFailed = true;
+            console.error('Failed to persist node batch', error);
+          }
+        }
+        return { failedKeys, batchFailed };
+      })
+      .then(({ failedKeys, batchFailed }) => {
+        inflightWrites = Math.max(0, inflightWrites - fileCount - batchWeight);
+        if (!batchFailed && nodePoolSnapshot && lastSavedSlices) {
+          lastSavedSlices.nodePool = nodePoolSnapshot;
+        }
+        if (failedKeys.length === 0 && !batchFailed) {
+          saveRetryCount = 0;
+          return;
+        }
+        for (const key of failedKeys) delete lastSavedSlices![key];
+        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
+        schedulePersistRetry();
+      })
+      .catch((error) => {
+        inflightWrites = Math.max(0, inflightWrites - fileCount - batchWeight);
+        console.error('Failed to persist application data files', error);
+        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
+        schedulePersistRetry();
+      });
+  };
+
   const flushPersist = () => {
     if (saveTimer !== null) {
       clearTimeout(saveTimer);
@@ -553,34 +717,35 @@ export const useGraphStore = create<GraphState>((set, get) => {
     // 只读部署（静态托管）：没有 PUT 处理器，排 PUT 只会拿到 404/405 并弹
     // 「保存失败，请检查磁盘」。这里直接不排写——内存编辑照常，落盘一律不试。
     if (READ_ONLY_DEPLOYMENT) return;
-    const slices = pickPersistedSlices(snapshotState(get()));
+    // 不在这里补齐整池。首屏是「索引 + 少数按需正文」，为了保存去拉 node-pool.json
+    // 会把约两万张卡常驻在浏览器里。节点变动走 /api/pool-batch；其余切片按引用对比写自己的文件。
+    const state = get();
+    const slices = persistedView(state);
     const dirty = dirtyPersistedSlices(slices, lastSavedSlices)
       .filter((key) => !blockedSlices.has(key));
     if (dirty.length === 0) return;
-    if (!lastSavedSlices) lastSavedSlices = {};
-    const baseline = lastSavedSlices as Record<PersistedSliceKey, unknown>;
-    for (const key of dirty) baseline[key] = slices[key];
-    const scheduled = dirty;
-    inflightWrites += scheduled.length;
-    writeChain = writeChain
-      .then(() => savePersistedSlices(slices, scheduled))
-      .then((failedKeys) => {
-        inflightWrites = Math.max(0, inflightWrites - scheduled.length);
-        if (failedKeys.length === 0) {
-          saveRetryCount = 0;
-          return;
-        }
-        // 失败的切片回滚基线，下一次 persist 会自动重试
-        for (const key of failedKeys) delete lastSavedSlices![key];
-        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
-        schedulePersistRetry();
-      })
-      .catch((error) => {
-        inflightWrites = Math.max(0, inflightWrites - scheduled.length);
-        console.error('Failed to persist application data files', error);
-        get().addNotification('数据文件保存失败，请检查磁盘或文件占用状态', 'error');
-        schedulePersistRetry();
-      });
+
+    const fileKeys = dirty.filter((key) => key !== 'nodePool');
+    if (!dirty.includes('nodePool')) {
+      enqueuePersist(slices, fileKeys, null, null);
+      return;
+    }
+
+    const plan = planIncompletePoolPersist(
+      state.nodePool,
+      lastSavedSlices?.nodePool,
+      hydratedCards,
+    );
+    if (plan.blockedIds.length > 0) {
+      get().addNotification('有节点没有正文，未写入节点池，以避免用空卡覆盖正式内容', 'warning');
+    }
+    if (plan.kind === 'clean') {
+      if (!lastSavedSlices) lastSavedSlices = {};
+      lastSavedSlices.nodePool = state.nodePool;
+      enqueuePersist(slices, fileKeys, null, null);
+      return;
+    }
+    enqueuePersist(slices, fileKeys, plan, state.nodePool);
   };
 
   const persist = () => {
@@ -627,7 +792,14 @@ export const useGraphStore = create<GraphState>((set, get) => {
   const hasPendingLocalEdit = (): boolean => {
     if (saveTimer !== null || inflightWrites > 0) return true;
     if (!lastSavedSlices) return false;
-    return dirtyPersistedSlices(pickPersistedSlices(snapshotState(get())), lastSavedSlices).length > 0;
+    // 不调用 snapshotState：池不完整时 assertFullPool 会同步抛错。
+    // 缺正文本身也不是未落盘编辑，否则首屏之后每一次外部文件变化都会被当成冲突。
+    const state = get();
+    const dirty = dirtyPersistedSlices(persistedView(state), lastSavedSlices);
+    if (dirty.length === 0) return false;
+    if (dirty.some((key) => key !== 'nodePool')) return true;
+    const plan = planIncompletePoolPersist(state.nodePool, lastSavedSlices.nodePool, hydratedCards);
+    return plan.kind === 'write' || plan.blockedIds.length > 0;
   };
 
   /** 把外部修改的切片并入 store：只替换目标切片，不重置用户当前选中状态。 */
@@ -656,6 +828,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
   const handleExternalFileChange = (filename: string) => {
     const key = sliceKeyOfFile(filename);
     if (!key) return; // 未登记的文件不参与（versions-v1.2 起 version-chains.json 已入切片）
+    if (key === 'nodeIndex') return; // 派生索引：外部重建后由 ensureNodeContent 按需取，无需冲突裁决
     if (blockedSlices.has(key)) return; // 已禁写切片维持现状，避免来回横跳
     if (get().externalConflicts.some((item) => item.key === key)) return; // 冲突待裁决，等用户
 
@@ -689,7 +862,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           );
         }
         if (reloaded.loadedKeys.length > 0) {
-          applyExternalPatches(reloaded.patches, reloaded.loadedKeys);
+          applyExternalPatches(reloaded.patches, reloaded.loadedKeys as PersistedSliceKey[]);
           get().addNotification(`${sliceLabel(key)} 已从磁盘重新装载（外部修改）`, 'info');
         }
         for (const warning of reloaded.warnings) get().addNotification(warning, 'warning');
@@ -709,10 +882,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
   let initializePromise: Promise<void> | null = null;
 
   return {
-    axioms: initialApp.graph.axioms,
-    mechanisms: initialApp.graph.mechanisms,
-    conclusions: initialApp.graph.conclusions,
-    edges: initialApp.graph.edges,
     selectedNodeId: null,
     selectedTreeNodeId: null,
     focusNodeId: null,
@@ -723,24 +892,42 @@ export const useGraphStore = create<GraphState>((set, get) => {
     nodePool: initialApp.nodePool,
     knowledgeEdges: initialApp.knowledgeEdges,
     questions: initialApp.questions,
-    rules: initialApp.rules,
-    perspectives: initialApp.perspectives,
     evolutionEvents: initialApp.evolutionEvents,
     versionChains: initialApp.versionChains,
     notifications: [],
+    linkImportJobs: [],
     theme: 'dark',
-    currentPerspective: null,
-    activeView: 'universe',
+    activeView: 'galaxy',
     selectedSupertag: null,
     activeEventId: null,
     followSelection: true,
-    history: [],
     dataLoadReport: null,
     externalConflicts: [],
+    nodeContentStatus: {},
+    nodeContentVersion: 0,
+    nodePoolFullyLoaded: true,
 
+    /**
+     * 首屏索引优先：`initialize()` 不再拉 11.2 MB 的 node-pool.json，只拉派生的
+     * node-index.json（约 1.2 MB）+ 目录树；正文（card）由 ensureNodeContent 按需取。
+     * 切不到索引时（文件缺失 / 旧数据）自动退回全量池，保证首屏一定有内容。
+     */
     initialize: async () => {
       if (initializePromise) return initializePromise;
       initializePromise = (async () => {
+        const indexFirst = await loadIndexFirstState();
+        if (indexFirst) {
+          applyPersisted(set, indexFirst.state);
+          const baseline = pickPersistedSlices(indexFirst.state);
+          for (const failure of indexFirst.failures) delete baseline[failure.key];
+          lastSavedSlices = baseline;
+          applyLoadReport(indexFirst);
+          // 其余切片（边 / 问题 / 事件 / 版本链）idle 预取，不阻塞首屏
+          void loadDeferredSlices(set, get, lastSavedSlices, applyLoadReport);
+          get().addNotification('Knowledge loaded from local files', 'info');
+          startExternalFileSync();
+          return;
+        }
         const loaded = await loadCompleteStateFromFiles();
         applyPersisted(set, loaded.state);
         // 记录装载基线：首次小幅编辑只回写对应的一个数据文件，而不是全量六文件。
@@ -760,6 +947,104 @@ export const useGraphStore = create<GraphState>((set, get) => {
         initializePromise = null;
         throw error;
       }
+    },
+
+    /**
+     * 按需取单节点正文。三条路径：
+     *  1. 内存里已有 card → 直接返回（幂等，组件里可以随便调）
+     *  2. GET /api/node?id=（可写环境；节点级 ETag 天然支持将来做乐观并发）
+     *  3. 只读部署没有该路由 → 一次性全量拉 node-pool.json 填进内存（并置 nodePoolFullyLoaded）
+     * 并发同 id 请求自动去重；**只写 card，不碰其它字段**，绝不动用户已改的脏节点。
+     */
+    ensureNodeContent: async (nodeId: string) => {
+      if (!nodeId) return;
+      const existing = get().nodePool[nodeId];
+      if (existing?.card) return;
+      if (pendingContent.has(nodeId)) return pendingContent.get(nodeId);
+      set((state) => ({ nodeContentStatus: { ...state.nodeContentStatus, [nodeId]: 'loading' } }));
+      const task = (async () => {
+        try {
+          if (READ_ONLY_DEPLOYMENT) {
+            await hydrateFullPoolFromServer(set, get);
+            adoptNodePoolBaselineIfIdle();
+          } else {
+            const res = await fetch(`/api/node?id=${encodeURIComponent(nodeId)}`);
+            if (res.status === 404) {
+              set((state) => ({ nodeContentStatus: { ...state.nodeContentStatus, [nodeId]: 'error' } }));
+              return;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const node = (await res.json()) as KnowledgeNode;
+            hydratedCards.set(nodeId, node.card);
+            set((state) => {
+              const current = state.nodePool[nodeId];
+              const { nodeContentStatus, [nodeId]: _drop, ...restStatus } = state.nodeContentStatus;
+              // 池里没有这个 id（典型场景：真源刚新增节点，而派生索引 node-index.json 还没重建）
+              // 时**不能静默丢弃正文** —— 那会让新节点表现为「点开永远空白」。
+              // 直接把整条节点补进池：完整 KnowledgeNode 天然可赋给 NodeIndexEntry（见 types.ts）。
+              const tabCount = Array.isArray(node.card?.tabs) ? node.card.tabs.length : 0;
+              const hasRoot = typeof node.card?.rootContent === 'string' && node.card.rootContent.length > 0;
+              if (!current) {
+                return {
+                  nodePool: {
+                    ...state.nodePool,
+                    [nodeId]: { ...node, tabCount, hasRoot } as NodeIndexEntry,
+                  },
+                  nodeContentStatus: restStatus,
+                  nodeContentVersion: state.nodeContentVersion + 1,
+                };
+              }
+              // node-index.json 是派生文件：若外部脚本只改了真源 node-pool.json 而没重建索引，
+              // 索引里的 label / tags / locked 等元数据会过期。取到完整节点时以真源为准同步元数据，
+              // 但保留本地尚未落盘的元数据编辑（与 lastSavedSlices 基线不一致时只补 card）。
+              const baseline = lastSavedSlices?.nodePool?.[nodeId];
+              const hasLocalMetadataEdit = Boolean(
+                baseline
+                && current !== baseline
+                && JSON.stringify(current) !== JSON.stringify(baseline),
+              );
+              const nextEntry: NodeIndexEntry = hasLocalMetadataEdit
+                ? { ...current, card: node.card }
+                : { ...node, tabCount, hasRoot } as NodeIndexEntry;
+              return {
+                nodePool: { ...state.nodePool, [nodeId]: nextEntry },
+                nodeContentStatus: restStatus,
+                nodeContentVersion: state.nodeContentVersion + 1,
+              };
+            });
+            adoptNodePoolBaselineIfIdle();
+          }
+        } catch (error) {
+          set((state) => ({ nodeContentStatus: { ...state.nodeContentStatus, [nodeId]: 'error' } }));
+          if (error instanceof Error) get().addNotification(`正文加载失败：${nodeId}`, 'warning');
+        } finally {
+          pendingContent.delete(nodeId);
+        }
+      })();
+      pendingContent.set(nodeId, task);
+      return task;
+    },
+
+    /**
+     * 整池正文补齐 —— **整池回写的硬前置**。
+     * 缺 0 个：直接返回；缺 ≤ 30：并发单节点取（避免为了补 3 张卡拉 11 MB）；
+     * 缺 > 30：直接拉一次全量池，但**只把缺失的 card 补进去**，内存里已存在的
+     * （可能已被用户改过的）节点一个字节都不覆盖。
+     */
+    ensureFullPool: async () => {
+      const missing = nodesMissingCard(get().nodePool);
+      if (missing.length === 0) {
+        if (!get().nodePoolFullyLoaded) set({ nodePoolFullyLoaded: true });
+        return;
+      }
+      if (missing.length <= 30) {
+        await Promise.all(missing.map((id) => get().ensureNodeContent(id)));
+      } else {
+        await hydrateFullPoolFromServer(set, get);
+        adoptNodePoolBaselineIfIdle();
+      }
+      const stillMissing = nodesMissingCard(get().nodePool);
+      set({ nodePoolFullyLoaded: stillMissing.length === 0 });
     },
 
     reloadFromFiles: async () => {
@@ -797,7 +1082,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
             'error',
           );
         }
-        if (reloaded.loadedKeys.length > 0) applyExternalPatches(reloaded.patches, reloaded.loadedKeys);
+        if (reloaded.loadedKeys.length > 0) applyExternalPatches(reloaded.patches, reloaded.loadedKeys as PersistedSliceKey[]);
         set((state) => ({ externalConflicts: state.externalConflicts.filter((item) => item.key !== key) }));
         for (const warning of reloaded.warnings) get().addNotification(warning, 'warning');
       })();
@@ -828,36 +1113,43 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // Update focusNodeId so RelationNetwork and questions follow the opened card,
       // but leave selectedTreeNodeId (left-panel cursor) untouched.
       const state = get();
-      const view = extractSubgraph(state.nodePool, state.knowledgeEdges, {
-        focus: id,
-        scope: 'neighbor',
-        dimension: state.currentPerspective?.id ?? 'all',
-      });
-      const axioms: GraphNode[] = [];
-      const mechanisms: GraphNode[] = [];
-      const conclusions: GraphNode[] = [];
-      const edges: GraphEdge[] = view.edges.map((e) => ({
-        id: e.id, source: e.source, target: e.target, type: e.type, label: e.label,
-      }));
-      for (const n of view.nodes) {
-        const gn: GraphNode = {
-          id: n.id, label: n.label, x: 0, y: 0,
-          color: n.role === 'axiom' ? '#ff6b6b' : n.role === 'subsystem' ? '#8b5cf6' : '#58B2DC',
-          size: n.id === id ? 14 : 9, zone: (n.role === 'axiom' ? 'axiom' : n.role === 'conclusion' ? 'conclusion' : 'mechanism') as GraphNode['zone'],
-          phase: 0, glow: n.id === id,
-        };
-        if (n.role === 'axiom') axioms.push(gn);
-        else if (n.role === 'conclusion') conclusions.push(gn);
-        else mechanisms.push(gn);
-      }
       set({
         selectedNodeId: id,
         focusNodeId: id,
-        axioms, mechanisms, conclusions, edges,
         selectedQuestionId: pickQuestionForFocus(state.questions, id),
         activeExplanationSelection:
           state.selectedNodeId === id ? state.activeExplanationSelection : null,
       });
+    },
+
+    focusKnowledgeNode: (nodeId, source = 'other') => {
+      const state = get();
+      const node = state.nodePool[nodeId];
+      if (!node) return;
+
+      // 一个知识节点可能在目录里被多处挂载：优先保持当前行，否则落到第一条。
+      const references = collectTreeReferencesByNodeRef(state.treeData, nodeId);
+      const preferred =
+        references.find((reference) => reference.treeNodeId === state.selectedTreeNodeId) ??
+        references[0] ??
+        null;
+
+      get().openCard(nodeId);
+      set({ selectedTreeNodeId: preferred?.treeNodeId ?? null });
+
+      if (!preferred && source === 'galaxy') {
+        get().addNotification(`「${node.label}」尚未挂载到目录树`, 'info');
+      }
+    },
+
+    importGalaxyTreeNodes: (items) => {
+      const state = get();
+      const validItems = items.filter((item) => Boolean(state.nodePool[item.nodeId]));
+      const plan = planGalaxyTreeImport(state.treeData, validItems, () => genId('tree'));
+      if (!plan.changed) return 0;
+      set({ treeData: plan.tree });
+      persist();
+      return plan.importedNodeIds.length;
     },
 
     setSelectedQuestion: (id) => set({ selectedQuestionId: id }),
@@ -869,7 +1161,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const state = get();
       const existing = state.nodePool[selection.nodeId];
       if (!existing || existing.locked) return false;
-      const result = mutateExplanationIndex(existing.card, selection, operation, genId);
+      const result = mutateExplanationIndex(cardOrEmpty(existing), selection, operation, genId);
       if (!result.changed) return false;
 
       const nodePool = {
@@ -910,8 +1202,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
         return true;
       }
 
-      const card = setExplanationIndexItemTags(existing.card, selection, tags);
-      if (card === existing.card) return false;
+      const card = setExplanationIndexItemTags(cardOrEmpty(existing), selection, tags);
+      if (card === cardOrEmpty(existing)) return false;
       set({
         nodePool: {
           ...state.nodePool,
@@ -927,54 +1219,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const treeNode = findTreeNodeById(state.treeData, treeNodeId);
       if (!treeNode?.nodeRef) return;
       const nodeId = treeNode.nodeRef;
-      const focusNodeId = nodeId;
-
-      // 鎻愬彇瀛愬浘鏁版嵁骞跺～鍏?graph
-      const view = extractSubgraph(state.nodePool, state.knowledgeEdges, {
-        focus: nodeId,
-        scope: 'neighbor',
-        dimension: state.currentPerspective?.id ?? 'all',
-      });
-
-      const axioms: GraphNode[] = [];
-      const mechanisms: GraphNode[] = [];
-      const conclusions: GraphNode[] = [];
-      const edges: GraphEdge[] = view.edges.map(e => ({
-        id: e.id,
-        source: e.source,
-        target: e.target,
-        type: e.type || 'related',
-        label: e.label || '',
-      }));
-
-      view.nodes.forEach(n => {
-        const gNode: GraphNode = {
-          id: n.id,
-          label: n.label,
-          x: n.layoutHint?.x ?? (0.2 + Math.random() * 0.6),
-          y: n.layoutHint?.y ?? (0.3 + Math.random() * 0.4),
-          color: n.layoutHint?.color ?? '#8b5cf6',
-          size: n.layoutHint?.size ?? 22,
-          zone: (n.role as any) || 'mechanism',
-          phase: Math.random() * Math.PI * 2,
-          glow: true,
-        };
-        if (n.role === 'axiom') axioms.push(gNode);
-        else if (n.role === 'conclusion') conclusions.push(gNode);
-        else mechanisms.push(gNode);
-      });
 
       set({
-        activeView: state.activeView === 'mechanism' ? 'mechanism' : 'index',
+        // 星系里点目录树是「就地联动」，不应该把用户踢回索引视图。
+        activeView:
+          state.activeView === 'mechanism' || state.activeView === 'galaxy'
+            ? state.activeView
+            : 'index',
         selectedTreeNodeId: treeNodeId,
         selectedNodeId: nodeId,
-        focusNodeId: focusNodeId,
-        selectedQuestionId: pickQuestionForFocus(state.questions, focusNodeId),
+        focusNodeId: nodeId,
+        selectedQuestionId: pickQuestionForFocus(state.questions, nodeId),
         activeExplanationSelection: null,
-        axioms,
-        mechanisms,
-        conclusions,
-        edges,
       });
     },
 
@@ -1184,67 +1440,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
       persist();
     },
 
-    addNode: (node, zone) => {
-      const state = get();
-      const key = (zone === 'axiom' ? 'axioms' : zone === 'mechanism' ? 'mechanisms' : 'conclusions') as 'axioms' | 'mechanisms' | 'conclusions';
-      set({
-        [key]: [...state[key], node],
-        history: [
-          ...state.history,
-          {
-            action: 'addNode',
-            data: {
-              axioms: state.axioms,
-              mechanisms: state.mechanisms,
-              conclusions: state.conclusions,
-            },
-          },
-        ],
-      });
-      persist();
-    },
-
-    removeNode: (id) => {
-      const state = get();
-      const prev = {
-        axioms: state.axioms,
-        mechanisms: state.mechanisms,
-        conclusions: state.conclusions,
-        edges: state.edges,
-        selectedNodeId: state.selectedNodeId,
-        hoveredNodeId: state.hoveredNodeId,
-      };
-
-      set({
-        axioms: state.axioms.filter((n) => n.id !== id),
-        mechanisms: state.mechanisms.filter((n) => n.id !== id),
-        conclusions: state.conclusions.filter((n) => n.id !== id),
-        edges: state.edges.filter((e) => e.source !== id && e.target !== id),
-        selectedNodeId: state.selectedNodeId === id ? null : state.selectedNodeId,
-        hoveredNodeId: state.hoveredNodeId === id ? null : state.hoveredNodeId,
-        history: [...state.history, { action: 'removeNode', data: prev }],
-      });
-      persist();
-    },
-
-    addEdge: (edge) => {
-      const state = get();
-      set({
-        edges: [...state.edges, edge],
-        history: [...state.history, { action: 'addEdge', data: [...state.edges] }],
-      });
-      persist();
-    },
-
-    removeEdge: (id) => {
-      const state = get();
-      set({
-        edges: state.edges.filter((e) => e.id !== id),
-        history: [...state.history, { action: 'removeEdge', data: [...state.edges] }],
-      });
-      persist();
-    },
-
     addNotification: (message, type) => {
       const id = genId('notif');
       set((s) => ({
@@ -1255,6 +1450,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     removeNotification: (id) =>
       set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) })),
+
+    setLinkImportJobs: (jobs) => set({ linkImportJobs: jobs }),
 
     setActiveView: (view) => set({ activeView: view }),
     setActiveEvent: (id) => {
@@ -1269,47 +1466,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const selectedSupertag = normalizeSupertag(tag);
       if (!selectedSupertag) return;
       set({ selectedSupertag, activeView: 'supertags' });
-    },
-
-    undo: () => {
-      const state = get();
-      const last = state.history[state.history.length - 1];
-      if (!last) return;
-      const data = last.data as Record<string, unknown>;
-      if (last.action === 'addNode') {
-        set({
-          axioms: data.axioms as GraphNode[],
-          mechanisms: data.mechanisms as GraphNode[],
-          conclusions: data.conclusions as GraphNode[],
-        });
-      } else if (last.action === 'removeNode') {
-        set({
-          axioms: data.axioms as GraphNode[],
-          mechanisms: data.mechanisms as GraphNode[],
-          conclusions: data.conclusions as GraphNode[],
-          edges: data.edges as GraphEdge[],
-          selectedNodeId: data.selectedNodeId as string | null,
-          hoveredNodeId: data.hoveredNodeId as string | null,
-        });
-      } else if (last.action === 'removeTreeNode') {
-        const treeData = data.treeData as TreeNode;
-        const nodePool = data.nodePool as Record<string, KnowledgeNode>;
-        const knowledgeEdges = (data.knowledgeEdges as KnowledgeEdge[]) ?? get().knowledgeEdges;
-        set({
-          treeData,
-          nodePool,
-          knowledgeEdges,
-          questions: (data.questions as Question[]) ?? get().questions,
-          selectedNodeId: data.selectedNodeId as string | null,
-          selectedTreeNodeId: data.selectedTreeNodeId as string | null,
-          selectedQuestionId: data.selectedQuestionId as string | null,
-          focusNodeId: data.focusNodeId as string | null,
-        });
-        persist();
-      } else if (last.action === 'addEdge') {
-        set({ edges: data as unknown as GraphEdge[] });
-      }
-      set((s) => ({ history: s.history.slice(0, -1) }));
     },
 
     toggleQuestion: (id) => {
@@ -1427,7 +1583,19 @@ export const useGraphStore = create<GraphState>((set, get) => {
       return targetLabel;
     },
 
-    exportKnowledgeJson: () => exportAppStateJson(snapshotState(get())),
+    // 导出是显式动作：池不完整时先补齐再导出（保证导出的是全量知识，不是索引壳）。
+    // 不在这里裸调 snapshotState —— 那会同步抛错，导出按钮表现为"点了没反应"。
+    exportKnowledgeJson: () => {
+      if (nodesMissingCard(get().nodePool).length > 0) {
+        void get().ensureFullPool().then(() => {
+          get().addNotification('已补齐全部正文，可再次导出', 'info');
+        });
+        get().addNotification('正文尚未补齐，正在补齐后再导出...', 'warning');
+        return null;
+      }
+      return exportAppStateJson(snapshotState(get()));
+    },
+
 
     importKnowledgeJson: (json) => {
       const data = parseImportedAppState(json);
@@ -1475,7 +1643,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const state = get();
       const existing = state.nodePool[knowledgeId];
       if (!existing) return;
-      const card = { ...existing.card, ...patch };
+      const card = { ...cardOrEmpty(existing), ...patch };
       const label = patch.title?.trim() || existing.label;
       const nodePool = {
         ...state.nodePool,
@@ -1487,6 +1655,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
         },
       };
       set({ nodePool });
+      // 防抖后由 flushPersist 走 /api/pool-batch，只提交这张卡的字段。
+      // 不在这里再打一次单节点 PUT，避免同一次编辑把节点池文件重写两遍。
       persist();
     },
 
@@ -1498,7 +1668,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         get().addNotification('节点已锁定，不可编辑', 'warning');
         return;
       }
-      const tabs = mapTabRecursive(existing.card.tabs, tabId, (tab) => ({ ...tab, content }));
+      const tabs = mapTabRecursive(cardOrEmpty(existing).tabs, tabId, (tab) => ({ ...tab, content }));
       get().updateKnowledgeCard(knowledgeId, { tabs });
     },
 
@@ -1510,7 +1680,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         get().addNotification('节点已锁定，不可编辑', 'warning');
         return;
       }
-      const tabs = mapTabRecursive(existing.card.tabs, tabId, (tab) => ({ ...tab, table }));
+      const tabs = mapTabRecursive(cardOrEmpty(existing).tabs, tabId, (tab) => ({ ...tab, table }));
       get().updateKnowledgeCard(knowledgeId, { tabs });
     },
 
@@ -1545,13 +1715,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
         return;
       }
 
-      const tab = findTabRecursive(existing.card.tabs, tabId);
+      const tab = findTabRecursive(cardOrEmpty(existing).tabs, tabId);
       if (!tab) return;
-      const pages = pagesForTab(existing.card, tab);
+      const pages = pagesForTab(tab);
       const nextPages = mapPageRecursive(pages, pageId, (page) => ({ ...page, content }));
       if (nextPages.every((page, index) => page === pages[index])) return;
 
-      get().updateKnowledgeCard(knowledgeId, patchTabPages(existing.card, tabId, nextPages));
+      get().updateKnowledgeCard(knowledgeId, patchTabPages(cardOrEmpty(existing), tabId, nextPages));
     },
 
     updateKnowledgeTabPageTable: (knowledgeId, tabId, pageId, table) => {
@@ -1563,13 +1733,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
         return;
       }
 
-      const tab = findTabRecursive(existing.card.tabs, tabId);
+      const tab = findTabRecursive(cardOrEmpty(existing).tabs, tabId);
       if (!tab) return;
-      const pages = pagesForTab(existing.card, tab);
+      const pages = pagesForTab(tab);
       const nextPages = mapPageRecursive(pages, pageId, (page) => ({ ...page, table }));
       if (nextPages.every((page, index) => page === pages[index])) return;
 
-      get().updateKnowledgeCard(knowledgeId, patchTabPages(existing.card, tabId, nextPages));
+      get().updateKnowledgeCard(knowledgeId, patchTabPages(cardOrEmpty(existing), tabId, nextPages));
     },
 
     removeKnowledgeNode: (knowledgeId) => {
@@ -1586,7 +1756,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           acc[id] = node;
         }
         return acc;
-      }, {} as Record<string, KnowledgeNode>);
+      }, {} as Record<string, NodeIndexEntry>);
 
       // 2. 删除相关的边
       const knowledgeEdges = state.knowledgeEdges.filter(
@@ -1647,7 +1817,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           acc[id] = node;
         }
         return acc;
-      }, {} as Record<string, KnowledgeNode>);
+      }, {} as Record<string, NodeIndexEntry>);
 
       const knowledgeEdges = state.knowledgeEdges.filter(
         (e) => e.source !== knowledgeId && e.target !== knowledgeId,
@@ -1847,7 +2017,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           acc[id] = node;
         }
         return acc;
-      }, {} as Record<string, KnowledgeNode>);
+      }, {} as Record<string, NodeIndexEntry>);
 
       // 7. Remove any custom and tree-binding edges referencing the deleted knowledge nodes or deleted tree IDs
       // Remove tree-binding edges first
@@ -1888,7 +2058,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         selectedQuestionId = null;
       }
 
-      // 10. Save state to store, record history for undo, and persist
+      // 10. Save state to store and persist
       set({
         treeData: nextTree,
         nodePool,
@@ -1898,22 +2068,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
         selectedNodeId,
         focusNodeId,
         selectedQuestionId,
-        history: [
-          ...state.history,
-          {
-            action: 'removeTreeNode',
-            data: {
-              treeData: state.treeData,
-              nodePool: state.nodePool,
-              knowledgeEdges: state.knowledgeEdges,
-              questions: state.questions,
-              selectedNodeId: state.selectedNodeId,
-              selectedTreeNodeId: state.selectedTreeNodeId,
-              selectedQuestionId: state.selectedQuestionId,
-              focusNodeId: state.focusNodeId,
-            },
-          },
-        ],
       });
       persist();
     },
@@ -2001,14 +2155,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const nodePool = { ...state.nodePool };
       if (treeNode.nodeRef && nodePool[treeNode.nodeRef]) {
         const kNode = nodePool[treeNode.nodeRef];
-        nodePool[treeNode.nodeRef] = {
-          ...kNode,
-          label: trimmed,
-          card: {
-            ...kNode.card,
-            title: trimmed,
-          },
-        };
+        // 正文还没加载时不要造一张空卡。空卡写回会盖掉真源里的正文。
+        const nextNode: NodeIndexEntry = { ...kNode, label: trimmed };
+        if (kNode.card) nextNode.card = { ...kNode.card, title: trimmed };
+        nodePool[treeNode.nodeRef] = nextNode;
       }
       set({ treeData, nodePool });
       persist();

@@ -1,0 +1,125 @@
+{
+  "batchId": "go-stdlib-time-deepen",
+  "title": "time 包六个核心主题物化为子节点（混合落位：Duration/Time/Timer·Ticker/Location/Format·Parse/单调时钟）",
+  "baseRef": "0390d71",
+  "baseRefNote": "批次登记时 HEAD = 0390d71（go-stdlib-rootcontent-zh manifest COMMITTED 之后）。",
+  "preBatchSnapshot": "data/backups/go-stdlib-time-deepen-20261001T142543",
+  "preBatchSnapshotNote": "apply 落盘前自动拍摄：六文件 + journal.txt，可作回滚点。第一次 --apply 因写后断言（量具缺陷）中止于写盘前，其废备份 go-stdlib-time-deepen-20261001T142130 已删，保留唯一回滚点。",
+  "commitSubjectHint": "data: go-stdlib-time-deepen — time 包六主题子节点落位（池 4315→4321 · 树 3493→3499 · 边零改动）",
+  "status": "COMMITTED",
+  "writeSet": [
+    "data/node-pool.json",
+    "data/tree-data.json",
+    "scripts/go-stdlib-time-deepen/apply.mjs",
+    "scripts/go-stdlib-time-deepen/verify.mjs",
+    "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs",
+    "batch-manifests/go-stdlib-time-deepen.json"
+  ],
+  "writeSetNote": "内容改动 = node-pool（+6 新卡 + k_go_time rootContent 追加指向句）与 tree-data（tree_go_time.children 1→7：六概念前插 + tzdata 保持最后）。knowledge-edges/questions/evolution-events/version-chains 逐字节不变（apply G20 + verify V1 Buffer.compare 双重断言）。三脚本为治理产物（探针按铁律入库）。",
+  "governanceSet": [],
+  "governanceSetNote": "本批无同期治理文档改动（README.md 工作树改动属用户在飞 optimize/performance 分支，入 declaredExternalSet）。",
+  "declaredExternalSet": [
+    ".gitignore",
+    "README.md",
+    "STATE.md",
+    "src/",
+    "vercel.json",
+    "vite.config.js",
+    "scripts/copy-deploy-data.mjs",
+    "scripts/data-validation.test.mjs",
+    "scripts/deploy/",
+    "outputs/tree-violation-scan/readiness-phase1.json",
+    "outputs/tree-violation-scan/readiness-go-stdlib-rootcontent-zh.json"
+  ],
+  "declaredExternalSetNote": "工作树未提交改动（src 面、部署管线、README/.gitignore 等，用户自改的 optimize/performance 分支在飞工作）本批动手前即存在、与本批零交集，不提交。STATE.md 自 09-23 时间线快照后消失（文档合订批已删），沿用上批声明。",
+  "excludedSet": [
+    "outputs/tree-violation-scan/readiness-go-stdlib-time-deepen.json"
+  ],
+  "excludedSetNote": "就绪门产物按惯例排除。",
+  "generatedArtifacts": [],
+  "expectedDelta": {
+    "note": "池 4315→4321（+6 = k_go_std_time/{duration,time,timer,location,layout,monotonic}）；k_go_time 唯一被改既有卡（rootContent 追加指向句，其余字段零改动）。树 3493→3499（tree_go_time.children 1→7：六概念前插，tzdata 对象逐字节不动仅数组序保持最后）。边 4301 不变；questions/evolution/version-chains 不变。",
+    "data/node-pool.json": {
+      "before": 4315,
+      "after": 4321,
+      "added": [
+        "k_go_std_time/duration",
+        "k_go_std_time/time",
+        "k_go_std_time/timer",
+        "k_go_std_time/location",
+        "k_go_std_time/layout",
+        "k_go_std_time/monotonic"
+      ],
+      "modified": [
+        "k_go_time"
+      ],
+      "removed": []
+    },
+    "data/tree-data.json": {
+      "before": 3493,
+      "after": 3499,
+      "added": [
+        "tree_go_std_time/duration",
+        "tree_go_std_time/time",
+        "tree_go_std_time/timer",
+        "tree_go_std_time/location",
+        "tree_go_std_time/layout",
+        "tree_go_std_time/monotonic"
+      ],
+      "modified": [
+        "tree_go_time"
+      ],
+      "removed": 0
+    },
+    "data/knowledge-edges.json": {
+      "before": 4301,
+      "after": 4301,
+      "added": [],
+      "modified": [],
+      "removed": []
+    }
+  },
+  "testBaseline": {
+    "tracked": null,
+    "peerAdded": null,
+    "workingTreeTotal": null,
+    "acceptanceUses": "tracked",
+    "note": "纯 data + 新治理脚本批：tsc/build 省（验收分档），npm test 落盘后实跑 115/115 pass / 0 fail；三脚本均已冒烟（apply dry-run+apply、verify 31/31、probe 21/21）。就绪门 tests 闸以 --skip-tests 跳过。"
+  },
+  "gates": {
+    "independentVerification": {
+      "script": "scripts/go-stdlib-time-deepen/verify.mjs --backup data/backups/go-stdlib-time-deepen-20261001T142543",
+      "result": "31/31 全通过（退出码 0）：V1 四文件（边/questions/evo/vc）当前↔备份逐字节相等 · V2 池（4315→4321、新增恰六 id、零删除、被改恰 k_go_time 一张且除 rootContent 外零改动、新 rootContent=旧文+指向句、新卡键序/kind/tags/card 自洽）· V3 树（3493→3499、tree_go_time 恰 7 子六概念序+tzdata 最后、新叶形态、备份重构期望值整树比对零改动、批前无占用、新卡各恰 1 条树引用）· V4 六卡关键句/tab 集合/无成段英文残留。",
+      "discipline": "不 import apply——从 preBatchSnapshot + 当前数据两侧独立反推。"
+    },
+    "regression": "npm test 115/115 pass / 0 fail（本批落盘后实跑）。tsc/build 按纯 data 批分档省略（未改 src/）。",
+    "uiProbe": "scripts/go-stdlib-time-deepen/probe-go-stdlib-time-deepen.mjs 21/21 全 PASS（vite preview :4192 + KNOWLEDGE_OS_DATA_DIR=.tmp-time-deepen-data 六文件逐字节副本 + 无头 Chromium CDP 9343，--remote-allow-origins=*，fonts 屏蔽；临时数据目录/profile 用后即删）。要点：A1 /api/data 树 3499 池 4321 · A2 沿祖先链 universe→…→tree_go_标准库→tree_go_time 展开，直接子行 id 序 = 六概念+tzdata 最后 · A3/A4 六卡逐一点选卡正文含关键句 · A5 父卡含指向句 outputs/go-time-doc.zh.md · A6 每卡点选回读 DOM label===树名（防跨域同名点错的量具自检，覆盖 java AccessFlag/Location 同名坑）· A7 刷新后重展开/子序/Duration 卡复测一致。",
+    "ancestorPrognosis": "备份 = 落盘前工作树六文件 ⇒ Ancestor Gate 对 node-pool/tree-data 的「HEAD ↔ 备份」差异即本批 diff（本批基线 HEAD 0390d71 已含批次 2 的 158 卡中译，备份在其之后拍摄，无夹带）。"
+  },
+  "provenance": {
+    "trigger": "用户裁决 time 包文档按「混合落位」入库：6 个新子节点 + 完整文档留 outputs/ + 总览卡补指向，脚本化导入。渲染契约：tree_go_time 已有子条目 tzdata ⇒ k_go_time 是容器框、成员区不渲染 ⇒ 内容必须放子节点的卡。",
+    "decisions": "① 六主题划分沿文档结构：Duration/Time/Timer·Ticker/Location/Format·Parse/单调时钟。② id 规范 tree_go_std_time/<slug> ↔ k_go_std_time/<slug>（对齐兄弟 tzdata）；树 name 用「Location 时区」避让全库已有的 java AccessFlag/Location 同名节点（探针禁按 label 定位的铁律来源）。③ 树子条目序 = 概念阅读序在前、tzdata 子包保持最后。④ 零新增边（std 子树 51 包零 treebind 边先例）。⑤ tags 照 tzdata 三元 [time/<slug>,go,标准库]；kind=concept；卡键序对齐 tzdata。⑥ 完整 120KB 文档不复制进库（docs/notes 无 UI 消费方），父卡补指向 outputs/go-time-doc.zh.md。",
+    "roles": "改动主体 = tree_go_time.children + 池 +6 新卡 + k_go_time rootContent；其余 4315 张既有实体与 3493 个既有树节点零改写（tzdata 对象逐字节不动）。",
+    "method": "dry-run 前置 10 闸 → --apply（5173 端口检查 + 六文件备份 + 原子写 EPERM 退化 + 写后 10 闸；首轮 G14/G19 量具缺陷中止于写盘前：G14 用陈旧节点表、G19 逐节点比对被祖先级联误伤——修量具不改期望值，G19 改备份重构期望值整树比对）→ 独立 verify 31/31 → npm test 115/115 → UI 探针 21/21 → manifest。",
+    "scopeBoundary": "本批只动 data/node-pool.json + data/tree-data.json（内容）+ scripts/go-stdlib-time-deepen/ 三脚本 + 本 manifest；src/、README.md 等用户在飞改动一律不碰。",
+    "zeroFabrication": "六卡内容编译自 outputs/go-time-doc.zh.json（go1.27.1 官方文档 + 批次 1 中文译文层），编辑性压缩；verify V4 逐卡断言关键句在文。无编造 API。",
+    "preBatchState": "HEAD 0390d71；工作树六 data 文件 ≡ HEAD（批次 2 已收口提交），无在飞 data 改动。"
+  },
+  "openDebts": [
+    {
+      "id": "probe-gauge-fixes",
+      "note": "本批量具修复两处（已入脚本注释）：① apply G19/verify V3d 逐节点 stringify 比对会被祖先级联误伤 ⇒ 备份重构期望值整树比对（后续批次勿再用逐节点法）；② 探针断言读态正文时不可用 tab 内容当判据（读态恒渲染 rootContent 的渲染契约再现——layout 卡 RFC3339 在 tab，首轮误报）。"
+    },
+    {
+      "id": "vite-preview-npx-hang",
+      "note": "npx vite preview 在本机会静默无输出不监听（原因未查明）；直接 node node_modules/vite/bin/vite.js preview 正常。后续探针流程沿用后者。"
+    },
+    {
+      "id": "time-translation-debt",
+      "note": "time 包「版本策略」卡内英文段落未译（批次 1 裁决保留）；读态空白债 1644 张与 container-tabs-invisible 等全库开放债不变，另案。"
+    }
+  ],
+  "registeredAt": "2026-10-01T14:44:42.364Z",
+  "commitSha": "582f0ef",
+  "committedAt": "2026-10-01T14:46:20.374Z"
+}

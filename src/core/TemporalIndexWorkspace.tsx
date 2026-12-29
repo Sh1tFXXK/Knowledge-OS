@@ -1,4 +1,6 @@
-﻿import { Maximize2, Minimize2, Plus, Trash2, X } from 'lucide-react';
+import type { NodeIndexEntry } from '../types';
+import { cardOrEmpty } from '../knowledge/poolIntegrity';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildExplanationIndex,
@@ -25,6 +27,7 @@ import {
   typeRelationLabel,
 } from '../knowledge/typeRelations';
 import { collectTreeReferencesByNodeRef, findTreeNodeById, findTreeParent, getTreePathNames } from '../knowledge/treeUtils';
+import { collectTreeGroupByNodeRef } from '../knowledge/packageAxes';
 import { buildTreeProjectionContainmentEdges } from '../knowledge/treeBinding';
 import {
   eventsForIndexScope,
@@ -37,7 +40,6 @@ import {
   ExplanationSelectionKind,
   TypeRelationKind,
   type ExplanationIndexSelection,
-  type ExplanationSelection,
   type KnowledgeEdge,
   type KnowledgeNode,
   type TreeNode,
@@ -76,7 +78,7 @@ enum ExplanationIndexRelationKind {
 type EditableExplanationIndexRelationKind = TypeRelationKind | ExplanationIndexRelationKind;
 
 function findRelationTargetByQuery(
-  nodePool: Record<string, KnowledgeNode>,
+  nodePool: Record<string, NodeIndexEntry>,
   query: string,
   excludeId: string | null,
   preferredIds: ReadonlySet<string> = new Set(),
@@ -117,15 +119,7 @@ function resolveEventScopeRootId(
   return declared ?? null;
 }
 
-interface TemporalIndexWorkspaceProps {
-  isFocusMode: boolean;
-  onToggleFocusMode: () => void;
-}
-
-export default function TemporalIndexWorkspace({
-  isFocusMode,
-  onToggleFocusMode,
-}: TemporalIndexWorkspaceProps) {
+export default function TemporalIndexWorkspace() {
   const selectedNodeId = useGraphStore((state) => state.selectedNodeId);
   const selectedTreeNodeId = useGraphStore((state) => state.selectedTreeNodeId);
   const treeData = useGraphStore((state) => state.treeData);
@@ -191,6 +185,13 @@ export default function TemporalIndexWorkspace({
     return reference ? findTreeNodeById(treeData, reference.treeNodeId) : null;
   }, [diagramOwnerId, selectedTreeNodeId, treeData]);
 
+  // 宿主子树里各知识节点的目录分组（`API 组成` / `子包`）。
+  // 交画布后，容器框不再把成员平铺成马赛克，而是以包本体为原点画双轴。
+  const diagramGroupByKnowledgeId = useMemo(
+    () => (diagramTreeContext ? collectTreeGroupByNodeRef(diagramTreeContext) : new Map<string, string>()),
+    [diagramTreeContext],
+  );
+
   useEffect(() => {
     if (treeDiagramOwnerId) {
       setDiagramOwnerId(treeDiagramOwnerId);
@@ -221,11 +222,11 @@ export default function TemporalIndexWorkspace({
   }, [activeSelection, contextReferences, selectedTreeNodeId]);
   const pathTabs = activePathContext?.supplement?.tabs ?? [];
   const index = useMemo(
-    () => (node ? buildExplanationIndex(node.card) : null),
+    () => (node ? buildExplanationIndex(cardOrEmpty(node)) : null),
     [node],
   );
   const diagramIndex = useMemo(
-    () => (diagramOwnerNode ? buildExplanationIndex(diagramOwnerNode.card) : null),
+    () => (diagramOwnerNode ? buildExplanationIndex(cardOrEmpty(diagramOwnerNode)) : null),
     [diagramOwnerNode],
   );
   const relationRootId = diagramOwnerNode?.relationIndex?.rootNodeId ?? diagramOwnerId;
@@ -382,17 +383,6 @@ export default function TemporalIndexWorkspace({
       : null),
     [diagramIndex, diagramOwnerNode, indexEvolution.excludedNodeIds, knowledgeEdges, nodePool, relationGraph, relationRootId, relationRootNode?.label, temporalContainmentEdges],
   );
-  const hiddenGraphNodeIds = useMemo(() => new Set(
-    diagramLayout?.nodes
-      .filter((item) => indexEvolution.hiddenIntroducedNodeIds.has(item.knowledgeNodeId))
-      .map((item) => item.id) ?? [],
-  ), [diagramLayout?.nodes, indexEvolution.hiddenIntroducedNodeIds]);
-  const diagramNodeCount = diagramLayout?.nodes.filter(
-    (item) => !indexEvolution.hiddenIntroducedNodeIds.has(item.knowledgeNodeId),
-  ).length ?? 0;
-  const diagramRelationCount = diagramLayout?.edges.filter(
-    (edge) => !hiddenGraphNodeIds.has(edge.sourceId) && !hiddenGraphNodeIds.has(edge.targetId),
-  ).length ?? 0;
   const diagramVisibleKnowledgeIds = useMemo(
     () => new Set(diagramLayout?.nodes
       .filter((item) => !indexEvolution.hiddenIntroducedNodeIds.has(item.knowledgeNodeId))
@@ -429,7 +419,7 @@ export default function TemporalIndexWorkspace({
     ) {
       return activeSelection;
     }
-    return defaultExplanationSelection(node.card) ?? index.selection;
+    return defaultExplanationSelection(cardOrEmpty(node)) ?? index.selection;
   }, [activeSelection, index, node, selectedNodeId]);
   const selectedIndexNode = useMemo(
     () => (index && currentSelection ? findExplanationIndexNode(index, currentSelection) : null),
@@ -523,7 +513,7 @@ export default function TemporalIndexWorkspace({
   const canMerge = !locked && !isLeaf;
   // 根框（宿主知识点）没有「上一层」可摘，删除走本体删除；其余框删的是卡片里的这一项。
   const canRemove = !locked && (isRoot
-    || canRemoveExplanationIndexSelection(node.card, currentSelection));
+    || canRemoveExplanationIndexSelection(cardOrEmpty(node), currentSelection));
   const canAdjustWeight = !locked && !isRoot;
   const splitDirection = splitDirectionForDepth(selectedDepth ?? 0);
   const splitLabel =
@@ -541,7 +531,7 @@ export default function TemporalIndexWorkspace({
     const label = nextLabel.trim();
     if (!targetNode || targetNode.locked || !label) return false;
     const targetIndexNode = findExplanationIndexNode(
-      buildExplanationIndex(targetNode.card),
+      buildExplanationIndex(cardOrEmpty(targetNode)),
       selection,
     );
     if (!targetIndexNode || targetIndexNode.label === label) return false;
@@ -564,7 +554,7 @@ export default function TemporalIndexWorkspace({
     return Boolean(
       targetNode
       && !targetNode.locked
-      && canRemoveExplanationIndexSelection(targetNode.card, selection),
+      && canRemoveExplanationIndexSelection(cardOrEmpty(targetNode), selection),
     );
   };
 
@@ -1125,59 +1115,6 @@ export default function TemporalIndexWorkspace({
 
   return (
     <div className="explanation-index-shell">
-      <header className="explanation-index-header">
-        <div>
-          <span className="explanation-index-kicker">知识点图表</span>
-          <strong>{diagramOwnerNode.label}</strong>
-        </div>
-        <div className="explanation-index-header-actions">
-          <button
-            type="button"
-            className="btn btn-sm explanation-index-focus-toggle"
-            title={isFocusMode ? '恢复目录和详情栏' : '索引视图占满屏幕'}
-            aria-label={isFocusMode ? '恢复目录和详情栏' : '索引视图占满屏幕'}
-            onClick={onToggleFocusMode}
-          >
-            {isFocusMode
-              ? <Minimize2 size={14} aria-hidden="true" />
-              : <Maximize2 size={14} aria-hidden="true" />}
-          </button>
-          {!locked && (
-            <button
-              type="button"
-              className="btn btn-sm explanation-index-header-edit"
-              title="编辑当前项的详细设置"
-              onClick={() => editGraphSelection(currentSelection)}
-            >
-              编辑
-            </button>
-          )}
-          {/* 删除入口常驻工具栏：历史切片（timelineReadOnly）下画布内的浮层按钮受缩放档位压制，
-              这里给出不受 hover / 档位 / CSS 影响的固定入口。删的是选中节点本体，目录保留。 */}
-          {selectedNodeId
-            && nodePool[selectedNodeId]
-            && !nodePool[selectedNodeId]?.locked && (
-            <button
-              type="button"
-              className="btn btn-sm explanation-index-header-delete"
-              title={`删除节点 ${nodePool[selectedNodeId]?.label ?? ''}（目录保留）`}
-              aria-label={`删除节点 ${nodePool[selectedNodeId]?.label ?? ''}`}
-              onClick={() => {
-                const targetId = selectedNodeId;
-                const targetLabel = nodePool[targetId]?.label ?? targetId;
-                if (!window.confirm(`删除节点“${targetLabel}”本体？所在目录会保留。`)) return;
-                handleDeleteGraphNodes([targetId]);
-              }}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              删除
-            </button>
-          )}
-          <span className="explanation-index-count">
-            {diagramNodeCount} 节点 · {diagramRelationCount} 类型关系
-          </span>
-        </div>
-      </header>
 
       <TemporalRail
         events={scopeEvents}
@@ -1227,9 +1164,7 @@ export default function TemporalIndexWorkspace({
           containmentEdges={temporalContainmentEdges}
           excludedKnowledgeNodeIds={indexEvolution.excludedNodeIds}
           nodePool={nodePool}
-          activeSelection={
-            activeSelection?.kind === ExplanationSelectionKind.Path ? null : currentSelection
-          }
+          knowledgeGroups={diagramGroupByKnowledgeId}
           editable={!timelineReadOnly}
           deletable={true}
           isEditing={isEditing}

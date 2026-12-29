@@ -20,9 +20,14 @@ const srcDir = process.env.KNOWLEDGE_OS_DATA_DIR
   : path.join(root, 'data');
 const outDir = path.join(root, 'dist', 'api-data');
 
-/** 与 vite.config.js 的 DATA_FILES 保持一致：6 个真源。 */
+/**
+ * 与 vite.config.js 的 DATA_FILES 保持一致：6 个真源 + 1 个派生索引。
+ * node-index.json 是 node-pool 的投影，由 scripts/rebuild-node-index.mjs 在
+ * vercel-build 里先生成（它不入库，见 .gitignore），首屏只拉它而不拉 11.2 MB 的池。
+ */
 const FILES = [
   'tree-data.json',
+  'node-index.json',
   'node-pool.json',
   'knowledge-edges.json',
   'questions.json',

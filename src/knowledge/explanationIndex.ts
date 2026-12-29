@@ -7,10 +7,7 @@ import {
   type ExplanationTab,
   type NodeExplanation,
 } from '../types.ts';
-import { findPage, findTab } from './explanationTree.ts';
-
-const DEFINITION_TAB_ID = 'def';
-const HIDDEN_LEGACY_TAB_IDS = new Set(['mech', 'bound', 'source']);
+import { findPage, findTab } from './explanationTree.ts';const HIDDEN_LEGACY_TAB_IDS = new Set(['mech', 'bound', 'source']);
 
 enum ExplanationIndexNodeKind {
   Root = 'root',
@@ -34,7 +31,6 @@ function isVisibleExplanationTab(tab: ExplanationTab): boolean {
 }
 
 export function explicitPagesForTab(
-  explanation: NodeExplanation,
   tab: ExplanationTab,
 ): ExplanationPage[] {
   if (tab.pages?.length) return tab.pages;
@@ -66,7 +62,7 @@ function tabNode(
  ): ExplanationIndexNode {
   const effectiveNodeId = tab.knowledgeNodeId ?? nodeId;
   const childTabs = (tab.tabs ?? []).map((child) => tabNode(effectiveNodeId, explanation, child));
-  const childPages = explicitPagesForTab(explanation, tab).map((page) =>
+  const childPages = explicitPagesForTab(tab).map((page) =>
     pageNode(effectiveNodeId, tab.id, page),
   );
 
@@ -154,12 +150,5 @@ export function isExplanationContentSelectionValid(
   const tab = findTab(explanation.tabs, selection.tabId);
   if (!tab) return false;
   if (selection.pageId === null) return true;
-  return Boolean(findPage(explicitPagesForTab(explanation, tab), selection.pageId));
-}
-
-function countExplanationIndexNodes(node: ExplanationIndexNode): number {
-  return node.children.reduce(
-    (count, child) => count + countExplanationIndexNodes(child),
-    node.kind === ExplanationIndexNodeKind.Root ? 0 : 1,
-  );
+  return Boolean(findPage(explicitPagesForTab(tab), selection.pageId));
 }
